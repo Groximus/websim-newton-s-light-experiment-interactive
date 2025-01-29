@@ -25,7 +25,7 @@ window.addEventListener('resize', resizeCanvas);
 
 // Initialize objects
 const lightSource = new LightSource(100, canvas.height / 2);
-const prism = new Prism(canvas.width / 2, canvas.height / 2);
+const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
 let particles = [];
 
@@ -164,7 +164,8 @@ function update() {
 // Event listeners
 resetBtn.addEventListener('click', () => {
   particles = [];
-  prism.reset();
+  prism.x = 300;
+  prism.y = canvas.height / 2;
   angleSlider.value = 45;
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
