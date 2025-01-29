@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isDraggingWall = false;
   let dragOffset = { x: 0, y: 0 };
 
-  // Export updateColorInfo function
+  // Define updateColorInfo as a global function
   window.updateColorInfo = function(colors) {
     const colorInfo = document.getElementById('color-info');
     if (!colorInfo) return;
@@ -283,7 +283,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Start simulation
   update();
-
-  // Export necessary functions for other modules
-  window.updateColorInfo = updateColorInfo;
 });
