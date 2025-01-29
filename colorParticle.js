@@ -5,21 +5,30 @@ export class ColorParticle {
     this.x = x;
     this.y = y;
     this.color = color;
-    this.baseSpeed = 5;
+    this.speed = 5;
     this.angle = 0;
     this.isRefracted = false;
-    this.mass = 1; // Base mass, will be adjusted per color
+    this.zigzagAmplitude = 0;
+    this.zigzagFrequency = 0;
+    this.baseY = y;
+    this.timeSinceRefraction = 0;
     
-    // Initial velocity
     this.velocity = {
-      x: this.baseSpeed * Math.cos(this.angle),
-      y: this.baseSpeed * Math.sin(this.angle)
+      x: this.speed * Math.cos(this.angle),
+      y: this.speed * Math.sin(this.angle)
     };
   }
   
   update() {
+    if (this.isRefracted) {
+      this.timeSinceRefraction += 0.1;
+      // Add zigzag motion after refraction
+      this.y = this.baseY + Math.sin(this.timeSinceRefraction * this.zigzagFrequency) * this.zigzagAmplitude;
+    } else {
+      this.baseY = this.y;
+    }
+    
     this.x += this.velocity.x;
-    this.y += this.velocity.y;
   }
   
   draw(ctx) {
@@ -34,44 +43,40 @@ export class ColorParticle {
     
     this.isRefracted = true;
     
-    // Define colors according to Newton's Corpuscular Theory
-    // Properties based on historical understanding
+    // Define colors with their specific properties (ordered from top to bottom)
     const colors = [
-      { name: 'Red', hex: '#FF0000', mass: 0.8, speed: 1.2, refractionIndex: 1.513, angle: -0.14 },
-      { name: 'Orange', hex: '#FF7F00', mass: 0.85, speed: 1.15, refractionIndex: 1.515, angle: -0.12 },
-      { name: 'Yellow', hex: '#FFFF00', mass: 0.9, speed: 1.1, refractionIndex: 1.517, angle: -0.10 },
-      { name: 'Green', hex: '#00FF00', mass: 1.0, speed: 1.05, refractionIndex: 1.519, angle: -0.08 },
-      { name: 'Blue', hex: '#0000FF', mass: 1.1, speed: 0.95, refractionIndex: 1.522, angle: -0.06 },
-      { name: 'Violet', hex: '#8B00FF', mass: 1.2, speed: 0.9, refractionIndex: 1.524, angle: -0.04 }
+      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.513, angle: -0.14, zigzagFreq: 0.3, zigzagAmp: 3 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.515, angle: -0.11, zigzagFreq: 0.35, zigzagAmp: 2.5 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.517, angle: -0.08, zigzagFreq: 0.4, zigzagAmp: 2 },
+      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.519, angle: -0.05, zigzagFreq: 0.45, zigzagAmp: 1.5 },
+      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.522, angle: -0.02, zigzagFreq: 0.5, zigzagAmp: 1 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524, angle: 0.01, zigzagFreq: 0.55, zigzagAmp: 0.5 }
     ];
     
-    // Determine color based on vertical position (creates ordered spectrum)
-    const normalizedPosition = (this.y % 60) / 60;
+    // Assign colors based on vertical position, ensuring red is on top
+    const normalizedPosition = (this.y % 60) / 60;  // Creates repeating pattern every 60 pixels
     const colorIndex = Math.floor(normalizedPosition * colors.length);
     const selectedColor = colors[colorIndex];
     
     this.color = selectedColor.hex;
-    this.mass = selectedColor.mass;
+    this.zigzagFrequency = selectedColor.zigzagFreq;
+    this.zigzagAmplitude = selectedColor.zigzagAmp;
     
-    // Calculate refraction based on Newton's corpuscular theory
+    // Calculate refraction angle based on color's properties
     const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+    const n1 = 1.0;  // Air refractive index
+    const n2 = selectedColor.refractionIndex;
     
-    // Newton's corpuscular theory suggested that denser mediums accelerated particles
-    // This affects both direction and speed
-    const v1 = Math.sqrt(this.velocity.x ** 2 + this.velocity.y ** 2);
-    const v2 = v1 * selectedColor.speed; // Speed changes based on color
-    
-    // Calculate refraction angle using Newton's understanding
+    // Apply Snell's law
     const theta1 = incidentAngle - prismAngle;
-    // Modified Snell's law based on corpuscular theory
-    const theta2 = Math.asin((v1 * Math.sin(theta1)) / v2);
+    const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
     
-    // Apply color-specific deviation (Newton observed different colors bend differently)
+    // Add color-specific deviation
     const finalAngle = prismAngle + theta2 + selectedColor.angle;
     
-    // Update velocity with new direction and speed
-    this.velocity.x = v2 * Math.cos(finalAngle);
-    this.velocity.y = v2 * Math.sin(finalAngle);
+    // Update velocity with new direction while maintaining speed
+    this.velocity.x = this.speed * Math.cos(finalAngle);
+    this.velocity.y = this.speed * Math.sin(finalAngle);
     
     // Update color info display
     updateColorInfo(colors);

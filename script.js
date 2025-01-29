@@ -7,7 +7,7 @@ const ctx = canvas.getContext('2d');
 const engine = Matter.Engine.create();
 const world = engine.world;
 
-// Disable gravity as Newton's corpuscles weren't affected by it
+// Disable gravity
 engine.world.gravity.y = 0;
 
 // Setup canvas size
@@ -46,18 +46,12 @@ function createParticles() {
   const intensity = intensitySlider.value / 100;
   const particleCount = Math.floor(intensity * 20);
   
-  // Create particles in a more focused beam (Newton's ray concept)
   for (let i = 0; i < particleCount; i++) {
-    const spreadAngle = Math.PI / 16; // Narrow beam
-    const angle = -spreadAngle/2 + (Math.random() * spreadAngle);
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 40 - 20), // Tighter spread
+      lightSource.y + (Math.random() * 60), 
       'white'
     );
-    // Set initial trajectory more precisely
-    particle.velocity.x = particle.baseSpeed * Math.cos(angle);
-    particle.velocity.y = particle.baseSpeed * Math.sin(angle);
     particles.push(particle);
   }
 }
