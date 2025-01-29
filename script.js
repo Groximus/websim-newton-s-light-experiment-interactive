@@ -44,13 +44,13 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 20);
+  const particleCount = Math.floor(intensity * 10); // Reduced for clearer visualization
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 60), 
-      'white'
+      lightSource.y + (Math.random() * 60),  // Spread particles vertically
+      'rgba(255, 255, 255, 0.8)' // Slightly transparent white
     );
     particles.push(particle);
   }
@@ -59,8 +59,15 @@ function createParticles() {
 function update() {
   Matter.Engine.update(engine);
   
-  // Clear canvas
+  // Apply post-processing blur for enhanced glow
+  ctx.filter = 'blur(1px)';
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Draw particles first for better glow effect
+  particles.forEach(particle => particle.draw(ctx));
+  
+  // Reset blur for sharp objects
+  ctx.filter = 'none';
   
   // Draw light source
   lightSource.draw(ctx);
@@ -69,18 +76,14 @@ function update() {
   prism.angle = angleSlider.value * Math.PI / 180;
   prism.draw(ctx);
   
-  // Update and draw particles
+  // Update particles
   particles = particles.filter(particle => {
     particle.update();
     
-    // Check collision with prism
     if (prism.checkCollision(particle)) {
       particle.refract(prism.angle);
     }
     
-    particle.draw(ctx);
-    
-    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
   
