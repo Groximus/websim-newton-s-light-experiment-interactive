@@ -54,13 +54,13 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 200);
-  const speed = speedSlider.value / 10;
+  const particleCount = Math.floor(intensity * 40); 
+  const speed = speedSlider.value / 5; 
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 15),
+      lightSource.y + (Math.random() * 30), 
       'white',
       speed
     );
@@ -90,6 +90,7 @@ function update() {
   
   // Draw prism
   prism.angle = angleSlider.value * Math.PI / 180;
+  prism.x = lightSource.x + 200; 
   prism.draw(ctx);
   
   // Draw wall
@@ -97,7 +98,7 @@ function update() {
   wall.draw(ctx);
   
   // Update particles speed from slider
-  const newSpeed = speedSlider.value / 10;
+  const newSpeed = speedSlider.value / 5; 
   
   // Update and draw particles
   let newParticles = [];
@@ -164,7 +165,7 @@ function update() {
 // Event listeners
 resetBtn.addEventListener('click', () => {
   particles = [];
-  prism.x = 300;
+  prism.x = lightSource.x + 200;
   prism.y = canvas.height / 2;
   angleSlider.value = 45;
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
