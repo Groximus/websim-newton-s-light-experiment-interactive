@@ -28,7 +28,8 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
-function updateColorInfo(colors) {
+// Export updateColorInfo function so it can be used by ColorParticle
+export function updateColorInfo(colors) {
   const colorInfo = document.getElementById('color-info');
   colorInfo.innerHTML = colors.map(color => `
     <div class="color-item" style="border-left: 4px solid ${color.hex}">

@@ -1,3 +1,5 @@
+import { updateColorInfo } from './script.js';
+
 export class ColorParticle {
   constructor(x, y, color) {
     this.x = x;
