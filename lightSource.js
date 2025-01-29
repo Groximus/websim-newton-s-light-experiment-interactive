@@ -2,7 +2,7 @@ export class LightSource {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    this.radius = 20;
+    this.radius = 10; // Reduced from 20 to 10 to make the light source half as tall
   }
   
   draw(ctx) {

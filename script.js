@@ -55,12 +55,13 @@ export function updateColorInfo(colors) {
 function createParticles() {
   const intensity = intensitySlider.value / 100;
   const particleCount = Math.floor(intensity * 80); 
-  const speed = speedSlider.value / 2.5; 
+  const speed = speedSlider.value / 5; 
+  const emissionHeight = 15; 
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 15), 
+      lightSource.y + (Math.random() * emissionHeight) - (emissionHeight / 2), 
       'white',
       speed
     );
@@ -98,7 +99,7 @@ function update() {
   wall.draw(ctx);
   
   // Update particles speed from slider
-  const newSpeed = speedSlider.value / 2.5; 
+  const newSpeed = speedSlider.value / 5; 
   
   // Update and draw particles
   let newParticles = [];

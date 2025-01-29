@@ -39,7 +39,7 @@ export class Prism {
   }
   
   checkCollision(particle) {
-    // Transform particle position to prism's local coordinate system
+    // Simple distance-based collision detection
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -48,32 +48,10 @@ export class Prism {
   }
   
   containsPoint(x, y) {
-    // Transform point to prism's local coordinate system
     const dx = x - this.x;
     const dy = y - this.y;
-    
-    // Rotate the point based on prism angle
-    const cos = Math.cos(-this.angle);
-    const sin = Math.sin(-this.angle);
-    const rotatedX = dx * cos - dy * sin;
-    const rotatedY = dx * sin + dy * cos;
-    
-    // Define prism triangle vertices
-    const vertices = [
-      { x: -this.size/2, y: -this.size/2 },
-      { x: this.size/2, y: 0 },
-      { x: -this.size/2, y: this.size/2 }
-    ];
-    
-    // Check if point is inside triangle using barycentric coordinates
-    let d1 = sign(rotatedX, rotatedY, vertices[0].x, vertices[0].y, vertices[1].x, vertices[1].y);
-    let d2 = sign(rotatedX, rotatedY, vertices[1].x, vertices[1].y, vertices[2].x, vertices[2].y);
-    let d3 = sign(rotatedX, rotatedY, vertices[2].x, vertices[2].y, vertices[0].x, vertices[0].y);
-
-    let hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
-    let hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
-
-    return !(hasNeg && hasPos);
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance < this.size;
   }
   
   reset() {
@@ -81,9 +59,4 @@ export class Prism {
     this.y = canvas.height / 2;
     this.angle = Math.PI / 4;
   }
-}
-
-// Helper function for point in triangle calculation
-function sign(x1, y1, x2, y2, x3, y3) {
-  return (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
 }
