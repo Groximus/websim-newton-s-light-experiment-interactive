@@ -1,6 +1,7 @@
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
+import { Wall } from './wall.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -25,12 +26,18 @@ window.addEventListener('resize', resizeCanvas);
 // Initialize objects
 const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(canvas.width / 2, canvas.height / 2);
+const wall = new Wall(canvas.width * 0.75, canvas.height / 2);
 let particles = [];
+let isDraggingPrism = false;
+let isDraggingLight = false;
+let isDraggingWall = false;
+let dragOffset = { x: 0, y: 0 };
 
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
+const wallAngleSlider = document.getElementById('wallAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -89,6 +96,10 @@ function update() {
   prism.angle = angleSlider.value * Math.PI / 180;
   prism.draw(ctx);
   
+  // Draw wall
+  wall.angle = wallAngleSlider.value * Math.PI / 180;
+  wall.draw(ctx);
+  
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
   
@@ -96,6 +107,23 @@ function update() {
   let newParticles = [];
   
   particles = particles.filter(particle => {
+    // Check wall collision first
+    if (wall.checkCollision(particle)) {
+      particle.fadeStartTime = Date.now();
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+      particle.isFading = true;
+    }
+    
+    if (particle.isFading) {
+      const elapsed = Date.now() - particle.fadeStartTime;
+      if (elapsed >= 500) return false;
+      
+      const opacity = 1 - (elapsed / 500);
+      particle.color = particle.color.replace(/[\d.]+\)$/g, `${opacity})`);
+    }
+
     particle.update();
     particle.speed = newSpeed;
     
@@ -140,20 +168,17 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
-let isDraggingPrism = false;
-let isDraggingLight = false;
-let dragOffset = { x: 0, y: 0 };
-
 // Improve cursor feedback
 function updateCursor(x, y) {
   const isPrismHovered = prism.containsPoint(x, y);
   const dx = x - lightSource.x;
   const dy = y - lightSource.y;
   const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
+  const isWallHovered = wall.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight) {
+  if (isDraggingPrism || isDraggingLight || isDraggingWall) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -182,6 +207,13 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = y - lightSource.y;
   }
   
+  // Check if! clicking on wall
+  if (wall.containsPoint(x, y)) {
+    isDraggingWall = true;
+    dragOffset.x = x - wall.x;
+    dragOffset.y = y - wall.y;
+  }
+  
   updateCursor(x, y);
 });
 
@@ -208,12 +240,22 @@ canvas.addEventListener('mousemove', (e) => {
     lightSource.y = Math.max(lightSource.radius, Math.min(canvas.height - lightSource.radius, lightSource.y));
   }
   
+  if (isDraggingWall) {
+    wall.x = x - dragOffset.x;
+    wall.y = y - dragOffset.y;
+    
+    // Keep wall within canvas bounds
+    wall.x = Math.max(wall.width, Math.min(canvas.width - wall.width, wall.x));
+    wall.y = Math.max(wall.height/2, Math.min(canvas.height - wall.height/2, wall.y));
+  }
+  
   updateCursor(x, y);
 });
 
 canvas.addEventListener('mouseup', () => {
   isDraggingPrism = false;
   isDraggingLight = false;
+  isDraggingWall = false;
   updateCursor(0, 0);
 });
 
@@ -221,6 +263,7 @@ canvas.addEventListener('mouseup', () => {
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingLight = false;
+  isDraggingWall = false;
   canvas.style.cursor = 'default';
 });
 

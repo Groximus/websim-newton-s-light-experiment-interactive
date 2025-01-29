@@ -4,12 +4,14 @@ export class ColorParticle {
   constructor(x, y, color, speed = 5) {
     this.x = x;
     this.y = y;
-    this.color = color;
+    this.color = color.includes('rgba') ? color : color.replace(')', ', 1)').replace('rgb', 'rgba');
     this.speed = speed;
     this.angle = 0;
     this.isRefracted = false;
     this.gravity = 0;
     this.momentum = {x: 0, y: 0};
+    this.isFading = false;
+    this.fadeStartTime = 0;
     
     this.velocity = {
       x: this.speed * Math.cos(this.angle),

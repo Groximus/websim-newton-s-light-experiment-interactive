@@ -83,3 +83,8 @@ canvas {
 #color-info {
   margin-top: 10px;
 }
+
+.wall {
+  background: #333333;
+  border: 2px solid #444444;
+}
