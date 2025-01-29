@@ -54,13 +54,13 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 20);
+  const particleCount = Math.floor(intensity * 200);
   const speed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 30), 
+      lightSource.y + (Math.random() * 15),
       'white',
       speed
     );
