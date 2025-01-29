@@ -9,7 +9,6 @@ export class ColorParticle {
     this.angle = 0;
     this.isRefracted = false;
     
-    // Physics properties
     this.velocity = {
       x: this.speed * Math.cos(this.angle),
       y: this.speed * Math.sin(this.angle)
@@ -33,25 +32,38 @@ export class ColorParticle {
     
     this.isRefracted = true;
     
-    // Calculate new color based on refraction
+    // Define colors with their specific properties
     const colors = [
-      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.513 },
-      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.515 },
-      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.517 },
-      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.519 },
-      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.522 },
-      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524 }
+      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.513, angle: -0.12 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.515, angle: -0.10 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.517, angle: -0.08 },
+      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.519, angle: -0.06 },
+      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.522, angle: -0.04 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524, angle: -0.02 }
     ];
     
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-    this.color = randomColor.hex;
+    // Instead of random color, assign colors sequentially based on particle position
+    const normalizedPosition = (this.y % 60) / 60;  // Creates repeating pattern every 60 pixels
+    const colorIndex = Math.floor(normalizedPosition * colors.length);
+    const selectedColor = colors[colorIndex];
     
-    // Calculate new angle based on refraction index
-    const refractionAngle = prismAngle + 
-      (randomColor.refractionIndex - 1.5) * Math.PI / 8;
+    this.color = selectedColor.hex;
     
-    this.velocity.x = this.speed * Math.cos(refractionAngle);
-    this.velocity.y = this.speed * Math.sin(refractionAngle);
+    // Calculate refraction angle based on color's properties
+    const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+    const n1 = 1.0;  // Air refractive index
+    const n2 = selectedColor.refractionIndex;
+    
+    // Apply Snell's law
+    const theta1 = incidentAngle - prismAngle;
+    const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+    
+    // Add color-specific deviation
+    const finalAngle = prismAngle + theta2 + selectedColor.angle;
+    
+    // Update velocity with new direction while maintaining speed
+    this.velocity.x = this.speed * Math.cos(finalAngle);
+    this.velocity.y = this.speed * Math.sin(finalAngle);
     
     // Update color info display
     updateColorInfo(colors);

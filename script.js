@@ -28,7 +28,7 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
-// Export updateColorInfo function so it can be used by ColorParticle
+// Export updateColorInfo function
 export function updateColorInfo(colors) {
   const colorInfo = document.getElementById('color-info');
   colorInfo.innerHTML = colors.map(color => `
@@ -49,7 +49,7 @@ function createParticles() {
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() - 0.5) * 20,
+      lightSource.y + (Math.random() * 60), 
       'white'
     );
     particles.push(particle);
