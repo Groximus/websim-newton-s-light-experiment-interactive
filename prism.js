@@ -51,12 +51,7 @@ export class Prism {
     const dx = x - this.x;
     const dy = y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    if (distance < this.size) {
-      document.body.style.cursor = 'move';
-      return true;
-    }
-    document.body.style.cursor = 'default';
-    return false;
+    return distance < this.size;
   }
   
   reset() {

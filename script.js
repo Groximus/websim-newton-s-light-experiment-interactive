@@ -140,9 +140,25 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
-// Make light source and prism draggable
 let isDraggingPrism = false;
 let isDraggingLight = false;
+let dragOffset = { x: 0, y: 0 };
+
+// Improve cursor feedback
+function updateCursor(x, y) {
+  const isPrismHovered = prism.containsPoint(x, y);
+  const dx = x - lightSource.x;
+  const dy = y - lightSource.y;
+  const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
+  
+  if (isDraggingPrism || isDraggingLight) {
+    canvas.style.cursor = 'grabbing';
+  } else if (isPrismHovered || isLightHovered) {
+    canvas.style.cursor = 'grab';
+  } else {
+    canvas.style.cursor = 'default';
+  }
+}
 
 canvas.addEventListener('mousedown', (e) => {
   const rect = canvas.getBoundingClientRect();
@@ -152,6 +168,8 @@ canvas.addEventListener('mousedown', (e) => {
   // Check if clicking on prism
   if (prism.containsPoint(x, y)) {
     isDraggingPrism = true;
+    dragOffset.x = x - prism.x;
+    dragOffset.y = y - prism.y;
   }
   
   // Check if clicking on light source
@@ -160,7 +178,11 @@ canvas.addEventListener('mousedown', (e) => {
   const distance = Math.sqrt(dx * dx + dy * dy);
   if (distance < lightSource.radius * 2) {
     isDraggingLight = true;
+    dragOffset.x = x - lightSource.x;
+    dragOffset.y = y - lightSource.y;
   }
+  
+  updateCursor(x, y);
 });
 
 canvas.addEventListener('mousemove', (e) => {
@@ -169,19 +191,37 @@ canvas.addEventListener('mousemove', (e) => {
   const y = e.clientY - rect.top;
   
   if (isDraggingPrism) {
-    prism.x = x;
-    prism.y = y;
+    prism.x = x - dragOffset.x;
+    prism.y = y - dragOffset.y;
+    
+    // Keep prism within canvas bounds
+    prism.x = Math.max(prism.size, Math.min(canvas.width - prism.size, prism.x));
+    prism.y = Math.max(prism.size, Math.min(canvas.height - prism.size, prism.y));
   }
   
   if (isDraggingLight) {
-    lightSource.x = x;
-    lightSource.y = y;
+    lightSource.x = x - dragOffset.x;
+    lightSource.y = y - dragOffset.y;
+    
+    // Keep light source within canvas bounds
+    lightSource.x = Math.max(lightSource.radius, Math.min(canvas.width - lightSource.radius, lightSource.x));
+    lightSource.y = Math.max(lightSource.radius, Math.min(canvas.height - lightSource.radius, lightSource.y));
   }
+  
+  updateCursor(x, y);
 });
 
 canvas.addEventListener('mouseup', () => {
   isDraggingPrism = false;
   isDraggingLight = false;
+  updateCursor(0, 0);
+});
+
+// Add event listener for mouse leaving canvas
+canvas.addEventListener('mouseleave', () => {
+  isDraggingPrism = false;
+  isDraggingLight = false;
+  canvas.style.cursor = 'default';
 });
 
 // Start simulation
