@@ -4,19 +4,19 @@ export class ColorParticle {
   constructor(x, y, color, speed = 5) {
     this.x = x;
     this.y = y;
-    this.color = color.includes('rgba') ? color : color.replace(')', ', 1)').replace('rgb', 'rgba');
+    this.color = color;
     this.speed = speed;
     this.angle = 0;
     this.isRefracted = false;
     this.gravity = 0;
     this.momentum = {x: 0, y: 0};
-    this.isFading = false;
-    this.fadeStartTime = 0;
-    
     this.velocity = {
       x: this.speed * Math.cos(this.angle),
       y: this.speed * Math.sin(this.angle)
     };
+    this.isFading = false;
+    this.fadeStartTime = 0;
+    this.opacity = 1;
   }
   
   update() {
@@ -40,12 +40,13 @@ export class ColorParticle {
   }
   
   draw(ctx) {
-    if (!this.isFading || this.color.match(/[\d.]+\)$/)[0] > 0) {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
-      ctx.fillStyle = this.color;
-      ctx.fill();
-    }
+    ctx.save();
+    ctx.globalAlpha = this.opacity;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+    ctx.restore();
   }
   
   refract(prismAngle) {
@@ -94,10 +95,8 @@ export class ColorParticle {
       clonedParticles.push(clonedParticle);
     });
     
-    // Update color info display using the global function
-    if (window.updateColorInfo) {
-      window.updateColorInfo(colors);
-    }
+    // Update color info display
+    updateColorInfo(colors);
     
     return clonedParticles;
   }

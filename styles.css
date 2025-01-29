@@ -33,6 +33,12 @@ body {
   gap: 10px;
 }
 
+.wall-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 input[type="range"] {
   width: 150px;
   accent-color: #4a90e2;
@@ -82,9 +88,4 @@ canvas {
 
 #color-info {
   margin-top: 10px;
-}
-
-.wall {
-  background: #333333;
-  border: 2px solid #444444;
 }
