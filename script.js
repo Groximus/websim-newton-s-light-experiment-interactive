@@ -97,7 +97,7 @@ function update() {
   prism.draw(ctx);
   
   // Draw wall
-  wall.angle = wallAngleSlider.value * Math.PI / 180;
+  wall.angle = wallAngleSlider.value * Math!.PI / 180;
   wall.draw(ctx);
   
   // Update particles speed from slider
@@ -109,21 +109,23 @@ function update() {
   particles = particles.filter(particle => {
     // Check wall collision first
     if (wall.checkCollision(particle)) {
-      particle.fadeStartTime = Date.now();
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-      particle.isFading = true;
+      if (!particle.isFading) {
+        particle.fadeStartTime = Date.now();
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        particle.isFading = true;
+      }
     }
     
     if (particle.isFading) {
       const elapsed = Date.now() - particle.fadeStartTime;
-      if (elapsed >= 500) return false;
+      if (elapsed >= 500) return false; // Remove particle after 500ms
       
       const opacity = 1 - (elapsed / 500);
       particle.color = particle.color.replace(/[\d.]+\)$/g, `${opacity})`);
     }
-
+    
     particle.update();
     particle.speed = newSpeed;
     
@@ -137,10 +139,12 @@ function update() {
     }
     
     // Draw trail on trail canvas
-    trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 1, 0, Math.PI * 2);
-    trailCtx.fillStyle = particle.color;
-    trailCtx.fill();
+    if (!particle.isFading || particle.color.match(/[\d.]+\)$/)[0] > 0.1) {
+      trailCtx.beginPath();
+      trailCtx.arc(particle.x, particle.y, 1, 0, Math.PI * 2);
+      trailCtx.fillStyle = particle.color;
+      trailCtx.fill();
+    }
     
     // Draw particle on main canvas
     particle.draw(ctx);
@@ -207,7 +211,7 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = y - lightSource.y;
   }
   
-  // Check if! clicking on wall
+  // Check if clicking on wall
   if (wall.containsPoint(x, y)) {
     isDraggingWall = true;
     dragOffset.x = x - wall.x;

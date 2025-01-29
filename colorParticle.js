@@ -40,10 +40,12 @@ export class ColorParticle {
   }
   
   draw(ctx) {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
-    ctx.fill();
+    if (!this.isFading || this.color.match(/[\d.]+\)$/)[0] > 0) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
   }
   
   refract(prismAngle) {
