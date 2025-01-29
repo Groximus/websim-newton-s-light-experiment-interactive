@@ -97,7 +97,7 @@ function update() {
   prism.draw(ctx);
   
   // Draw wall
-  wall.angle = wallAngleSlider.value * Math!.PI / 180;
+  wall.angle = wallAngleSlider.value * Math.PI / 180;
   wall.draw(ctx);
   
   // Update particles speed from slider
