@@ -42,8 +42,9 @@ export class ColorParticle {
   draw(ctx) {
     ctx.save();
     ctx.globalAlpha = this.opacity;
+    // Increased particle size from 2 to 3 to make trails more visible
     ctx.beginPath();
-    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
     ctx.fillStyle = this.color;
     ctx.fill();
     ctx.restore();

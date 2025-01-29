@@ -40,7 +40,6 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
-const trailSlider = document.getElementById('trailSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -76,9 +75,8 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  // Use trail slider value to control fade amount (inverted so higher = longer trails)
-  const fadeAmount = 1 - (trailSlider.value / 1000);
-  trailCtx.fillStyle = `rgba(0, 0, 0, ${fadeAmount})`;
+  // Changed from 0.1 to 0.05 to make trails fade half as slowly
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -163,7 +161,8 @@ function update() {
   particles.push(...newParticles);
   
   // Create new particles
-  if (Math.random() < 0.3) {
+  // Increased from 0.3 to 0.6 to create twice as many particles
+  if (Math.random() < 0.6) {
     createParticles();
   }
   
