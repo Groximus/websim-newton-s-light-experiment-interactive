@@ -1,12 +1,18 @@
+// Import necessary modules
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall } from './wall.js';
 
+// Get the canvas element
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
+
+// Create a new canvas for trails
 const trailCanvas = document.createElement('canvas');
 const trailCtx = trailCanvas.getContext('2d');
+
+// Create a new Matter.js engine
 const engine = Matter.Engine.create();
 const world = engine.world;
 
@@ -54,14 +60,13 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 80); 
-  const speed = speedSlider.value / 5; 
-  const emissionHeight = 15; 
+  const particleCount = Math.floor(intensity * 20);
+  const speed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * emissionHeight) - (emissionHeight / 2), 
+      lightSource.y + (Math.random() * 30), 
       'white',
       speed
     );
@@ -91,7 +96,6 @@ function update() {
   
   // Draw prism
   prism.angle = angleSlider.value * Math.PI / 180;
-  prism.x = lightSource.x + 200; 
   prism.draw(ctx);
   
   // Draw wall
@@ -99,7 +103,7 @@ function update() {
   wall.draw(ctx);
   
   // Update particles speed from slider
-  const newSpeed = speedSlider.value / 5; 
+  const newSpeed = speedSlider.value / 10;
   
   // Update and draw particles
   let newParticles = [];
@@ -166,7 +170,7 @@ function update() {
 // Event listeners
 resetBtn.addEventListener('click', () => {
   particles = [];
-  prism.x = lightSource.x + 200;
+  prism.x = 300;
   prism.y = canvas.height / 2;
   angleSlider.value = 45;
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
