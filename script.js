@@ -60,7 +60,7 @@ function createParticles() {
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 60), 
+      lightSource.y + (Math.random() * 30), 
       'white',
       speed
     );
