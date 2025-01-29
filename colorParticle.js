@@ -15,9 +15,17 @@ export class ColorParticle {
       x: this.speed * Math.cos(this.angle),
       y: this.speed * Math.sin(this.angle)
     };
+    this.trail = [];
+    this.maxTrailLength = 20;
   }
   
   update() {
+    // Store current position in trail
+    this.trail.push({ x: this.x, y: this.y });
+    if (this.trail.length > this.maxTrailLength) {
+      this.trail.shift();
+    }
+    
     if (this.isRefracted) {
       // Apply gravity and maintain momentum
       this.velocity.y += this.gravity;
@@ -28,6 +36,32 @@ export class ColorParticle {
   }
   
   draw(ctx) {
+    // Draw trail
+    if (this.isRefracted) {
+      ctx.beginPath();
+      ctx.moveTo(this.trail[0].x, this.trail[0].y);
+      
+      for (let i = 1; i < this.trail.length; i++) {
+        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+      }
+      
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      
+      // Create gradient for trail fade effect
+      const gradient = ctx.createLinearGradient(
+        this.trail[0].x, this.trail[0].y,
+        this.x, this.y
+      );
+      gradient.addColorStop(0, `${this.color}00`);
+      gradient.addColorStop(1, this.color);
+      ctx.strokeStyle = gradient;
+      ctx.stroke();
+    }
+    
+    // Draw particle
     ctx.beginPath();
     ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
     ctx.fillStyle = this.color;

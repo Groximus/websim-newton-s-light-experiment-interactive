@@ -61,8 +61,9 @@ function createParticles() {
 function update() {
   Matter.Engine.update(engine);
   
-  // Clear canvas
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Clear canvas with slight transparency for trail effect
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   
   // Draw light source
   lightSource.draw(ctx);
