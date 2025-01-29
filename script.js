@@ -7,7 +7,7 @@ const ctx = canvas.getContext('2d');
 const engine = Matter.Engine.create();
 const world = engine.world;
 
-// Disable gravity
+// Disable gravity as Newton's corpuscles weren't affected by it
 engine.world.gravity.y = 0;
 
 // Setup canvas size
@@ -44,14 +44,20 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 10); // Reduced for clearer visualization
+  const particleCount = Math.floor(intensity * 20);
   
+  // Create particles in a more focused beam (Newton's ray concept)
   for (let i = 0; i < particleCount; i++) {
+    const spreadAngle = Math.PI / 16; // Narrow beam
+    const angle = -spreadAngle/2 + (Math.random() * spreadAngle);
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 60),  // Spread particles vertically
-      'rgba(255, 255, 255, 0.8)' // Slightly transparent white
+      lightSource.y + (Math.random() * 40 - 20), // Tighter spread
+      'white'
     );
+    // Set initial trajectory more precisely
+    particle.velocity.x = particle.baseSpeed * Math.cos(angle);
+    particle.velocity.y = particle.baseSpeed * Math.sin(angle);
     particles.push(particle);
   }
 }
@@ -59,15 +65,8 @@ function createParticles() {
 function update() {
   Matter.Engine.update(engine);
   
-  // Apply post-processing blur for enhanced glow
-  ctx.filter = 'blur(1px)';
+  // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  
-  // Draw particles first for better glow effect
-  particles.forEach(particle => particle.draw(ctx));
-  
-  // Reset blur for sharp objects
-  ctx.filter = 'none';
   
   // Draw light source
   lightSource.draw(ctx);
@@ -76,14 +75,18 @@ function update() {
   prism.angle = angleSlider.value * Math.PI / 180;
   prism.draw(ctx);
   
-  // Update particles
+  // Update and draw particles
   particles = particles.filter(particle => {
     particle.update();
     
+    // Check collision with prism
     if (prism.checkCollision(particle)) {
       particle.refract(prism.angle);
     }
     
+    particle.draw(ctx);
+    
+    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
   

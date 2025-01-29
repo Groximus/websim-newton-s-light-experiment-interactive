@@ -6,15 +6,14 @@ export class ColorParticle {
     this.y = y;
     this.color = color;
     this.baseSpeed = 5;
-    this.speed = this.baseSpeed;
     this.angle = 0;
     this.isRefracted = false;
-    this.radius = 2;
-    this.glowRadius = 6;
+    this.mass = 1; // Base mass, will be adjusted per color
     
+    // Initial velocity
     this.velocity = {
-      x: this.speed * Math.cos(this.angle),
-      y: this.speed * Math.sin(this.angle)
+      x: this.baseSpeed * Math.cos(this.angle),
+      y: this.baseSpeed * Math.sin(this.angle)
     };
   }
   
@@ -24,22 +23,8 @@ export class ColorParticle {
   }
   
   draw(ctx) {
-    // Draw glow
-    const gradient = ctx.createRadialGradient(
-      this.x, this.y, this.radius,
-      this.x, this.y, this.glowRadius
-    );
-    gradient.addColorStop(0, this.color);
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.glowRadius, 0, Math.PI * 2);
-    ctx.fillStyle = gradient;
-    ctx.fill();
-    
-    // Draw core
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
     ctx.fillStyle = this.color;
     ctx.fill();
   }
@@ -49,53 +34,50 @@ export class ColorParticle {
     
     this.isRefracted = true;
     
-    // Define colors with their specific properties based on Newton's observations
+    // Define colors according to Newton's Corpuscular Theory
+    // Properties based on historical understanding
     const colors = [
-      { name: 'Red', hex: '#FF0000', wavelength: 700, corpuscleSize: 1.0, refractionIndex: 1.513, angle: -0.14 },
-      { name: 'Orange', hex: '#FF7F00', wavelength: 620, corpuscleSize: 0.95, refractionIndex: 1.515, angle: -0.12 },
-      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, corpuscleSize: 0.9, refractionIndex: 1.517, angle: -0.10 },
-      { name: 'Green', hex: '#00FF00', wavelength: 530, corpuscleSize: 0.85, refractionIndex: 1.519, angle: -0.08 },
-      { name: 'Blue', hex: '#0000FF', wavelength: 470, corpuscleSize: 0.8, refractionIndex: 1.522, angle: -0.06 },
-      { name: 'Violet', hex: '#8B00FF', wavelength: 400, corpuscleSize: 0.75, refractionIndex: 1.524, angle: -0.04 }
+      { name: 'Red', hex: '#FF0000', mass: 0.8, speed: 1.2, refractionIndex: 1.513, angle: -0.14 },
+      { name: 'Orange', hex: '#FF7F00', mass: 0.85, speed: 1.15, refractionIndex: 1.515, angle: -0.12 },
+      { name: 'Yellow', hex: '#FFFF00', mass: 0.9, speed: 1.1, refractionIndex: 1.517, angle: -0.10 },
+      { name: 'Green', hex: '#00FF00', mass: 1.0, speed: 1.05, refractionIndex: 1.519, angle: -0.08 },
+      { name: 'Blue', hex: '#0000FF', mass: 1.1, speed: 0.95, refractionIndex: 1.522, angle: -0.06 },
+      { name: 'Violet', hex: '#8B00FF', mass: 1.2, speed: 0.9, refractionIndex: 1.524, angle: -0.04 }
     ];
     
-    // Assign color based on vertical position (creating ordered spectrum)
+    // Determine color based on vertical position (creates ordered spectrum)
     const normalizedPosition = (this.y % 60) / 60;
     const colorIndex = Math.floor(normalizedPosition * colors.length);
     const selectedColor = colors[colorIndex];
     
     this.color = selectedColor.hex;
+    this.mass = selectedColor.mass;
     
-    // Apply Newton's Corpuscular theory principles
+    // Calculate refraction based on Newton's corpuscular theory
     const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
-    const n1 = 1.0;  // Air refractive index
-    const n2 = selectedColor.refractionIndex;
     
-    // Adjust speed based on corpuscle size (Newton believed different colors had different masses)
-    this.speed = this.baseSpeed * selectedColor.corpuscleSize;
+    // Newton's corpuscular theory suggested that denser mediums accelerated particles
+    // This affects both direction and speed
+    const v1 = Math.sqrt(this.velocity.x ** 2 + this.velocity.y ** 2);
+    const v2 = v1 * selectedColor.speed; // Speed changes based on color
     
-    // Calculate refraction using modified Snell's law for corpuscular theory
+    // Calculate refraction angle using Newton's understanding
     const theta1 = incidentAngle - prismAngle;
-    const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+    // Modified Snell's law based on corpuscular theory
+    const theta2 = Math.asin((v1 * Math.sin(theta1)) / v2);
     
-    // Add color-specific deviation based on corpuscle properties
+    // Apply color-specific deviation (Newton observed different colors bend differently)
     const finalAngle = prismAngle + theta2 + selectedColor.angle;
     
     // Update velocity with new direction and speed
-    this.velocity.x = this.speed * Math.cos(finalAngle);
-    this.velocity.y = this.speed * Math.sin(finalAngle);
+    this.velocity.x = v2 * Math.cos(finalAngle);
+    this.velocity.y = v2 * Math.sin(finalAngle);
     
-    // Adjust particle appearance
-    this.radius = 2 * selectedColor.corpuscleSize;
-    this.glowRadius = 6 * selectedColor.corpuscleSize;
-    
+    // Update color info display
     updateColorInfo(colors);
   }
   
   isOnScreen(width, height) {
-    return this.x >= -this.glowRadius && 
-           this.x <= width + this.glowRadius && 
-           this.y >= -this.glowRadius && 
-           this.y <= height + this.glowRadius;
+    return this.x >= 0 && this.x <= width && this.y >= 0 && this.y <= height;
   }
 }
