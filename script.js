@@ -7,7 +7,7 @@ const ctx = canvas.getContext('2d');
 const engine = Matter.Engine.create();
 const world = engine.world;
 
-// Disable gravity
+// Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
 
 // Setup canvas size
@@ -38,6 +38,8 @@ export function updateColorInfo(colors) {
       Wavelength: ${color.wavelength}nm
       <br>
       Refraction Index: ${color.refractionIndex.toFixed(3)}
+      <br>
+      Gravity: ${color.gravity.toFixed(3)}
     </div>
   `).join('');
 }

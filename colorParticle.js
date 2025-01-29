@@ -8,10 +8,8 @@ export class ColorParticle {
     this.speed = 5;
     this.angle = 0;
     this.isRefracted = false;
-    this.zigzagAmplitude = 0;
-    this.zigzagFrequency = 0;
-    this.baseY = y;
-    this.timeSinceRefraction = 0;
+    this.gravity = 0;
+    this.momentum = {x: 0, y: 0};
     
     this.velocity = {
       x: this.speed * Math.cos(this.angle),
@@ -21,14 +19,12 @@ export class ColorParticle {
   
   update() {
     if (this.isRefracted) {
-      this.timeSinceRefraction += 0.1;
-      // Add zigzag motion after refraction
-      this.y = this.baseY + Math.sin(this.timeSinceRefraction * this.zigzagFrequency) * this.zigzagAmplitude;
-    } else {
-      this.baseY = this.y;
+      // Apply gravity and maintain momentum
+      this.velocity.y += this.gravity;
     }
     
     this.x += this.velocity.x;
+    this.y += this.velocity.y;
   }
   
   draw(ctx) {
@@ -43,24 +39,24 @@ export class ColorParticle {
     
     this.isRefracted = true;
     
-    // Define colors with their specific properties (ordered from top to bottom)
+    // Define colors with their specific properties including gravity
     const colors = [
-      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.513, angle: -0.14, zigzagFreq: 0.3, zigzagAmp: 3 },
-      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.515, angle: -0.11, zigzagFreq: 0.35, zigzagAmp: 2.5 },
-      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.517, angle: -0.08, zigzagFreq: 0.4, zigzagAmp: 2 },
-      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.519, angle: -0.05, zigzagFreq: 0.45, zigzagAmp: 1.5 },
-      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.522, angle: -0.02, zigzagFreq: 0.5, zigzagAmp: 1 },
-      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524, angle: 0.01, zigzagFreq: 0.55, zigzagAmp: 0.5 }
+      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.513, angle: -0.12, gravity: 0.05 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.515, angle: -0.10, gravity: 0.06 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.517, angle: -0.08, gravity: 0.07 },
+      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.519, angle: -0.06, gravity: 0.08 },
+      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.522, angle: -0.04, gravity: 0.09 },
+      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.523, angle: -0.03, gravity: 0.10 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524, angle: -0.02, gravity: 0.11 }
     ];
     
-    // Assign colors based on vertical position, ensuring red is on top
-    const normalizedPosition = (this.y % 60) / 60;  // Creates repeating pattern every 60 pixels
+    // Instead of random color, assign colors sequentially based on particle position
+    const normalizedPosition = (this.y % 70) / 70;  // Creates repeating pattern every 70 pixels
     const colorIndex = Math.floor(normalizedPosition * colors.length);
     const selectedColor = colors[colorIndex];
     
     this.color = selectedColor.hex;
-    this.zigzagFrequency = selectedColor.zigzagFreq;
-    this.zigzagAmplitude = selectedColor.zigzagAmp;
+    this.gravity = selectedColor.gravity;
     
     // Calculate refraction angle based on color's properties
     const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
@@ -73,6 +69,10 @@ export class ColorParticle {
     
     // Add color-specific deviation
     const finalAngle = prismAngle + theta2 + selectedColor.angle;
+    
+    // Store current momentum
+    this.momentum.x = this.velocity.x;
+    this.momentum.y = this.velocity.y;
     
     // Update velocity with new direction while maintaining speed
     this.velocity.x = this.speed * Math.cos(finalAngle);
