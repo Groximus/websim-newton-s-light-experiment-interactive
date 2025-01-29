@@ -60,35 +60,40 @@ export class ColorParticle {
       { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.524, angle: -0.02, gravity: 0.022 }
     ];
     
-    // Use a fair random distribution for colors instead of position-based
-    const colorIndex = Math.floor(Math.random() * colors.length);
-    const selectedColor = colors[colorIndex];
-    
-    this.color = selectedColor.hex;
-    this.gravity = selectedColor.gravity;
-    
-    // Calculate refraction angle based on color's properties
-    const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
-    const n1 = 1.0;  // Air refractive index
-    const n2 = selectedColor.refractionIndex;
-    
-    // Apply Snell's law
-    const theta1 = incidentAngle - prismAngle;
-    const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
-    
-    // Add color-specific deviation
-    const finalAngle = prismAngle + theta2 + selectedColor.angle;
-    
-    // Store current momentum
-    this.momentum.x = this.velocity.x;
-    this.momentum.y = this.velocity.y;
-    
-    // Update velocity with new direction while maintaining speed
-    this.velocity.x = this.speed * Math.cos(finalAngle);
-    this.velocity.y = this.speed * Math.sin(finalAngle);
+    // Create copies of the particle with different colors
+    const clonedParticles = [];
+    colors.forEach((colorInfo) => {
+      const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.isRefracted = true;
+      clonedParticle.gravity = colorInfo.gravity;
+      
+      // Calculate refraction angle based on color's properties
+      const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+      const n1 = 1.0;  // Air refractive index
+      const n2 = colorInfo.refractionIndex;
+      
+      // Apply Snell's law
+      const theta1 = incidentAngle - prismAngle;
+      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+      
+      // Add color-specific deviation
+      const finalAngle = prismAngle + theta2 + colorInfo.angle;
+      
+      // Store current momentum
+      clonedParticle.momentum.x = this.velocity.x;
+      clonedParticle.momentum.y = this.velocity.y;
+      
+      // Update velocity with new direction while maintaining speed
+      clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
+      clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
+      
+      clonedParticles.push(clonedParticle);
+    });
     
     // Update color info display
     updateColorInfo(colors);
+    
+    return clonedParticles;
   }
   
   isOnScreen(width, height) {

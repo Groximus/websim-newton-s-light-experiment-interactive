@@ -10,10 +10,6 @@ body {
   color: #fff;
   min-height: 100vh;
   overflow: hidden;
-  transform: scale(0.6);
-  transform-origin: top left;
-  width: 166.67vw; 
-  height: 166.67vh;
 }
 
 .container {
@@ -29,7 +25,6 @@ body {
   padding: 10px;
   background: #2a2a2a;
   border-radius: 8px 8px 0 0;
-  font-size: 1.67em; 
 }
 
 .light-controls, .prism-controls {
@@ -39,20 +34,18 @@ body {
 }
 
 input[type="range"] {
-  width: 250px; 
+  width: 150px;
   accent-color: #4a90e2;
-  height: 20px; 
 }
 
 button {
-  padding: 13px 27px; 
+  padding: 8px 16px;
   background: #4a90e2;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   color: white;
   cursor: pointer;
   transition: background 0.3s;
-  font-size: 1em;
 }
 
 button:hover {
@@ -73,21 +66,20 @@ canvas {
 }
 
 #info-panel {
-  width: 416px; 
+  width: 250px;
   background: #2a2a2a;
   padding: 20px;
   border-radius: 0 0 8px 8px;
   overflow-y: auto;
-  font-size: 1.67em; 
 }
 
 .color-item {
-  margin: 17px 0;
-  padding: 17px;
-  border-radius: 6px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 4px;
   background: #333;
 }
 
 #color-info {
-  margin-top: 17px;
+  margin-top: 10px;
 }

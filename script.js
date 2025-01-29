@@ -93,13 +93,19 @@ function update() {
   const newSpeed = speedSlider.value / 10;
   
   // Update and draw particles
+  let newParticles = [];
+  
   particles = particles.filter(particle => {
     particle.update();
     particle.speed = newSpeed;
     
     // Check collision with prism
     if (prism.checkCollision(particle)) {
-      particle.refract(prism.angle);
+      const clonedParticles = particle.refract(prism.angle);
+      if (clonedParticles) {
+        newParticles.push(...clonedParticles);
+        return false; // Remove the original white particle
+      }
     }
     
     // Draw trail on trail canvas
@@ -114,6 +120,9 @@ function update() {
     // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
+  
+  // Add the new colored particles
+  particles.push(...newParticles);
   
   // Create new particles
   if (Math.random() < 0.3) {
