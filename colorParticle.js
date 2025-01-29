@@ -94,8 +94,10 @@ export class ColorParticle {
       clonedParticles.push(clonedParticle);
     });
     
-    // Update color info display
-    updateColorInfo(colors);
+    // Update color info display if the function exists
+    if (typeof window.updateColorInfo === 'function') {
+      window.updateColorInfo(colors);
+    }
     
     return clonedParticles;
   }
