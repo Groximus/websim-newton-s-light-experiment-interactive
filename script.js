@@ -131,28 +131,48 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
-// Make prism draggable
-let isDragging = false;
+// Make light source and prism draggable
+let isDraggingPrism = false;
+let isDraggingLight = false;
+
 canvas.addEventListener('mousedown', (e) => {
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
   const y = e.clientY - rect.top;
   
+  // Check if clicking on prism
   if (prism.containsPoint(x, y)) {
-    isDragging = true;
+    isDraggingPrism = true;
+  }
+  
+  // Check if clicking on light source
+  const dx = x - lightSource.x;
+  const dy = y - lightSource.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  if (distance < lightSource.radius * 2) {
+    isDraggingLight = true;
   }
 });
 
 canvas.addEventListener('mousemove', (e) => {
-  if (isDragging) {
-    const rect = canvas.getBoundingClientRect();
-    prism.x = e.clientX - rect.left;
-    prism.y = e.clientY - rect.top;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  if (isDraggingPrism) {
+    prism.x = x;
+    prism.y = y;
+  }
+  
+  if (isDraggingLight) {
+    lightSource.x = x;
+    lightSource.y = y;
   }
 });
 
 canvas.addEventListener('mouseup', () => {
-  isDragging = false;
+  isDraggingPrism = false;
+  isDraggingLight = false;
 });
 
 // Start simulation

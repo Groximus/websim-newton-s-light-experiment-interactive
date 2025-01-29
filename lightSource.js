@@ -5,7 +5,19 @@ export class LightSource {
     this.radius = 20;
   }
   
-  draw(ctx) {
+  draw(ctx, event) {
+    // Draw cursor hint when hovering
+    const rect = ctx.canvas.getBoundingClientRect();
+    const mouseX = event?.clientX - rect.left || 0;
+    const mouseY = event?.clientY - rect.top || 0;
+    const dx = mouseX - this.x;
+    const dy = mouseY - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    if (distance < this.radius * 2) {
+      ctx.canvas.style.cursor = 'move';
+    }
+    
     // Draw light source
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);

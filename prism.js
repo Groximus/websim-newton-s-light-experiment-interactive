@@ -50,7 +50,13 @@ export class Prism {
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
-    return Math.sqrt(dx * dx + dy * dy) < this.size;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance < this.size) {
+      document.body.style.cursor = 'move';
+      return true;
+    }
+    document.body.style.cursor = 'default';
+    return false;
   }
   
   reset() {
