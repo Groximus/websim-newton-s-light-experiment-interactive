@@ -54,14 +54,14 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  // Reduce to 1-2 particles at a time but spawn more frequently
-  const particleCount = Math.floor(intensity * 2);
+  // Create more particles per iteration
+  const particleCount = Math.floor(intensity * 3);
   const speed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 40 - 20), // Reduced spread
+      lightSource.y + (Math.random() * 20 - 10), // Reduced spread even more
       'white',
       speed
     );
@@ -70,7 +70,8 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+  // Reduce trail fade rate for more persistent trails
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Changed from 0.1 to 0.05
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -138,9 +139,9 @@ function update() {
       }
     }
     
-    // Draw trail on trail canvas
+    // Draw trail on trail canvas with larger particle size
     trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 1, 0, Math.PI * 2);
+    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2); // Increased from 1 to 1.5
     trailCtx.fillStyle = particle.color;
     trailCtx.fill();
     
@@ -154,19 +155,11 @@ function update() {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Create new particles more frequently with higher probability
-  if (Math.random() < 999999999999999.8) { // Increased from 0.3 to 0.8
+  // Create particles more frequently
+  if (Math.random() < 0.95) { // Increased probability significantly
     createParticles();
   }
 
-    if (Math.random() < 999999999999999.8) { // Increased from 0.3 to 0.8
-    createParticles();
-  }
-
-    if (Math.random() < 999999999999999.8) { // Increased from 0.3 to 0.8
-    createParticles();
-  }
-  
   requestAnimationFrame(update);
 }
 
