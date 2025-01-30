@@ -4,6 +4,37 @@ export class Prism {
     this.y = y;
     this.size = 80;
     this.angle = Math.PI / 4;
+    // Store vertices for collision detection
+    this.updateVertices();
+  }
+  
+  updateVertices() {
+    const cos = Math.cos(this.angle);
+    const sin = Math.sin(this.angle);
+    
+    // Calculate vertices in local space
+    const v1x = -this.size/2;
+    const v1y = -this.size/2;
+    const v2x = this.size/2;
+    const v2y = 0;
+    const v3x = -this.size/2;
+    const v3y = this.size/2;
+    
+    // Transform vertices to world space
+    this.vertices = [
+      {
+        x: this.x + (v1x * cos - v1y * sin),
+        y: this.y + (v1x * sin + v1y * cos)
+      },
+      {
+        x: this.x + (v2x * cos - v2y * sin),
+        y: this.y + (v2x * sin + v2y * cos)
+      },
+      {
+        x: this.x + (v3x * cos - v3y * sin),
+        y: this.y + (v3x * sin + v3y * cos)
+      }
+    ];
   }
   
   draw(ctx) {
@@ -36,27 +67,43 @@ export class Prism {
     ctx.stroke();
     
     ctx.restore();
+    
+    // Update vertices after any position/rotation changes
+    this.updateVertices();
   }
   
   checkCollision(particle) {
-    // Simple distance-based collision detection
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (particle.isRefracted) return false;
     
-    return distance < this.size && !particle.isRefracted;
+    // Point in triangle collision detection using barycentric coordinates
+    const p1 = this.vertices[0];
+    const p2 = this.vertices[1];
+    const p3 = this.vertices[2];
+    
+    const area = 0.5 * (-p2.y * p3.x + p1.y * (-p2.x + p3.x) + p1.x * (p2.y - p3.y) + p2.x * p3.y);
+    const s = 1 / (2 * area) * (p1.y * p3.x - p1.x * p3.y + (p3.y - p1.y) * particle.x + (p1.x - p3.x) * particle.y);
+    const t = 1 / (2 * area) * (p1.x * p2.y - p1.y * p2.x + (p1.y - p2.y) * particle.x + (p2.x - p1.x) * particle.y);
+    
+    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
   }
   
   containsPoint(x, y) {
-    const dx = x - this.x;
-    const dy = y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    return distance < this.size;
+    // Use the same point in triangle test for dragging
+    const p1 = this.vertices[0];
+    const p2 = this.vertices[1];
+    const p3 = this.vertices[2];
+    
+    const area = 0.5 * (-p2.y * p3.x + p1.y * (-p2.x + p3.x) + p1.x * (p2.y - p3.y) + p2.x * p3.y);
+    const s = 1 / (2 * area) * (p1.y * p3.x - p1.x * p3.y + (p3.y - p1.y) * x + (p1.x - p3.x) * y);
+    const t = 1 / (2 * area) * (p1.x * p2.y - p1.y * p2.x + (p1.y - p2.y) * x + (p2.x - p1.x) * y);
+    
+    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
   }
   
   reset() {
     this.x = canvas.width / 2;
     this.y = canvas.height / 2;
     this.angle = Math.PI / 4;
+    this.updateVertices();
   }
 }
