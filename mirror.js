@@ -106,7 +106,7 @@ export class MirrorDome {
 }
 
 export class RectangularMirror {
-  constructor(x, y, width = 20, height = 200) {
+  constructor(x, y, width = 40, height = 200) {
     this.x = x;
     this.y = y;
     this.width = width;
