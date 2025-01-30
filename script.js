@@ -36,6 +36,7 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
+const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -98,6 +99,7 @@ function update() {
   prism.draw(ctx);
   wall.angle = wallAngleSlider.value;
   wall.draw(ctx);
+  mirrorDome.angle = mirrorAngleSlider.value; // Update mirror angle
   mirrorDome.draw(ctx);
   
   // Update particles speed from slider
@@ -182,6 +184,7 @@ resetBtn.addEventListener('click', () => {
   prism.x = 300;
   prism.y = canvas.height / 2;
   angleSlider.value = 45;
+  mirrorAngleSlider.value = 0; // Reset mirror angle
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
