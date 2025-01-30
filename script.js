@@ -159,7 +159,11 @@ function update() {
       particle.x, particle.y, 0,
       particle.x, particle.y, 4
     );
-    gradient.addColorStop(0, `${particle.color}80`);
+    const colorWithOpacity = particle.color === 'white' ? 
+      'rgba(255, 255, 255, 0.5)' : 
+      particle.color.replace(')', ', 0.5)').replace('rgb', 'rgba');
+    
+    gradient.addColorStop(0, colorWithOpacity);
     gradient.addColorStop(1, 'transparent');
     trailCtx.globalAlpha = 0.3;
     trailCtx.fillStyle = gradient;

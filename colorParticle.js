@@ -60,12 +60,16 @@ export class ColorParticle {
     ctx.fillStyle = this.color;
     ctx.fill();
     
-    // Add glow effect
+    // Add glow effect with proper color format
     const gradient = ctx.createRadialGradient(
       this.x, this.y, 0,
       this.x, this.y, 5
     );
-    gradient.addColorStop(0, `${this.color}40`);
+    const colorWithOpacity = this.color === 'white' ? 
+      'rgba(255, 255, 255, 0.25)' : 
+      this.color.replace(')', ', 0.25)').replace('rgb', 'rgba');
+    
+    gradient.addColorStop(0, colorWithOpacity);
     gradient.addColorStop(1, 'transparent');
     ctx.globalAlpha = this.opacity * 0.3;
     ctx.fillStyle = gradient;
