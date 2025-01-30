@@ -123,6 +123,25 @@ button:hover {
   background: #357abd;
 }
 
+.trail-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+}
+
+.trail-controls input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.trail-controls label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .experiment-area {
   display: flex;
   gap: 20px;

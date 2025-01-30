@@ -43,6 +43,7 @@ const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
 const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 const lightAngleSlider = document.getElementById('lightAngleSlider');
+const trailToggle = document.getElementById('trailToggle');
 
 // Export updateColorInfo function
 export function updateColorInfo(colors) {
@@ -91,8 +92,13 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  // Reduce trail fade rate for more persistent trails
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; 
+  if (!trailToggle.checked) {
+    // Clear the entire trail canvas if trails are disabled
+    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+    return;
+  }
+  // Original trail fade logic
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -300,15 +306,17 @@ function update() {
       }
     }
     
-    // Draw trail on trail canvas with larger particle size and respect z-index
-    trailCtx.save();
-    trailCtx.globalAlpha = 0.3; 
-    trailCtx.globalCompositeOperation = 'source-over';
-    trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
-    trailCtx.fillStyle = particle.color;
-    trailCtx.fill();
-    trailCtx.restore();
+    // Only draw trails if enabled
+    if (trailToggle.checked) {
+      trailCtx.save();
+      trailCtx.globalAlpha = 0.3; 
+      trailCtx.globalCompositeOperation = 'source-over';
+      trailCtx.beginPath();
+      trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
+      trailCtx.fillStyle = particle.color;
+      trailCtx.fill();
+      trailCtx.restore();
+    }
     
     // Draw particle on main canvas
     particle.draw(ctx);
