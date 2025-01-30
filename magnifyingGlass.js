@@ -43,9 +43,9 @@ export class MagnifyingGlass {
     const timestamp = performance.now();
     this.touchedColors.push({ color: particle.color, timestamp: timestamp });
 
-    // Remove colors older than 1 second
-    const oneSecondAgo = timestamp - 5000;
-    this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= oneSecondAgo);
+    // Remove colors older than 200ms
+    const recentTime = timestamp - 200;
+    this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
 
     // Compute combined color
     const combinedColor = this.computeCombinedColor();
