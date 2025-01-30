@@ -177,3 +177,21 @@ label {
 .control-group.hidden {
   display: none;
 }
+
+.colored-wall-controls input[type="color"],
+.colored-wall2-controls input[type="color"] {
+  width: 40px;
+  height: 25px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.colored-wall-controls,
+.colored-wall2-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}

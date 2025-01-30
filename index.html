@@ -90,6 +90,16 @@
         <label>Triangle Mirror 2 Angle:</label>
         <input type="range" id="triangularMirror2AngleSlider" min="0" max="720" value="0">
       </div>
+      <div class="control-group colored-wall-controls">
+        <label>Colored Wall 1 Angle:</label>
+        <input type="range" id="coloredWallAngleSlider" min="0" max="360" value="0">
+        <input type="color" id="coloredWallColorPicker" value="#FF0000">
+      </div>
+      <div class="control-group colored-wall2-controls hidden">
+        <label>Colored Wall 2 Angle:</label>
+        <input type="range" id="coloredWall2AngleSlider" min="0" max="360" value="0">
+        <input type="color" id="coloredWall2ColorPicker" value="#FF0000">
+      </div>
     </div>
     
     <div class="experiment-area">
@@ -154,6 +164,14 @@
       <label class="element-toggle">
         <input type="checkbox" id="triangularMirror2Toggle">
         Triangle Mirror 2
+      </label>
+      <label class="element-toggle">
+        <input type="checkbox" id="coloredWallToggle" checked>
+        Colored Wall 1
+      </label>
+      <label class="element-toggle">
+        <input type="checkbox" id="coloredWall2Toggle">
+        Colored Wall 2
       </label>
     </div>
   </div>

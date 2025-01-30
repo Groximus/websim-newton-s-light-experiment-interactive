@@ -1,7 +1,7 @@
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
-import { Wall, SegmentedWall } from './wall.js';
+import { Wall, SegmentedWall, ColoredWall } from './wall.js';
 import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
 
 const canvas = document.getElementById('canvas');
@@ -74,6 +74,11 @@ window.addEventListener('resize', () => {
   triangularMirror2.x *= widthRatio;
   triangularMirror2.y *= heightRatio;
   
+  coloredWall.x *= widthRatio;
+  coloredWall.y *= heightRatio;
+  coloredWall2.x *= widthRatio;
+  coloredWall2.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -104,6 +109,8 @@ const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 const segmentedWall2 = new SegmentedWall(canvas.width - 90, canvas.height / 3);
 const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
 const triangularMirror2 = new TriangularMirror(canvas.width - 200, canvas.height / 3 - 100);
+const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2);
+const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3);
 let particles = [];
 
 // Add visibility state for all elements including duplicates
@@ -121,7 +128,9 @@ const elementVisibility = {
   mirrorDome: true,
   mirrorDome2: false,
   triangularMirror: true,
-  triangularMirror2: false
+  triangularMirror2: false,
+  coloredWall: true,
+  coloredWall2: false
 };
 
 // Update toggle map to include duplicates
@@ -140,7 +149,9 @@ function setupElementToggles() {
     'mirrorDomeToggle': '.mirror-dome-controls',
     'mirrorDome2Toggle': '.mirror-dome2-controls',
     'triangularMirrorToggle': '.triangular-mirror-controls',
-    'triangularMirror2Toggle': '.triangular-mirror2-controls'
+    'triangularMirror2Toggle': '.triangular-mirror2-controls',
+    'coloredWallToggle': '.colored-wall-controls',
+    'coloredWall2Toggle': '.colored-wall2-controls'
   };
 
   // Set initial visibility based on checkbox states
@@ -182,6 +193,8 @@ const mirrorDomeToggle = document.getElementById('mirrorDomeToggle');
 const mirrorDome2Toggle = document.getElementById('mirrorDome2Toggle');
 const triangularMirrorToggle = document.getElementById('triangularMirrorToggle');
 const triangularMirror2Toggle = document.getElementById('triangularMirror2Toggle');
+const coloredWallToggle = document.getElementById('coloredWallToggle');
+const coloredWall2Toggle = document.getElementById('coloredWall2Toggle');
 
 lightSourceToggle.addEventListener('change', (e) => {
   elementVisibility.lightSource = e.target.checked;
@@ -239,6 +252,14 @@ triangularMirror2Toggle.addEventListener('change', (e) => {
   elementVisibility.triangularMirror2 = e.target.checked;
 });
 
+coloredWallToggle.addEventListener('change', (e) => {
+  elementVisibility.coloredWall = e.target.checked;
+});
+
+coloredWall2Toggle.addEventListener('change', (e) => {
+  elementVisibility.coloredWall2 = e.target.checked;
+});
+
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
@@ -259,6 +280,10 @@ const mirror2AngleSlider = document.getElementById('mirror2AngleSlider');
 const rectMirror2AngleSlider = document.getElementById('rectMirror2AngleSlider');
 const segmentedWall2AngleSlider = document.getElementById('segmentedWall2AngleSlider');
 const triangularMirror2AngleSlider = document.getElementById('triangularMirror2AngleSlider');
+const coloredWallAngleSlider = document.getElementById('coloredWallAngleSlider');
+const coloredWallColorPicker = document.getElementById('coloredWallColorPicker');
+const coloredWall2AngleSlider = document.getElementById('coloredWall2AngleSlider');
+const coloredWall2ColorPicker = document.getElementById('coloredWall2ColorPicker');
 
 // Elements menu toggle
 const elementsBtn = document.getElementById('elementsBtn');
@@ -290,7 +315,19 @@ let isDraggingSegmentedWall = false;
 let isDraggingSegmentedWall2 = false;
 let isDraggingTriangularMirror = false;
 let isDraggingTriangularMirror2 = false;
+let isDraggingColoredWall = false;
+let isDraggingColoredWall2 = false;
 let dragOffset = { x: 0, y: 0 };
+
+coloredWallColorPicker.addEventListener('input', (e) => {
+  coloredWall.color = e.target.value;
+  coloredWall.wavelength = coloredWall.getWavelengthFromColor(e.target.value);
+});
+
+coloredWall2ColorPicker.addEventListener('input', (e) => {
+  coloredWall2.color = e.target.value;
+  coloredWall2.wavelength = coloredWall2.getWavelengthFromColor(e.target.value);
+});
 
 function update() {
   Matter.Engine.update(engine);
@@ -381,6 +418,16 @@ function update() {
   if (elementVisibility.triangularMirror2) {
     triangularMirror2.angle = triangularMirror2AngleSlider.value;
     triangularMirror2.draw(ctx);
+  }
+  
+  if (elementVisibility.coloredWall) {
+    coloredWall.angle = coloredWallAngleSlider.value;
+    coloredWall.draw(ctx);
+  }
+  
+  if (elementVisibility.coloredWall2) {
+    coloredWall2.angle = coloredWall2AngleSlider.value;
+    coloredWall2.draw(ctx);
   }
   
   // Update particles speed from slider
@@ -617,6 +664,46 @@ function update() {
       }
     }
     
+    if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
+      const interaction = coloredWall.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
+    if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
+      const interaction = coloredWall2.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall2.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
@@ -795,6 +882,18 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - triangularMirror2.y;
   }
   
+  if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
+    isDraggingColoredWall = true;
+    dragOffset.x = point.x - coloredWall.x;
+    dragOffset.y = point.y - coloredWall.y;
+  }
+  
+  if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
+    isDraggingColoredWall2 = true;
+    dragOffset.x = point.x - coloredWall2.x;
+    dragOffset.y = point.y - coloredWall2.y;
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -819,10 +918,12 @@ function updateCursor(x, y) {
   const isRectMirror2Hovered = elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(x, y);
   const isSegmentedWall2Hovered = elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(x, y);
   const isTriangularMirror2Hovered = elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(x, y);
+  const isColoredWallHovered = elementVisibility.coloredWall && coloredWall.containsPoint(x, y);
+  const isColoredWall2Hovered = elementVisibility.coloredWall2 && coloredWall2.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2) {
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -932,6 +1033,20 @@ canvas.addEventListener('mousemove', (e) => {
     triangularMirror2.y = Math.max(triangularMirror2.size/2, Math.min(canvas.height - triangularMirror2.size/2, triangularMirror2.y));
   }
   
+  if (isDraggingColoredWall) {
+    coloredWall.x = point.x - dragOffset.x;
+    coloredWall.y = point.y - dragOffset.y;
+    coloredWall.x = Math.max(coloredWall.width/2, Math.min(canvas.width - coloredWall.width/2, coloredWall.x));
+    coloredWall.y = Math.max(coloredWall.height/2, Math.min(canvas.height - coloredWall.height/2, coloredWall.y));
+  }
+  
+  if (isDraggingColoredWall2) {
+    coloredWall2.x = point.x - dragOffset.x;
+    coloredWall2.y = point.y - dragOffset.y;
+    coloredWall2.x = Math.max(coloredWall2.width/2, Math.min(canvas.width - coloredWall2.width/2, coloredWall2.x));
+    coloredWall2.y = Math.max(coloredWall2.height/2, Math.min(canvas.height - coloredWall2.height/2, coloredWall2.y));
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -950,6 +1065,8 @@ canvas.addEventListener('mouseup', () => {
   isDraggingSegmentedWall2 = false;
   isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
+  isDraggingColoredWall = false;
+  isDraggingColoredWall2 = false;
   updateCursor(0, 0);
 });
 
@@ -969,6 +1086,8 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingSegmentedWall2 = false;
   isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
+  isDraggingColoredWall = false;
+  isDraggingColoredWall2 = false;
   canvas.style.cursor = 'default';
 });
 
