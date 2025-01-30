@@ -1149,3 +1149,4 @@ canvas.addEventListener('mouseleave', () => {
 
 // Start simulation
 update();
+

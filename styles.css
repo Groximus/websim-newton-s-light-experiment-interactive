@@ -158,6 +158,8 @@ canvas {
   display: none;
 }
 
+.control-group.magnifying-glass-controls {margin-left: 50px !important}
+
 #color-info {
   display: none;
 }
@@ -177,6 +179,8 @@ label {
 .control-group.hidden {
   display: none;
 }
+
+
 
 .colored-wall-controls input[type="color"],
 .colored-wall2-controls input[type="color"] {
