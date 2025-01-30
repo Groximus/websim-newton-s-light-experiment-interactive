@@ -245,9 +245,14 @@ export class ColoredWall {
       return Math.random() < 0.9 ? 'reflect' : 'absorb'; // 90% reflection chance
     }
 
-    // Additional absorption boost for very dark walls
-    if (this.brightness < 0.1) { // Very dark/black walls
-      return Math.random() < 0.9 ? 'absorb' : 'reflect'; // 90% absorption chance
+    // Stronger absorption boost for dark walls
+    if (this.brightness < 0.2) { // Increased threshold and absorption probability
+      return Math.random() < 0.95 ? 'absorb' : 'reflect'; // 95% absorption chance
+    }
+
+    // Additional darkness penalty
+    if (this.brightness < 0.4) { // Medium-dark walls
+      reflectionProb *= 0.3; // Significantly reduce reflection probability
     }
 
     // Determine interaction based on final probability
