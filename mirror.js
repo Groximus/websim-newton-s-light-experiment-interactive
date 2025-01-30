@@ -46,7 +46,8 @@ export class MirrorDome {
   }
 
   reflect(particle) {
-    if (particle.color === 'white' && !particle.isRefracted) {
+    if ((particle.color === 'white' && !particle.isRefracted) || 
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
@@ -159,7 +160,8 @@ export class RectangularMirror {
   }
 
   reflect(particle) {
-    if (particle.color === 'white' && !particle.isRefracted) {
+    if ((particle.color === 'white' && !particle.isRefracted) || 
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
@@ -308,7 +310,8 @@ export class TriangularMirror {
   }
 
   reflect(particle) {
-    if (particle.color === 'white' && !particle.isRefracted) {
+    if ((particle.color === 'white' && !particle.isRefracted) || 
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },

@@ -97,11 +97,6 @@ export class MagnifyingGlass {
     // Check if the result would be white light
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
-    // Set magnified white flag if appropriate
-    if (isWhiteLight) {
-      particle.isMagnifiedWhite = true;
-    }
-
     // Increment counter and check if we should keep this particle
     this.particleCounter = (this.particleCounter + 1) % 7;
     if (isWhiteLight && this.particleCounter >= 1) {
