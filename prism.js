@@ -4,6 +4,11 @@ export class Prism {
     this.y = y;
     this.size = 80;
     this.angle = Math.PI / 4;
+    this.color = 'white';
+    this.touchedMagnifyingGlass = false;
+    this.isRefracted = false;
+    this.speed = 1.0;
+    this.velocity = { x: 0, y: 0 };
     // Store vertices for collision detection
     this.updateVertices();
   }
@@ -128,6 +133,7 @@ export class Prism {
   }
 
   refract(prismAngle) {
+    // Check if particle is either white light from source or white light from magnifying glass
     if ((this.isRefracted) || 
         !(this.color === 'white' || 
           (this.color === '#FFFFFF' && this.touchedMagnifyingGlass))) return;
@@ -144,6 +150,30 @@ export class Prism {
       { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
     ];
 
-    // ... rest of the refract method remains the same ...
+    const clonedParticles = [];
+    colors.forEach((colorInfo) => {
+      const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.isRefracted = true;
+      clonedParticle.gravity = colorInfo.gravity;
+
+      const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+      const n1 = 1.0;  
+      const n2 = colorInfo.refractionIndex;
+
+      const theta1 = incidentAngle - prismAngle;
+      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+
+      const finalAngle = prismAngle + theta2 + colorInfo.angle;
+
+      clonedParticle.momentum.x = this.velocity.x;
+      clonedParticle.momentum.y = this.velocity.y;
+
+      clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
+      clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
+
+      clonedParticles.push(clonedParticle);
+    });
+
+    return clonedParticles;
   }
 }
