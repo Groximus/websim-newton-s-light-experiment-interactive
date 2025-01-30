@@ -180,6 +180,12 @@ function update() {
 }
 
 // Event listeners
+let isDraggingPrism = false;
+let isDraggingLight = false;
+let isDraggingWall = false;
+let isDraggingMirror = false;
+let dragOffset = { x: 0, y: 0 };
+
 resetBtn.addEventListener('click', () => {
   particles = [];
   prism.x = 300;
@@ -188,13 +194,7 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
-let isDraggingPrism = false;
-let isDraggingLight = false;
-let isDraggingWall = false;
-let isDraggingMirror = false;
-let dragOffset = { x: 0, y: 0 };
-
-// Update cursor feedback
+// Improve cursor feedback
 function updateCursor(x, y) {
   const isPrismHovered = prism.containsPoint(x, y);
   const dx = x - lightSource.x;
@@ -241,7 +241,7 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = y - wall.y;
   }
   
-  // Add mirror dragging to mousedown event
+  // Check if clicking on mirror
   if (mirror.containsPoint(x, y)) {
     isDraggingMirror = true;
     dragOffset.x = x - mirror.x;

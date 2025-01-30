@@ -2,7 +2,7 @@ export class Wall {
   constructor(x, y, width, height, angle = 0) {
     this.x = x;
     this.y = y;
-    this.width = width * 3; // Triple the width
+    this.width = width;
     this.height = height;
     this.angle = angle;
   }
