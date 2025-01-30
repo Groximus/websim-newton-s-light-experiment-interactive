@@ -724,7 +724,11 @@ function update() {
     }
     
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
-      magnifyingGlass.handleParticle(particle);
+      const result = magnifyingGlass.handleParticle(particle);
+
+      if (result.remove) {
+        return false; // Remove the particle
+      }
 
       if (!particle.inMagnifyingGlass) {
         particle.inMagnifyingGlass = true;

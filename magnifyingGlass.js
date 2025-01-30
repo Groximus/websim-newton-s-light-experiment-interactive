@@ -5,6 +5,7 @@ export class MagnifyingGlass {
     this.radius = radius;
     this.angle = 0;
     this.touchedColors = []; // Array to store { color: string, timestamp: number }
+    this.particleCounter = 0; // Counter to track particles
   }
 
   draw(ctx) {
@@ -44,10 +45,16 @@ export class MagnifyingGlass {
   }
 
   handleParticle(particle) {
-    // Mark the particle as having interacted with magnifying glass
+    // Increment counter and check if we should keep this particle
+    this.particleCounter = (this.particleCounter + 1) % 7;
+    if (this.particleCounter !== 0) {
+      // Delete 6 out of 7 particles
+      return { remove: true };
+    }
+
+    // For the 7th particle (when counter is 0), process it normally
     particle.touchedMagnifyingGlass = true;
 
-    // Record the particle's color and the current timestamp
     const timestamp = performance.now();
     this.touchedColors.push({ color: particle.color, timestamp: timestamp });
 
@@ -60,6 +67,8 @@ export class MagnifyingGlass {
 
     // Set particle's color to the combined color
     particle.color = combinedColor;
+
+    return { remove: false };
   }
 
   computeCombinedColor() {
