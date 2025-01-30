@@ -45,13 +45,6 @@ export class MagnifyingGlass {
   }
 
   handleParticle(particle) {
-    // Increment counter and check if we should keep this particle
-    this.particleCounter = (this.particleCounter + 1) % 7;
-    if (this.particleCounter >= 3) {
-      // Delete 4 out of 7 particles (keep indices 0, 1, 2)
-      return { remove: true };
-    }
-
     // Only handle particle once
     if (particle.touchedMagnifyingGlass) {
       return { remove: false };
@@ -82,10 +75,27 @@ export class MagnifyingGlass {
     // Compute combined color
     const combinedColor = this.computeCombinedColor();
 
+    // Check if the result would be white light
+    const isWhiteLight = this.isWhiteLight(combinedColor);
+
+    // Increment counter and check if we should keep this particle
+    this.particleCounter = (this.particleCounter + 1) % 7;
+    if (isWhiteLight && this.particleCounter >= 1) {
+      // Delete 6 out of 7 particles (keep only index 0)
+      return { remove: true };
+    }
+
     // Set particle's color to the combined color
     particle.color = combinedColor;
 
     return { remove: false };
+  }
+
+  isWhiteLight(color) {
+    const { r, g, b } = this.hexToRgb(color);
+    // Check if all RGB values are very close to 255 (pure white)
+    const threshold = 240;
+    return r >= threshold && g >= threshold && b >= threshold;
   }
 
   computeCombinedColor() {
