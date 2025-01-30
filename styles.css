@@ -160,6 +160,10 @@ canvas {
 
 .control-group.magnifying-glass-controls {margin-left: 80px !important}
 
+.control-group.magnifying-glass2-controls {
+  margin-left: 80px !important;
+}
+
 #color-info {
   display: none;
 }
