@@ -104,6 +104,9 @@ function update() {
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
   
+  // Sort particles by z-index before drawing
+  particles.sort((a, b) => a.zIndex - b.zIndex);
+  
   // Update and draw particles
   let newParticles = [];
   
@@ -142,11 +145,14 @@ function update() {
       }
     }
     
-    // Draw trail on trail canvas with larger particle size
+    // Draw trail on trail canvas with larger particle size and respect z-index
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2); // Increased from 1 to 1.5
+    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
     trailCtx.fillStyle = particle.color;
     trailCtx.fill();
+    trailCtx.restore();
     
     // Draw particle on main canvas
     particle.draw(ctx);

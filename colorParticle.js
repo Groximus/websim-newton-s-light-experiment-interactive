@@ -17,21 +17,33 @@ export class ColorParticle {
     this.isFading = false;
     this.fadeStartTime = 0;
     this.opacity = 1;
+    this.setZIndex(color);
+  }
+  
+  setZIndex(color) {
+    const zIndexMap = {
+      '#FF0000': 7, 
+      '#FF7F00': 6, 
+      '#FFFF00': 5, 
+      '#00FF00': 4, 
+      '#0000FF': 3, 
+      '#4B0082': 2, 
+      '#8B00FF': 1, 
+      'white': 8    
+    };
+    this.zIndex = zIndexMap[color] || 1;
   }
   
   update() {
     if (this.isRefracted) {
-      // Apply gravity and maintain momentum
       this.velocity.y += this.gravity;
     }
     
-    // Update velocity based on current speed while maintaining direction
     const currentAngle = Math.atan2(this.velocity.y, this.velocity.x);
     this.velocity.x = this.speed * Math.cos(currentAngle);
     this.velocity.y = this.speed * Math.sin(currentAngle);
     
     if (this.isRefracted) {
-      // Add gravity after normalizing speed
       this.velocity.y += this.gravity;
     }
     
@@ -42,6 +54,7 @@ export class ColorParticle {
   draw(ctx) {
     ctx.save();
     ctx.globalAlpha = this.opacity;
+    ctx.globalCompositeOperation = 'source-over';
     ctx.beginPath();
     ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
     ctx.fillStyle = this.color;
@@ -54,7 +67,6 @@ export class ColorParticle {
     
     this.isRefracted = true;
     
-    // Define colors with their specific properties including gravity (reduced by factor of 5)
     const colors = [
       { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
       { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
@@ -65,37 +77,30 @@ export class ColorParticle {
       { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
     ];
     
-    // Create copies of the particle with different colors
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
       clonedParticle.isRefracted = true;
       clonedParticle.gravity = colorInfo.gravity;
       
-      // Calculate refraction angle based on color's properties
       const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
-      const n1 = 1.0;  // Air refractive index
+      const n1 = 1.0;  
       const n2 = colorInfo.refractionIndex;
       
-      // Apply Snell's law
       const theta1 = incidentAngle - prismAngle;
       const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
       
-      // Add color-specific deviation
       const finalAngle = prismAngle + theta2 + colorInfo.angle;
       
-      // Store current momentum
       clonedParticle.momentum.x = this.velocity.x;
       clonedParticle.momentum.y = this.velocity.y;
       
-      // Update velocity with new direction while maintaining speed
       clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
       clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
       
       clonedParticles.push(clonedParticle);
     });
     
-    // Update color info display
     updateColorInfo(colors);
     
     return clonedParticles;
