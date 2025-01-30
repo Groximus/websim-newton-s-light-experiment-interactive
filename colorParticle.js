@@ -53,28 +53,12 @@ export class ColorParticle {
   
   draw(ctx) {
     ctx.save();
-    ctx.globalAlpha = this.opacity * 0.15; 
+    ctx.globalAlpha = this.opacity * 0.1; 
     ctx.globalCompositeOperation = 'source-over';
     ctx.beginPath();
-    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
     ctx.fillStyle = this.color;
     ctx.fill();
-    
-    // Add glow effect with proper color format
-    const gradient = ctx.createRadialGradient(
-      this.x, this.y, 0,
-      this.x, this.y, 5
-    );
-    const colorWithOpacity = this.color === 'white' ? 
-      'rgba(255, 255, 255, 0.25)' : 
-      this.color.replace(')', ', 0.25)').replace('rgb', 'rgba');
-    
-    gradient.addColorStop(0, colorWithOpacity);
-    gradient.addColorStop(1, 'transparent');
-    ctx.globalAlpha = this.opacity * 0.3;
-    ctx.fillStyle = gradient;
-    ctx.fill();
-    
     ctx.restore();
   }
   

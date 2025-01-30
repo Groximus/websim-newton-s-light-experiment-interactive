@@ -2,6 +2,7 @@ import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall } from './wall.js';
+import { Mirror } from './mirror.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -27,6 +28,7 @@ window.addEventListener('resize', resizeCanvas);
 const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
+const mirror = new Mirror(canvas.width - 300, canvas.height / 2, 20, 200, 45);
 let particles = [];
 
 // Controls
@@ -34,6 +36,7 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
+const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -73,8 +76,8 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  // Reduce the fade rate even further for more persistent trails
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.02)'; 
+  // Reduce trail fade rate for more persistent trails
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; 
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -90,16 +93,14 @@ function update() {
   // Draw trails canvas onto main canvas
   ctx.drawImage(trailCanvas, 0, 0);
   
-  // Draw light source
+  // Draw objects
   lightSource.draw(ctx);
-  
-  // Draw prism
   prism.angle = angleSlider.value * Math.PI / 180;
   prism.draw(ctx);
-  
-  // Draw wall
   wall.angle = wallAngleSlider.value;
   wall.draw(ctx);
+  mirror.angle = mirrorAngleSlider.value;
+  mirror.draw(ctx);
   
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
@@ -121,6 +122,11 @@ function update() {
         newParticles.push(...clonedParticles);
         return false; // Remove the original white particle
       }
+    }
+    
+    // Check collision with mirror
+    if (mirror.checkCollision(particle)) {
+      mirror.reflect(particle);
     }
     
     // Check collision with wall
@@ -145,35 +151,20 @@ function update() {
       }
     }
     
-    // Draw trail on trail canvas with larger particle size and increased opacity
+    // Draw trail on trail canvas with larger particle size and respect z-index
     trailCtx.save();
-    trailCtx.globalAlpha = 0.5; 
+    trailCtx.globalAlpha = 0.3; 
     trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 2, 0, Math.PI * 2); 
+    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
     trailCtx.fillStyle = particle.color;
     trailCtx.fill();
-    
-    // Add an additional glow effect for more concentration
-    const gradient = trailCtx.createRadialGradient(
-      particle.x, particle.y, 0,
-      particle.x, particle.y, 4
-    );
-    const colorWithOpacity = particle.color === 'white' ? 
-      'rgba(255, 255, 255, 0.5)' : 
-      particle.color.replace(')', ', 0.5)').replace('rgb', 'rgba');
-    
-    gradient.addColorStop(0, colorWithOpacity);
-    gradient.addColorStop(1, 'transparent');
-    trailCtx.globalAlpha = 0.3;
-    trailCtx.fillStyle = gradient;
-    trailCtx.fill();
-    
     trailCtx.restore();
     
     // Draw particle on main canvas
     particle.draw(ctx);
     
+    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
   
@@ -200,19 +191,21 @@ resetBtn.addEventListener('click', () => {
 let isDraggingPrism = false;
 let isDraggingLight = false;
 let isDraggingWall = false;
+let isDraggingMirror = false;
 let dragOffset = { x: 0, y: 0 };
 
-// Improve cursor feedback
+// Update cursor feedback
 function updateCursor(x, y) {
   const isPrismHovered = prism.containsPoint(x, y);
   const dx = x - lightSource.x;
   const dy = y - lightSource.y;
   const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
   const isWallHovered = wall.containsPoint(x, y);
+  const isMirrorHovered = mirror.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight || isDraggingWall) {
+  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -246,6 +239,13 @@ canvas.addEventListener('mousedown', (e) => {
     isDraggingWall = true;
     dragOffset.x = x - wall.x;
     dragOffset.y = y - wall.y;
+  }
+  
+  // Add mirror dragging to mousedown event
+  if (mirror.containsPoint(x, y)) {
+    isDraggingMirror = true;
+    dragOffset.x = x - mirror.x;
+    dragOffset.y = y - mirror.y;
   }
   
   updateCursor(x, y);
@@ -283,6 +283,15 @@ canvas.addEventListener('mousemove', (e) => {
     wall.y = Math.max(wall.height, Math.min(canvas.height - wall.height, wall.y));
   }
   
+  if (isDraggingMirror) {
+    mirror.x = x - dragOffset.x;
+    mirror.y = y - dragOffset.y;
+    
+    // Keep mirror within canvas bounds
+    mirror.x = Math.max(mirror.width, Math.min(canvas.width - mirror.width, mirror.x));
+    mirror.y = Math.max(mirror.height, Math.min(canvas.height - mirror.height, mirror.y));
+  }
+  
   updateCursor(x, y);
 });
 
@@ -290,6 +299,7 @@ canvas.addEventListener('mouseup', () => {
   isDraggingPrism = false;
   isDraggingLight = false;
   isDraggingWall = false;
+  isDraggingMirror = false;
   updateCursor(0, 0);
 });
 
@@ -298,6 +308,7 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingLight = false;
   isDraggingWall = false;
+  isDraggingMirror = false;
   canvas.style.cursor = 'default';
 });
 
