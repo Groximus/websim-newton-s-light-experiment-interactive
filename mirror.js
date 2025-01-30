@@ -1,88 +1,68 @@
-export class Mirror {
-  constructor(x, y, width, height, angle = 0) {
+export class MirrorDome {
+  constructor(x, y, radius = 100) {
     this.x = x;
     this.y = y;
-    this.width = width;
-    this.height = height;
-    this.angle = angle;
+    this.radius = radius;
   }
 
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate((this.angle * Math.PI) / 180);
+    // Draw mirror dome
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, Math.PI, 0);
     
-    // Create metallic gradient
-    const gradient = ctx.createLinearGradient(-this.width/2, 0, this.width/2, 0);
-    gradient.addColorStop(0, '#808080');
-    gradient.addColorStop(0.5, '#E0E0E0');
-    gradient.addColorStop(1, '#808080');
-    
+    // Create gradient for metallic effect
+    const gradient = ctx.createLinearGradient(
+      this.x - this.radius, this.y,
+      this.x + this.radius, this.y
+    );
+    gradient.addColorStop(0, 'rgba(200, 200, 200, 0.6)');
+    gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.8)');
+    gradient.addColorStop(1, 'rgba(200, 200, 200, 0.6)');
+
     ctx.fillStyle = gradient;
-    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
-    
-    // Add metallic border
-    ctx.strokeStyle = '#606060';
+    ctx.fill();
+
+    // Draw outline
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-this.width / 2, -this.height / 2, this.width, this.height);
-    
-    ctx.restore();
+    ctx.stroke();
   }
 
   checkCollision(particle) {
-    // Transform particle position into mirror's local coordinate system
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
-
-    const cos = Math.cos((-this.angle * Math.PI) / 180);
-    const sin = Math.sin((-this.angle * Math.PI) / 180);
-
-    const localX = dx * cos - dy * sin;
-    const localY = dx * sin + dy * cos;
-
-    return (
-      localX >= -this.width / 2 &&
-      localX <= this.width / 2 &&
-      localY >= -this.height / 2 &&
-      localY <= this.height / 2
-    );
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    // Check if particle is within radius and above the dome's center (semicircle)
+    return distance <= this.radius && particle.y <= this.y;
   }
 
   reflect(particle) {
-    // Convert angle to radians
-    const mirrorAngleRad = (this.angle * Math.PI) / 180;
+    // Calculate normal vector at point of impact
+    const dx = particle.x - this.x;
+    const dy = particle.y - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
     
-    // Calculate the normal vector of the mirror surface
-    const normalX = Math.cos(mirrorAngleRad + Math.PI/2);
-    const normalY = Math.sin(mirrorAngleRad + Math.PI/2);
-    
+    // Normalize the normal vector
+    const nx = dx / distance;
+    const ny = dy / distance;
+
     // Calculate current velocity vector
-    const velocityX = particle.velocity.x;
-    const velocityY = particle.velocity.y;
+    const vx = particle.velocity.x;
+    const vy = particle.velocity.y;
     
-    // Calculate dot product
-    const dot = velocityX * normalX + velocityY * normalY;
+    // Calculate dot product of velocity and normal
+    const dot = vx * nx + vy * ny;
     
-    // Calculate reflection vector
-    particle.velocity.x = velocityX - 2 * dot * normalX;
-    particle.velocity.y = velocityY - 2 * dot * normalY;
+    // Calculate reflected velocity
+    particle.velocity.x = vx - 2 * dot * nx;
+    particle.velocity.y = vy - 2 * dot * ny;
   }
 
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
-
-    const cos = Math.cos((-this.angle * Math.PI) / 180);
-    const sin = Math.sin((-this.angle * Math.PI) / 180);
-
-    const localX = dx * cos - dy * sin;
-    const localY = dx * sin + dy * cos;
-
-    return (
-      localX >= -this.width / 2 &&
-      localX <= this.width / 2 &&
-      localY >= -this.height / 2 &&
-      localY <= this.height / 2
-    );
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance <= this.radius && y <= this.y;
   }
 }

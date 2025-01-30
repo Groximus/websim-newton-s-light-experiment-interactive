@@ -2,7 +2,7 @@ import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall } from './wall.js';
-import { Mirror } from './mirror.js';
+import { MirrorDome } from './mirror.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -28,7 +28,7 @@ window.addEventListener('resize', resizeCanvas);
 const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
-const mirror = new Mirror(canvas.width - 300, canvas.height / 2, 20, 200, 45);
+const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
 let particles = [];
 
 // Controls
@@ -36,13 +36,12 @@ const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
-const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
 export function updateColorInfo(colors) {
   const colorInfo = document.getElementById('color-info');
-  colorInfo.innerHTML = colors.map(color => `
+  colorInfo.innerHTML = colors.map(color => »
     <div class="color-item" style="border-left: 4px solid ${color.hex}">
       <strong>${color.name}</strong>
       <br>
@@ -99,8 +98,7 @@ function update() {
   prism.draw(ctx);
   wall.angle = wallAngleSlider.value;
   wall.draw(ctx);
-  mirror.angle = mirrorAngleSlider.value;
-  mirror.draw(ctx);
+  mirrorDome.draw(ctx);
   
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
@@ -124,9 +122,9 @@ function update() {
       }
     }
     
-    // Check collision with mirror
-    if (mirror.checkCollision(particle)) {
-      mirror.reflect(particle);
+    // Check collision with mirror dome
+    if (mirrorDome.checkCollision(particle)) {
+      mirrorDome.reflect(particle);
     }
     
     // Check collision with wall
@@ -180,12 +178,6 @@ function update() {
 }
 
 // Event listeners
-let isDraggingPrism = false;
-let isDraggingLight = false;
-let isDraggingWall = false;
-let isDraggingMirror = false;
-let dragOffset = { x: 0, y: 0 };
-
 resetBtn.addEventListener('click', () => {
   particles = [];
   prism.x = 300;
@@ -194,6 +186,12 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
+let isDraggingPrism = false;
+let isDraggingLight = false;
+let isDraggingWall = false;
+let isDraggingMirror = false;
+let dragOffset = { x: 0, y: 0 };
+
 // Improve cursor feedback
 function updateCursor(x, y) {
   const isPrismHovered = prism.containsPoint(x, y);
@@ -201,7 +199,7 @@ function updateCursor(x, y) {
   const dy = y - lightSource.y;
   const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
   const isWallHovered = wall.containsPoint(x, y);
-  const isMirrorHovered = mirror.containsPoint(x, y);
+  const isMirrorHovered = mirrorDome.containsPoint(x, y);
   
   if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror) {
     canvas.style.cursor = 'grabbing';
@@ -241,11 +239,11 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = y - wall.y;
   }
   
-  // Check if clicking on mirror
-  if (mirror.containsPoint(x, y)) {
+  // Check if clicking on mirror dome
+  if (mirrorDome.containsPoint(x, y)) {
     isDraggingMirror = true;
-    dragOffset.x = x - mirror.x;
-    dragOffset.y = y - mirror.y;
+    dragOffset.x = x - mirrorDome.x;
+    dragOffset.y = y - mirrorDome.y;
   }
   
   updateCursor(x, y);
@@ -284,12 +282,12 @@ canvas.addEventListener('mousemove', (e) => {
   }
   
   if (isDraggingMirror) {
-    mirror.x = x - dragOffset.x;
-    mirror.y = y - dragOffset.y;
+    mirrorDome.x = x - dragOffset.x;
+    mirrorDome.y = y - dragOffset.y;
     
-    // Keep mirror within canvas bounds
-    mirror.x = Math.max(mirror.width, Math.min(canvas.width - mirror.width, mirror.x));
-    mirror.y = Math.max(mirror.height, Math.min(canvas.height - mirror.height, mirror.y));
+    // Keep mirror dome within canvas bounds
+    mirrorDome.x = Math.max(mirrorDome.radius, Math.min(canvas.width - mirrorDome.radius, mirrorDome.x));
+    mirrorDome.y = Math.max(0, Math.min(canvas.height, mirrorDome.y));
   }
   
   updateCursor(x, y);
