@@ -53,20 +53,20 @@ export function updateColorInfo(colors) {
 }
 
 function createParticles() {
-  const intensity = intensitySlider.value / 100;
+  const intensity = (intensitySlider.value / 100) * 5; 
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
     // Add random variation to speed (±20% of base speed)
-    const speedVariation = baseSpeed * 0.2; // 20% variation
+    const speedVariation = baseSpeed * 0.2; 
     const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
     
     const particle = new ColorParticle(
       lightSource.x,
       lightSource.y + (Math.random() * 45 - 23),
       'white',
-      randomSpeed // Use randomized speed
+      randomSpeed
     );
     particles.push(particle);
   }
@@ -74,7 +74,7 @@ function createParticles() {
 
 function fadeTrails() {
   // Reduce trail fade rate for more persistent trails
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Changed from 0.1 to 0.05
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; 
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -147,7 +147,7 @@ function update() {
     
     // Draw trail on trail canvas with larger particle size and respect z-index
     trailCtx.save();
-    trailCtx.globalAlpha = 0.3; // Added 50% opacity
+    trailCtx.globalAlpha = 0.3; 
     trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.beginPath();
     trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
@@ -166,7 +166,7 @@ function update() {
   particles.push(...newParticles);
   
   // Create particles more frequently
-  if (Math.random() < 0.95) { // Increased probability significantly
+  if (Math.random() < 0.95) { 
     createParticles();
   }
 
