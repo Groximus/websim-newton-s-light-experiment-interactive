@@ -42,6 +42,7 @@ const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
 const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
+const lightAngleSlider = document.getElementById('lightAngleSlider');
 
 // Export updateColorInfo function
 export function updateColorInfo(colors) {
@@ -59,10 +60,15 @@ export function updateColorInfo(colors) {
   `).join('');
 }
 
+let lightAngle = 0;
+
 function createParticles() {
   const intensity = (intensitySlider.value / 100) * 5; 
   const particleCount = Math.floor(intensity * 3);
-  const baseSpeed = speedSlider.value / 20; 
+  const baseSpeed = speedSlider.value / 20;
+  
+  // Get the current light angle in radians
+  lightAngle = (lightAngleSlider.value * Math.PI) / 180;
   
   for (let i = 0; i < particleCount; i++) {
     // Add random variation to speed (±20% of base speed)
@@ -75,6 +81,11 @@ function createParticles() {
       'white',
       randomSpeed
     );
+    
+    // Set initial velocity based on light angle
+    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
+    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+    
     particles.push(particle);
   }
 }

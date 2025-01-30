@@ -10,10 +10,7 @@ export class ColorParticle {
     this.isRefracted = false;
     this.gravity = 0;
     this.momentum = {x: 0, y: 0};
-    this.velocity = {
-      x: this.speed * Math.cos(this.angle),
-      y: this.speed * Math.sin(this.angle)
-    };
+    this.velocity = {x: 0, y: 0};
     this.isFading = false;
     this.fadeStartTime = 0;
     this.opacity = 1;
