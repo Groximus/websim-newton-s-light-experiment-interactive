@@ -221,6 +221,18 @@ export class ColoredWall {
     // Get particle wavelength with special handling for violet/purple
     let particleWavelength = wavelengthMap[particle.color] || 560;
     
+    // Special handling for wavelengths close to red (700nm)
+    if (this.wavelength >= 650) { // If wall color is in red region
+      // Enhanced reflection probability for red particles
+      if (particleWavelength >= 650) {
+        // Boost reflection probability for red particles
+        let redBoost = 1 + ((this.wavelength - 650) / 50) * 0.5; // Up to 50% boost for deep red
+        let reflectionProb = Math.exp(-Math.abs(this.wavelength - particleWavelength) / 100);
+        reflectionProb = Math.min(1, reflectionProb * redBoost);
+        return Math.random() < 0.95 ? 'reflect' : 'absorb'; // 95% reflection for red
+      }
+    }
+    
     // Special handling for violet/purple wavelength comparison
     let wavelengthDiff;
     if (particleWavelength <= 420 || this.wavelength <= 420) { // Violet/Purple region
@@ -254,6 +266,12 @@ export class ColoredWall {
     // Add small random variation for natural behavior
     const randomFactor = 0.1; 
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
+
+    // Enhanced reflection for wavelengths close to wall color
+    if (wavelengthDiff < 30) { // If wavelengths are very close
+      const proximityBoost = 1 + (30 - wavelengthDiff) / 30; // Up to 100% boost for exact match
+      return Math.random() < (finalProb * proximityBoost) ? 'reflect' : 'absorb';
+    }
 
     // Dark colors still have increased absorption but less aggressive
     if (this.brightness < 0.3) {
