@@ -1,18 +1,12 @@
-// Import necessary modules
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall } from './wall.js';
 
-// Get the canvas element
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-
-// Create a new canvas for trails
 const trailCanvas = document.createElement('canvas');
 const trailCtx = trailCanvas.getContext('2d');
-
-// Create a new Matter.js engine
 const engine = Matter.Engine.create();
 const world = engine.world;
 
@@ -59,14 +53,14 @@ export function updateColorInfo(colors) {
 }
 
 function createParticles() {
+  const intensity = intensitySlider.value / 100;
+  const particleCount = Math.floor(intensity * 20);
   const speed = speedSlider.value / 10;
-  // Create a fixed number of particles per spawn
-  const particleCount = 5;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 1.875), // Quarter as tall (7.5/4)
+      lightSource.y + (Math.random() * 60), 
       'white',
       speed
     );
@@ -75,8 +69,7 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  // Changed from 0.1 to 0.05 to make trails fade half as slowly
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -160,9 +153,8 @@ function update() {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Create new particles based on intensity
-  const spawnChance = (intensitySlider.value / 100) * 0.6;
-  if (Math.random() < spawnChance) {
+  // Create new particles
+  if (Math.random() < 0.3) {
     createParticles();
   }
   
