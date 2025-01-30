@@ -54,13 +54,14 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 20);
+  // Reduce to 1-2 particles at a time but spawn more frequently
+  const particleCount = Math.floor(intensity * 2);
   const speed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 60), 
+      lightSource.y + (Math.random() * 40 - 20), // Reduced spread
       'white',
       speed
     );
@@ -153,8 +154,8 @@ function update() {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Create new particles
-  if (Math.random() < 0.3) {
+  // Create new particles more frequently with higher probability
+  if (Math.random() < 0.8) { // Increased from 0.3 to 0.8
     createParticles();
   }
   
