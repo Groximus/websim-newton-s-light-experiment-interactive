@@ -8,32 +8,32 @@
 </head>
 <body>
   <div class="container">
-    <div class="controls">
-      <div class="left-controls">
-        <button id="elementsBtn">Elements ▼</button>
-        <div id="elementsMenu" class="elements-menu hidden">
-          <label class="element-toggle">
-            <input type="checkbox" id="prismToggle" checked>
-            Prism
-          </label>
-          <label class="element-toggle">
-            <input type="checkbox" id="wallToggle" checked>
-            Rectangle Wall
-          </label>
-          <label class="element-toggle">
-            <input type="checkbox" id="segmentedWallToggle" checked>
-            Segmented Wall
-          </label>
-          <label class="element-toggle">
-            <input type="checkbox" id="rectMirrorToggle" checked>
-            Rectangle Mirror
-          </label>
-          <label class="element-toggle">
-            <input type="checkbox" id="mirrorDomeToggle" checked>
-            Dome Mirror
-          </label>
-        </div>
+    <div class="elements-section">
+      <button id="elementsBtn">Elements ▼</button>
+      <div id="elementsMenu" class="elements-menu hidden">
+        <label class="element-toggle">
+          <input type="checkbox" id="prismToggle" checked>
+          Prism
+        </label>
+        <label class="element-toggle">
+          <input type="checkbox" id="wallToggle" checked>
+          Rectangle Wall
+        </label>
+        <label class="element-toggle">
+          <input type="checkbox" id="segmentedWallToggle" checked>
+          Segmented Wall
+        </label>
+        <label class="element-toggle">
+          <input type="checkbox" id="rectMirrorToggle" checked>
+          Rectangle Mirror
+        </label>
+        <label class="element-toggle">
+          <input type="checkbox" id="mirrorDomeToggle" checked>
+          Dome Mirror
+        </label>
       </div>
+    </div>
+    <div class="controls">
       <div class="light-controls">
         <label>Light Direction:</label>
         <input type="range" id="lightAngleSlider" min="0" max="360" value="0">
