@@ -292,6 +292,22 @@ document.addEventListener('click', (e) => {
   }
 });
 
+let isDraggingPrism = false;
+let isDraggingPrism2 = false;
+let isDraggingLight = false;
+let isDraggingLight2 = false;
+let isDraggingWall = false;
+let isDraggingWall2 = false;
+let isDraggingMirror = false;
+let isDraggingMirror2 = false;
+let isDraggingRectMirror = false;
+let isDraggingRectMirror2 = false;
+let isDraggingSegmentedWall = false;
+let isDraggingSegmentedWall2 = false;
+let isDraggingTriangularMirror = false;
+let isDraggingTriangularMirror2 = false;
+let dragOffset = { x: 0, y: 0 };
+
 function update() {
   Matter.Engine.update(engine);
   
@@ -698,15 +714,6 @@ resetBtn.addEventListener('click', () => {
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
-let isDraggingPrism = false;
-let isDraggingLight = false;
-let isDraggingWall = false;
-let isDraggingMirror = false;
-let isDraggingRectMirror = false;
-let isDraggingSegmentedWall = false;
-let isDraggingTriangularMirror = false;
-let dragOffset = { x: 0, y: 0 };
-
 canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
   
@@ -758,7 +765,7 @@ canvas.addEventListener('mousedown', (e) => {
   }
   
   if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
-    isDraggingPrism = true;
+    isDraggingPrism2 = true;
     dragOffset.x = point.x - prism2.x;
     dragOffset.y = point.y - prism2.y;
   }
@@ -768,38 +775,38 @@ canvas.addEventListener('mousedown', (e) => {
     const dy = point.y - lightSource2.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
     if (distance < lightSource2.radius * 2) {
-      isDraggingLight = true;
+      isDraggingLight2 = true;
       dragOffset.x = point.x - lightSource2.x;
       dragOffset.y = point.y - lightSource2.y;
     }
   }
   
   if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
-    isDraggingWall = true;
+    isDraggingWall2 = true;
     dragOffset.x = point.x - wall2.x;
     dragOffset.y = point.y - wall2.y;
   }
   
   if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
-    isDraggingMirror = true;
+    isDraggingMirror2 = true;
     dragOffset.x = point.x - mirrorDome2.x;
     dragOffset.y = point.y - mirrorDome2.y;
   }
   
   if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
-    isDraggingRectMirror = true;
+    isDraggingRectMirror2 = true;
     dragOffset.x = point.x - rectangularMirror2.x;
     dragOffset.y = point.y - rectangularMirror2.y;
   }
   
   if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
-    isDraggingSegmentedWall = true;
+    isDraggingSegmentedWall2 = true;
     dragOffset.x = point.x - segmentedWall2.x;
     dragOffset.y = point.y - segmentedWall2.y;
   }
   
   if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
-    isDraggingTriangularMirror = true;
+    isDraggingTriangularMirror2 = true;
     dragOffset.x = point.x - triangularMirror2.x;
     dragOffset.y = point.y - triangularMirror2.y;
   }
@@ -829,7 +836,7 @@ function updateCursor(x, y) {
   const isSegmentedWall2Hovered = elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(x, y);
   const isTriangularMirror2Hovered = elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall || isDraggingTriangularMirror) {
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2) {
     canvas.style.cursor = 'grabbing';
   } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered) {
     canvas.style.cursor = 'grab';
@@ -946,18 +953,18 @@ canvas.addEventListener('mousemove', (e) => {
 
 canvas.addEventListener('mouseup', () => {
   isDraggingPrism = false;
-  isDraggingLight = false;
-  isDraggingWall = false;
-  isDraggingMirror = false;
-  isDraggingRectMirror = false;
-  isDraggingSegmentedWall = false;
-  isDraggingTriangularMirror = false;
   isDraggingPrism2 = false;
+  isDraggingLight = false;
   isDraggingLight2 = false;
+  isDraggingWall = false;
   isDraggingWall2 = false;
+  isDraggingMirror = false;
   isDraggingMirror2 = false;
+  isDraggingRectMirror = false;
   isDraggingRectMirror2 = false;
+  isDraggingSegmentedWall = false;
   isDraggingSegmentedWall2 = false;
+  isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
   updateCursor(0, 0);
 });
@@ -965,18 +972,18 @@ canvas.addEventListener('mouseup', () => {
 // Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
-  isDraggingLight = false;
-  isDraggingWall = false;
-  isDraggingMirror = false;
-  isDraggingRectMirror = false;
-  isDraggingSegmentedWall = false;
-  isDraggingTriangularMirror = false;
   isDraggingPrism2 = false;
+  isDraggingLight = false;
   isDraggingLight2 = false;
+  isDraggingWall = false;
   isDraggingWall2 = false;
+  isDraggingMirror = false;
   isDraggingMirror2 = false;
+  isDraggingRectMirror = false;
   isDraggingRectMirror2 = false;
+  isDraggingSegmentedWall = false;
   isDraggingSegmentedWall2 = false;
+  isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
   canvas.style.cursor = 'default';
 });
