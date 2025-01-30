@@ -66,7 +66,26 @@ export class MagnifyingGlass {
     particle.velocity.y = dirY * particle.speed;
 
     const timestamp = performance.now();
-    this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+
+    // If the particle is white and not previously refracted, treat it as pure white light
+    if (particle.color === 'white' && !particle.isRefracted) {
+      this.touchedColors = []; // Clear previous colors
+      // Add all rainbow colors to simulate pure white light
+      const whiteColors = [
+        '#FF0000', // Red
+        '#FF7F00', // Orange
+        '#FFFF00', // Yellow
+        '#00FF00', // Green
+        '#0000FF', // Blue
+        '#4B0082', // Indigo
+        '#8B00FF'  // Violet
+      ];
+      whiteColors.forEach(color => {
+        this.touchedColors.push({ color: color, timestamp: timestamp });
+      });
+    } else {
+      this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+    }
 
     // Remove colors older than 200ms
     const recentTime = timestamp - 200;
