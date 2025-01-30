@@ -85,6 +85,59 @@ function fadeTrails() {
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
+// Add element visibility state
+const elementVisibility = {
+  prism: true,
+  wall: true,
+  segmentedWall: true,
+  rectMirror: true,
+  mirrorDome: true
+};
+
+// Elements menu toggle
+const elementsBtn = document.getElementById('elementsBtn');
+const elementsMenu = document.getElementById('elementsMenu');
+
+// Element toggles
+const prismToggle = document.getElementById('prismToggle');
+const wallToggle = document.getElementById('wallToggle');
+const segmentedWallToggle = document.getElementById('segmentedWallToggle');
+const rectMirrorToggle = document.getElementById('rectMirrorToggle');
+const mirrorDomeToggle = document.getElementById('mirrorDomeToggle');
+
+// Toggle elements menu
+elementsBtn.addEventListener('click', () => {
+  elementsMenu.classList.toggle('hidden');
+});
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+  if (!elementsMenu.contains(e.target) && !elementsBtn.contains(e.target)) {
+    elementsMenu.classList.add('hidden');
+  }
+});
+
+// Element toggle handlers
+prismToggle.addEventListener('change', (e) => {
+  elementVisibility.prism = e.target.checked;
+});
+
+wallToggle.addEventListener('change', (e) => {
+  elementVisibility.wall = e.target.checked;
+});
+
+segmentedWallToggle.addEventListener('change', (e) => {
+  elementVisibility.segmentedWall = e.target.checked;
+});
+
+rectMirrorToggle.addEventListener('change', (e) => {
+  elementVisibility.rectMirror = e.target.checked;
+});
+
+mirrorDomeToggle.addEventListener('change', (e) => {
+  elementVisibility.mirrorDome = e.target.checked;
+});
+
 function update() {
   Matter.Engine.update(engine);
   
@@ -97,21 +150,36 @@ function update() {
   // Draw trails canvas onto main canvas
   ctx.drawImage(trailCanvas, 0, 0);
   
-  // Draw objects
+  // Draw objects based on visibility
   lightSource.draw(ctx);
-  prism.angle = angleSlider.value * Math.PI / 180;
-  prism.draw(ctx);
-  wall.angle = wallAngleSlider.value;
-  wall.draw(ctx);
-  mirrorDome.angle = mirrorAngleSlider.value; 
-  mirrorDome.draw(ctx);
-  rectangularMirror.angle = rectMirrorAngleSlider.value;
-  rectangularMirror.draw(ctx);
-  segmentedWall.angle = segmentedWallAngleSlider.value;
-  segmentedWall.draw(ctx);
+  
+  if (elementVisibility.prism) {
+    prism.angle = angleSlider.value * Math.PI / 180;
+    prism.draw(ctx);
+  }
+  
+  if (elementVisibility.wall) {
+    wall.angle = wallAngleSlider.value;
+    wall.draw(ctx);
+  }
+  
+  if (elementVisibility.mirrorDome) {
+    mirrorDome.angle = mirrorAngleSlider.value; 
+    mirrorDome.draw(ctx);
+  }
+  
+  if (elementVisibility.rectMirror) {
+    rectangularMirror.angle = rectMirrorAngleSlider.value;
+    rectangularMirror.draw(ctx);
+  }
+  
+  if (elementVisibility.segmentedWall) {
+    segmentedWall.angle = segmentedWallAngleSlider.value;
+    segmentedWall.draw(ctx);
+  }
   
   // Update particles speed from slider
-  const newSpeed = speedSlider.value / 20; 
+  const newSpeed = speedSlider.value / 20;
   
   // Sort particles by z-index before drawing
   particles.sort((a, b) => a.zIndex - b.zIndex);
@@ -122,20 +190,19 @@ function update() {
     particle.update();
     particle.speed = newSpeed;
     
-    // Check collision with prism
-    if (prism.checkCollision(particle)) {
+    // Check collision with prism if visible
+    if (elementVisibility.prism && prism.checkCollision(particle)) {
       const clonedParticles = particle.refract(prism.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
-        return false; // Remove the original white particle
+        return false;
       }
     }
     
-    // Check collision with mirror dome
-    if (mirrorDome.checkCollision(particle)) {
+    // Check collision with mirror dome if visible
+    if (elementVisibility.mirrorDome && mirrorDome.checkCollision(particle)) {
       const result = mirrorDome.reflect(particle);
       if (result.decompose) {
-        // Create decomposed particles
         result.colors.forEach((colorInfo) => {
           const clonedParticle = new ColorParticle(
             result.position.x,
@@ -146,7 +213,6 @@ function update() {
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
-          // Calculate reflection angle with slight dispersion
           const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
           const finalAngle = baseAngle + colorInfo.angle;
           
@@ -157,15 +223,14 @@ function update() {
         });
         
         updateColorInfo(result.colors);
-        return false; // Remove the original white particle
+        return false;
       }
     }
     
-    // Check collision with rectangular mirror
-    if (rectangularMirror.checkCollision(particle)) {
+    // Check collision with rectangular mirror if visible
+    if (elementVisibility.rectMirror && rectangularMirror.checkCollision(particle)) {
       const result = rectangularMirror.reflect(particle);
       if (result.decompose) {
-        // Create decomposed particles
         result.colors.forEach((colorInfo) => {
           const clonedParticle = new ColorParticle(
             result.position.x,
@@ -176,7 +241,6 @@ function update() {
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
-          // Calculate reflection angle with slight dispersion
           const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
           const finalAngle = baseAngle + colorInfo.angle;
           
@@ -187,12 +251,12 @@ function update() {
         });
         
         updateColorInfo(result.colors);
-        return false; // Remove the original white particle
+        return false;
       }
     }
     
-    // Check collision with wall
-    if (wall.checkCollision(particle)) {
+    // Check collision with wall if visible
+    if (elementVisibility.wall && wall.checkCollision(particle)) {
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -203,8 +267,8 @@ function update() {
       }
     }
     
-    // Check collision with segmented wall
-    if (segmentedWall.checkCollision(particle)) {
+    // Check collision with segmented wall if visible
+    if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -272,39 +336,18 @@ let isDraggingRectMirror = false;
 let isDraggingSegmentedWall = false;
 let dragOffset = { x: 0, y: 0 };
 
-// Improve cursor feedback
-function updateCursor(x, y) {
-  const isPrismHovered = prism.containsPoint(x, y);
-  const dx = x - lightSource.x;
-  const dy = y - lightSource.y;
-  const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
-  const isWallHovered = wall.containsPoint(x, y);
-  const isMirrorHovered = mirrorDome.containsPoint(x, y);
-  const isRectMirrorHovered = rectangularMirror.containsPoint(x, y);
-  const isSegmentedWallHovered = segmentedWall.containsPoint(x, y);
-  
-  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall) {
-    canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered) {
-    canvas.style.cursor = 'grab';
-  } else {
-    canvas.style.cursor = 'default';
-  }
-}
-
+// Modify the mouse interaction to respect visibility
 canvas.addEventListener('mousedown', (e) => {
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
   const y = e.clientY - rect.top;
   
-  // Check if clicking on prism
-  if (prism.containsPoint(x, y)) {
+  if (elementVisibility.prism && prism.containsPoint(x, y)) {
     isDraggingPrism = true;
     dragOffset.x = x - prism.x;
     dragOffset.y = y - prism.y;
   }
   
-  // Check if clicking on light source
   const dx = x - lightSource.x;
   const dy = y - lightSource.y;
   const distance = Math.sqrt(dx * dx + dy * dy);
@@ -314,29 +357,25 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = y - lightSource.y;
   }
   
-  // Check if clicking on wall
-  if (wall.containsPoint(x, y)) {
+  if (elementVisibility.wall && wall.containsPoint(x, y)) {
     isDraggingWall = true;
     dragOffset.x = x - wall.x;
     dragOffset.y = y - wall.y;
   }
   
-  // Check if clicking on mirror dome
-  if (mirrorDome.containsPoint(x, y)) {
+  if (elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y)) {
     isDraggingMirror = true;
     dragOffset.x = x - mirrorDome.x;
     dragOffset.y = y - mirrorDome.y;
   }
   
-  // Check if clicking on rectangular mirror
-  if (rectangularMirror.containsPoint(x, y)) {
+  if (elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y)) {
     isDraggingRectMirror = true;
     dragOffset.x = x - rectangularMirror.x;
     dragOffset.y = y - rectangularMirror.y;
   }
   
-  // Check if clicking on segmented wall
-  if (segmentedWall.containsPoint(x, y)) {
+  if (elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y)) {
     isDraggingSegmentedWall = true;
     dragOffset.x = x - segmentedWall.x;
     dragOffset.y = y - segmentedWall.y;
@@ -344,6 +383,26 @@ canvas.addEventListener('mousedown', (e) => {
   
   updateCursor(x, y);
 });
+
+// Update the cursor function to respect visibility
+function updateCursor(x, y) {
+  const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
+  const dx = x - lightSource.x;
+  const dy = y - lightSource.y;
+  const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
+  const isWallHovered = elementVisibility.wall && wall.containsPoint(x, y);
+  const isMirrorHovered = elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y);
+  const isRectMirrorHovered = elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y);
+  const isSegmentedWallHovered = elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y);
+  
+  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall) {
+    canvas.style.cursor = 'grabbing';
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered) {
+    canvas.style.cursor = 'grab';
+  } else {
+    canvas.style.cursor = 'default';
+  }
+}
 
 canvas.addEventListener('mousemove', (e) => {
   const rect = canvas.getBoundingClientRect();

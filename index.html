@@ -9,7 +9,32 @@
 <body>
   <div class="container">
     <div class="controls">
-      <button id="resetBtn">Reset Experiment</button>
+      <div class="left-controls">
+        <button id="resetBtn">Reset Experiment</button>
+        <button id="elementsBtn">Elements ▼</button>
+        <div id="elementsMenu" class="elements-menu hidden">
+          <label class="element-toggle">
+            <input type="checkbox" id="prismToggle" checked>
+            Prism
+          </label>
+          <label class="element-toggle">
+            <input type="checkbox" id="wallToggle" checked>
+            Rectangle Wall
+          </label>
+          <label class="element-toggle">
+            <input type="checkbox" id="segmentedWallToggle" checked>
+            Segmented Wall
+          </label>
+          <label class="element-toggle">
+            <input type="checkbox" id="rectMirrorToggle" checked>
+            Rectangle Mirror
+          </label>
+          <label class="element-toggle">
+            <input type="checkbox" id="mirrorDomeToggle" checked>
+            Dome Mirror
+          </label>
+        </div>
+      </div>
       <div class="light-controls">
         <label>Light Intensity:</label>
         <input type="range" id="intensitySlider" min="0" max="100" value="50">

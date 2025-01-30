@@ -27,6 +27,45 @@ body {
   border-radius: 8px 8px 0 0;
 }
 
+.left-controls {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+
+.elements-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 10px;
+  z-index: 1000;
+  min-width: 200px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.elements-menu.hidden {
+  display: none;
+}
+
+.element-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.element-toggle:hover {
+  color: #4a90e2;
+}
+
+.element-toggle input[type="checkbox"] {
+  cursor: pointer;
+}
+
 .light-controls, .prism-controls, .wall-controls, .mirror-controls, .rect-mirror-controls {
   display: flex;
   align-items: center;
