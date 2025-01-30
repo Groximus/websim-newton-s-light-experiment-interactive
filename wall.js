@@ -162,13 +162,20 @@ export class ColoredWall {
 
     // More accurate wavelength calculation based on dominant color component
     if (r > g && r > b) { // Red dominant
-      return 700 - ((g + b) / (2 * 255)) * 70; // Range 630-700nm
+      if (g > (0.7 * r)) { // Yellow-Orange region
+        if (g > (0.9 * r)) { // More yellow
+          return 570 - ((b / 255) * 20); // Range 550-570nm
+        } else { // More orange
+          return 600 - ((b / 255) * 30); // Range 570-600nm
+        }
+      }
+      return 700 - ((g + b) / (2 * 255)) * 70; // Pure red range 630-700nm
     } else if (g > r && g > b) { // Green dominant
       return 565 - ((r + b) / (2 * 255)) * 70; // Range 495-565nm
     } else if (b > r && b > g) { // Blue dominant
       return 470 - ((r + g) / (2 * 255)) * 70; // Range 400-470nm
-    } else if (r === g && g > b) { // Yellow
-      return 580 - (b / 255) * 30; // Range 550-580nm
+    } else if (r === g && g > b) { // Pure yellow
+      return 570 - (b / 255) * 20; // Range 550-570nm
     } else if (r > b && b > g) { // Purple/Violet
       return 400 + (g / 255) * 50; // Range 400-450nm
     }
