@@ -50,8 +50,7 @@ export class MagnifyingGlass {
     // Compute combined color
     const combinedColor = this.computeCombinedColor();
 
-    // Reflect the particle and set its color to the combined color
-    this.reflectParticle(particle);
+    // Set particle's color to the combined color
     particle.color = combinedColor;
   }
 

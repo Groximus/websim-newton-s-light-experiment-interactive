@@ -725,8 +725,21 @@ function update() {
     
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
       magnifyingGlass.handleParticle(particle);
+
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false; // Remove particle
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
     }
-    
+
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
