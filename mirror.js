@@ -159,7 +159,7 @@ export class RectangularMirror {
 
   reflect(particle) {
     if (particle.color === 'white' && !particle.isRefracted) {
-      // Decompose white light into spectrum
+      // Decompose white light into spectrum (keep existing spectrum code)
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
         { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
@@ -180,51 +180,56 @@ export class RectangularMirror {
     }
 
     // Calculate the mirror's normal vector based on its angle
-    const mirrorAngle = this.angle * Math.PI / 180;
-    
-    // Calculate the mirror's normal vector (perpendicular to mirror surface)
-    const normal = {
-      x: Math.cos(mirrorAngle + Math.PI/2),
-      y: Math.sin(mirrorAngle + Math.PI/2)
+    const mirrorAngleRad = this.angle * Math.PI / 180;
+    const normalVector = {
+      x: Math.cos(mirrorAngleRad + Math.PI/2),
+      y: Math.sin(mirrorAngleRad + Math.PI/2)
     };
-    
-    // Normalize the normal vector
-    const normalLength = Math.sqrt(normal.x * normal.x + normal.y * normal.y);
-    normal.x /= normalLength;
-    normal.y /= normalLength;
-    
-    // Calculate incident vector (particle's velocity)
-    const incidentVector = {
+
+    // Get the particle's velocity vector
+    const velocityVector = {
       x: particle.velocity.x,
       y: particle.velocity.y
     };
-    const incidentLength = Math.sqrt(incidentVector.x * incidentVector.x + incidentVector.y * incidentVector.y);
-    
-    // Normalize incident vector
-    const normalizedIncident = {
-      x: incidentVector.x / incidentLength,
-      y: incidentVector.y / incidentLength
+
+    // Normalize vectors
+    const normalMagnitude = Math.sqrt(normalVector.x * normalVector.x + normalVector.y * normalVector.y);
+    const normalizedNormal = {
+      x: normalVector.x / normalMagnitude,
+      y: normalVector.y / normalMagnitude
     };
-    
-    // Calculate dot product between incident and normal
-    const dotProduct = normalizedIncident.x * normal.x + normalizedIncident.y * normal.y;
-    
-    // Calculate reflection vector using the formula: R = I - 2(I·N)N
-    // where I is incident vector, N is normal vector, and R is reflection vector
+
+    const velocityMagnitude = Math.sqrt(velocityVector.x * velocityVector.x + velocityVector.y * velocityVector.y);
+    const normalizedVelocity = {
+      x: velocityVector.x / velocityMagnitude,
+      y: velocityVector.y / velocityMagnitude
+    };
+
+    // Calculate dot product between velocity and normal
+    const dotProduct = normalizedVelocity.x * normalizedNormal.x + normalizedVelocity.y * normalizedNormal.y;
+
+    // Calculate reflection vector using the formula: R = V - 2(V·N)N
+    // where V is the incident velocity vector and N is the normal vector
     const reflectionVector = {
-      x: normalizedIncident.x - 2 * dotProduct * normal.x,
-      y: normalizedIncident.y - 2 * dotProduct * normal.y
+      x: normalizedVelocity.x - 2 * dotProduct * normalizedNormal.x,
+      y: normalizedVelocity.y - 2 * dotProduct * normalizedNormal.y
     };
+
+    // Apply the reflection while maintaining the particle's speed
+    particle.velocity.x = reflectionVector.x * particle.speed;
+    particle.velocity.y = reflectionVector.y * particle.speed;
+
+    // Add a tiny amount of randomness (0.5% variation) to simulate microscopic surface imperfections
+    const randomFactor = 0.005;
+    const randomAngle = (Math.random() - 0.5) * randomFactor;
+    const cos = Math.cos(randomAngle);
+    const sin = Math.sin(randomAngle);
     
-    // Scale reflection vector by particle's original speed
-    const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + particle.velocity.y * particle.velocity.y);
-    particle.velocity.x = reflectionVector.x * speed;
-    particle.velocity.y = reflectionVector.y * speed;
+    const finalVx = particle.velocity.x * cos - particle.velocity.y * sin;
+    const finalVy = particle.velocity.x * sin + particle.velocity.y * cos;
     
-    // Add a very small amount of randomness (0.1% variation) to simulate microscopic surface imperfections
-    const randomness = 0.001;
-    particle.velocity.x *= 1 + (Math.random() - 0.5) * randomness;
-    particle.velocity.y *= 1 + (Math.random() - 0.5) * randomness;
+    particle.velocity.x = finalVx;
+    particle.velocity.y = finalVy;
 
     return { decompose: false };
   }
