@@ -109,7 +109,7 @@ const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 const segmentedWall2 = new SegmentedWall(canvas.width - 90, canvas.height / 3);
 const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
 const triangularMirror2 = new TriangularMirror(canvas.width - 200, canvas.height / 3 - 100);
-const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 50);
+const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 170);
 const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3 - 50);
 let particles = [];
 
