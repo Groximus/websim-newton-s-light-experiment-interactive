@@ -41,6 +41,7 @@ const wallAngleSlider = document.getElementById('wallAngleSlider');
 const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
 const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
+const resetBtn = document.getElementById('resetBtn');
 const lightAngleSlider = document.getElementById('lightAngleSlider');
 
 // Export updateColorInfo function
@@ -328,6 +329,16 @@ function update() {
 }
 
 // Event listeners
+resetBtn.addEventListener('click', () => {
+  particles = [];
+  prism.x = 300;
+  prism.y = canvas.height / 2;
+  angleSlider.value = 45;
+  mirrorAngleSlider.value = 0; 
+  rectMirrorAngleSlider.value = 0;
+  trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+});
+
 let isDraggingPrism = false;
 let isDraggingLight = false;
 let isDraggingWall = false;
@@ -336,6 +347,7 @@ let isDraggingRectMirror = false;
 let isDraggingSegmentedWall = false;
 let dragOffset = { x: 0, y: 0 };
 
+// Modify the mouse interaction to respect visibility
 canvas.addEventListener('mousedown', (e) => {
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
@@ -383,6 +395,7 @@ canvas.addEventListener('mousedown', (e) => {
   updateCursor(x, y);
 });
 
+// Update the cursor function to respect visibility
 function updateCursor(x, y) {
   const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
   const dx = x - lightSource.x;

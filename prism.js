@@ -53,4 +53,10 @@ export class Prism {
     const distance = Math.sqrt(dx * dx + dy * dy);
     return distance < this.size;
   }
+  
+  reset() {
+    this.x = canvas.width / 2;
+    this.y = canvas.height / 2;
+    this.angle = Math.PI / 4;
+  }
 }

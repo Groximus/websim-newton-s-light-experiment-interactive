@@ -18,36 +18,54 @@ body {
   height: 100vh;
 }
 
-.elements-section {
-  padding: 10px;
-  background: #2a2a2a;
-  border-radius: 8px 8px 0 0;
-}
-
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 10px;
   padding: 10px;
   background: #2a2a2a;
+  border-radius: 8px 8px 0 0;
   max-height: 120px;
   overflow-y: auto;
-  border-radius: 0;
 }
 
 .left-controls {
   position: relative;
+  display: flex;
+  gap: 10px;
+}
+
+.elements-container {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+}
+
+.elements-container #elementsBtn {
+  position: relative;
+  padding: 8px 16px;
+  background: #4a90e2;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.elements-container #elementsBtn:hover {
+  background: #357abd;
 }
 
 .elements-menu {
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 0;
   background: #2a2a2a;
   border: 1px solid #444;
   border-radius: 4px;
   padding: 10px;
-  z-index: 1000;
+  margin-bottom: 10px; 
   min-width: 200px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
