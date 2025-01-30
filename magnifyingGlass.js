@@ -30,6 +30,11 @@ export class MagnifyingGlass {
   }
 
   checkCollision(particle) {
+    // Don't check collision if particle has already interacted with magnifying glass
+    if (particle.touchedMagnifyingGlass) {
+      return false;
+    }
+
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
 
@@ -39,6 +44,9 @@ export class MagnifyingGlass {
   }
 
   handleParticle(particle) {
+    // Mark the particle as having interacted with magnifying glass
+    particle.touchedMagnifyingGlass = true;
+
     // Record the particle's color and the current timestamp
     const timestamp = performance.now();
     this.touchedColors.push({ color: particle.color, timestamp: timestamp });
