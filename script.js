@@ -29,7 +29,7 @@ const lightSource = new LightSource(50, canvas.height / 2);
 const prism = new Prism(150, canvas.height / 2);
 const wall = new Wall(canvas.width - 50, canvas.height / 2, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
-const rectangularMirror = new RectangularMirror(650, canvas.height / 2);
+const rectangularMirror = new RectangularMirror(canvas.width - 160, canvas.height / 2+30);
 const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 let particles = [];
 
