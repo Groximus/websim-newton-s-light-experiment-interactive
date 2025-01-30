@@ -3,6 +3,7 @@ import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall, SegmentedWall, ColoredWall } from './wall.js';
 import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
+import { MagnifyingGlass } from './magnifyingGlass.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -79,6 +80,12 @@ window.addEventListener('resize', () => {
   coloredWall2.x *= widthRatio;
   coloredWall2.y *= heightRatio;
   
+  magnifyingGlass.x *= widthRatio;
+  magnifyingGlass.y *= heightRatio;
+  
+  magnifyingGlass2.x *= widthRatio;
+  magnifyingGlass2.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -111,6 +118,8 @@ const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height 
 const triangularMirror2 = new TriangularMirror(canvas.width - 200, canvas.height / 3 - 100);
 const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 170);
 const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3 - 50);
+const magnifyingGlass = new MagnifyingGlass(canvas.width - 300, canvas.height / 2 - 100);
+const magnifyingGlass2 = new MagnifyingGlass(canvas.width - 300, canvas.height / 3 - 50);
 let particles = [];
 
 // Add visibility state for all elements including duplicates
@@ -130,7 +139,9 @@ const elementVisibility = {
   triangularMirror: true,
   triangularMirror2: false,
   coloredWall: true,
-  coloredWall2: false
+  coloredWall2: false,
+  magnifyingGlass: true,
+  magnifyingGlass2: false
 };
 
 // Update toggle map to include duplicates
@@ -151,7 +162,9 @@ function setupElementToggles() {
     'triangularMirrorToggle': '.triangular-mirror-controls',
     'triangularMirror2Toggle': '.triangular-mirror2-controls',
     'coloredWallToggle': '.colored-wall-controls',
-    'coloredWall2Toggle': '.colored-wall2-controls'
+    'coloredWall2Toggle': '.colored-wall2-controls',
+    'magnifyingGlassToggle': '.magnifying-glass-controls',
+    'magnifyingGlass2Toggle': '.magnifying-glass2-controls'
   };
 
   // Set initial visibility based on checkbox states
@@ -195,6 +208,8 @@ const triangularMirrorToggle = document.getElementById('triangularMirrorToggle')
 const triangularMirror2Toggle = document.getElementById('triangularMirror2Toggle');
 const coloredWallToggle = document.getElementById('coloredWallToggle');
 const coloredWall2Toggle = document.getElementById('coloredWall2Toggle');
+const magnifyingGlassToggle = document.getElementById('magnifyingGlassToggle');
+const magnifyingGlass2Toggle = document.getElementById('magnifyingGlass2Toggle');
 
 lightSourceToggle.addEventListener('change', (e) => {
   elementVisibility.lightSource = e.target.checked;
@@ -260,6 +275,14 @@ coloredWall2Toggle.addEventListener('change', (e) => {
   elementVisibility.coloredWall2 = e.target.checked;
 });
 
+magnifyingGlassToggle.addEventListener('change', (e) => {
+  elementVisibility.magnifyingGlass = e.target.checked;
+});
+
+magnifyingGlass2Toggle.addEventListener('change', (e) => {
+  elementVisibility.magnifyingGlass2 = e.target.checked;
+});
+
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');
@@ -317,6 +340,8 @@ let isDraggingTriangularMirror = false;
 let isDraggingTriangularMirror2 = false;
 let isDraggingColoredWall = false;
 let isDraggingColoredWall2 = false;
+let isDraggingMagnifyingGlass = false;
+let isDraggingMagnifyingGlass2 = false;
 let dragOffset = { x: 0, y: 0 };
 
 coloredWallColorPicker.addEventListener('input', (e) => {
@@ -428,6 +453,14 @@ function update() {
   if (elementVisibility.coloredWall2) {
     coloredWall2.angle = coloredWall2AngleSlider.value;
     coloredWall2.draw(ctx);
+  }
+  
+  if (elementVisibility.magnifyingGlass) {
+    magnifyingGlass.draw(ctx);
+  }
+  
+  if (elementVisibility.magnifyingGlass2) {
+    magnifyingGlass2.draw(ctx);
   }
   
   // Update particles speed from slider
@@ -704,6 +737,14 @@ function update() {
       }
     }
     
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
+      magnifyingGlass.reflect(particle);
+    }
+    
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
+      magnifyingGlass2.reflect(particle);
+    }
+    
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
@@ -894,6 +935,18 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - coloredWall2.y;
   }
   
+  if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+    isDraggingMagnifyingGlass = true;
+    dragOffset.x = point.x - magnifyingGlass.x;
+    dragOffset.y = point.y - magnifyingGlass.y;
+  }
+  
+  if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
+    isDraggingMagnifyingGlass2 = true;
+    dragOffset.x = point.x - magnifyingGlass2.x;
+    dragOffset.y = point.y - magnifyingGlass2.y;
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -920,10 +973,12 @@ function updateCursor(x, y) {
   const isTriangularMirror2Hovered = elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(x, y);
   const isColoredWallHovered = elementVisibility.coloredWall && coloredWall.containsPoint(x, y);
   const isColoredWall2Hovered = elementVisibility.coloredWall2 && coloredWall2.containsPoint(x, y);
+  const isMagnifyingGlassHovered = elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(x, y);
+  const isMagnifyingGlass2Hovered = elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2) {
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -1047,6 +1102,20 @@ canvas.addEventListener('mousemove', (e) => {
     coloredWall2.y = Math.max(coloredWall2.height/2, Math.min(canvas.height - coloredWall2.height/2, coloredWall2.y));
   }
   
+  if (isDraggingMagnifyingGlass) {
+    magnifyingGlass.x = point.x - dragOffset.x;
+    magnifyingGlass.y = point.y - dragOffset.y;
+    magnifyingGlass.x = Math.max(magnifyingGlass.size, Math.min(canvas.width - magnifyingGlass.size, magnifyingGlass.x));
+    magnifyingGlass.y = Math.max(magnifyingGlass.size, Math.min(canvas.height - magnifyingGlass.size, magnifyingGlass.y));
+  }
+  
+  if (isDraggingMagnifyingGlass2) {
+    magnifyingGlass2.x = point.x - dragOffset.x;
+    magnifyingGlass2.y = point.y - dragOffset.y;
+    magnifyingGlass2.x = Math.max(magnifyingGlass2.size, Math.min(canvas.width - magnifyingGlass2.size, magnifyingGlass2.x));
+    magnifyingGlass2.y = Math.max(magnifyingGlass2.size, Math.min(canvas.height - magnifyingGlass2.size, magnifyingGlass2.y));
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -1067,6 +1136,8 @@ canvas.addEventListener('mouseup', () => {
   isDraggingTriangularMirror2 = false;
   isDraggingColoredWall = false;
   isDraggingColoredWall2 = false;
+  isDraggingMagnifyingGlass = false;
+  isDraggingMagnifyingGlass2 = false;
   updateCursor(0, 0);
 });
 
@@ -1088,6 +1159,8 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingTriangularMirror2 = false;
   isDraggingColoredWall = false;
   isDraggingColoredWall2 = false;
+  isDraggingMagnifyingGlass = false;
+  isDraggingMagnifyingGlass2 = false;
   canvas.style.cursor = 'default';
 });
 
