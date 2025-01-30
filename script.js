@@ -147,7 +147,7 @@ function update() {
     
     // Draw trail on trail canvas with larger particle size and respect z-index
     trailCtx.save();
-    trailCtx.globalAlpha = 0.5; // Added 50% opacity
+    trailCtx.globalAlpha = 0.3; // Added 50% opacity
     trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.beginPath();
     trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
