@@ -53,7 +53,7 @@ export class ColorParticle {
   
   draw(ctx) {
     ctx.save();
-    ctx.globalAlpha = this.opacity;
+    ctx.globalAlpha = this.opacity * 0.5; 
     ctx.globalCompositeOperation = 'source-over';
     ctx.beginPath();
     ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
