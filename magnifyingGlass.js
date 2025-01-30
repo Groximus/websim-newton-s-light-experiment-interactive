@@ -99,9 +99,12 @@ export class MagnifyingGlass {
 
     // Increment counter and check if we should keep this particle
     this.particleCounter = (this.particleCounter + 1) % 7;
-    if (isWhiteLight && this.particleCounter >= 1) {
-      // Delete 6 out of 7 particles (keep only index 0)
-      return { remove: true };
+    
+    // If it's white light AND NOT from a direct light source, delete 6 out of 7 particles
+    if (isWhiteLight && particle.color !== 'white') {
+      if (this.particleCounter >= 1) {
+        return { remove: true };
+      }
     }
 
     // Set particle's color to the combined color
