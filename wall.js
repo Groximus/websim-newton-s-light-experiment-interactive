@@ -224,15 +224,12 @@ export class ColoredWall {
 
     // Calculate wavelength difference and normalize it
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
-    const maxDiff = 300; // Maximum possible wavelength difference
     
-    // Calculate base reflection probability based on wavelength difference
-    // Using an exponential decay function for smoother transition
-    let reflectionProb = Math.exp(-wavelengthDiff / 50);
+    // Make wavelength sensitivity much higher by reducing the decay factor from 50 to 25
+    // This makes the exponential decay happen more quickly with wavelength differences
+    let reflectionProb = Math.exp(-wavelengthDiff / 25);
 
     // Adjust probability based on wall brightness
-    // Brighter colors (closer to white) increase reflection probability
-    // Darker colors (closer to black) decrease reflection probability
     const brightnessAdjustment = 0.5 + (this.brightness * 0.5); // Range 0.5-1.0
     reflectionProb *= brightnessAdjustment;
 
@@ -253,6 +250,12 @@ export class ColoredWall {
     // Additional darkness penalty
     if (this.brightness < 0.4) { // Medium-dark walls
       reflectionProb *= 0.3; // Significantly reduce reflection probability
+    }
+
+    // Add wavelength threshold for very different wavelengths
+    // If wavelength difference is too large, force absorption
+    if (wavelengthDiff > 100) { // Reduced from previous implicit threshold
+      return 'absorb';
     }
 
     // Determine interaction based on final probability
