@@ -666,7 +666,15 @@ function update() {
     
     if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
       const interaction = coloredWall.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      if (interaction.decompose) {
+        return {
+          decompose: true,
+          colors: interaction.colors,
+          position: interaction.position,
+          velocity: interaction.velocity,
+          speed: interaction.speed
+        };
+      } else if (interaction === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -686,7 +694,15 @@ function update() {
     
     if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
       const interaction = coloredWall2.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      if (interaction.decompose) {
+        return {
+          decompose: true,
+          colors: interaction.colors,
+          position: interaction.position,
+          velocity: interaction.velocity,
+          speed: interaction.speed
+        };
+      } else if (interaction === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
