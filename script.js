@@ -457,12 +457,12 @@ function update() {
   }
   
   if (elementVisibility.magnifyingGlass) {
-    magnifyingGlass.angle = magnifyingGlassAngleSlider.value;
+    magnifyingGlass.radius = parseInt(magnifyingGlassAngleSlider.value);
     magnifyingGlass.draw(ctx);
   }
   
   if (elementVisibility.magnifyingGlass2) {
-    magnifyingGlass2.angle = magnifyingGlassAngleSlider2.value;
+    magnifyingGlass2.radius = parseInt(magnifyingGlassAngleSlider2.value);
     magnifyingGlass2.draw(ctx);
   }
   
