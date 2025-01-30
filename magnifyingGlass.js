@@ -52,8 +52,25 @@ export class MagnifyingGlass {
       return { remove: true };
     }
 
-    // For the 7th particle (when counter is 0), process it normally
+    // Only handle particle once
+    if (particle.touchedMagnifyingGlass) {
+      return { remove: false };
+    }
+
     particle.touchedMagnifyingGlass = true;
+
+    // Calculate direction from particle to center of magnifying glass
+    const dx = this.x - particle.x;
+    const dy = this.y - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    // Normalize direction vector
+    const dirX = dx / distance;
+    const dirY = dy / distance;
+
+    // Set particle velocity towards center while maintaining speed
+    particle.velocity.x = dirX * particle.speed;
+    particle.velocity.y = dirY * particle.speed;
 
     const timestamp = performance.now();
     this.touchedColors.push({ color: particle.color, timestamp: timestamp });
