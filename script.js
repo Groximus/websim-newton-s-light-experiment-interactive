@@ -462,6 +462,9 @@ function update() {
     particle.speed = newSpeed;
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const clonedParticles = particle.refract(prism.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
@@ -470,6 +473,9 @@ function update() {
     }
     
     if (elementVisibility.prism2 && prism2.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const clonedParticles = particle.refract(prism2.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
@@ -478,6 +484,9 @@ function update() {
     }
     
     if (elementVisibility.mirrorDome && mirrorDome.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = mirrorDome.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -505,6 +514,9 @@ function update() {
     }
     
     if (elementVisibility.mirrorDome2 && mirrorDome2.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = mirrorDome2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -532,6 +544,9 @@ function update() {
     }
     
     if (elementVisibility.rectMirror && rectangularMirror.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = rectangularMirror.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -559,6 +574,9 @@ function update() {
     }
     
     if (elementVisibility.rectMirror2 && rectangularMirror2.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = rectangularMirror2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -586,6 +604,9 @@ function update() {
     }
     
     if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = triangularMirror.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -613,6 +634,9 @@ function update() {
     }
     
     if (elementVisibility.triangularMirror2 && triangularMirror2.checkCollision(particle)) {
+      if (particle.isMagnifiedWhite) {
+        particle.isRefracted = false;
+      }
       const result = triangularMirror2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -1149,4 +1173,3 @@ canvas.addEventListener('mouseleave', () => {
 
 // Start simulation
 update();
-
