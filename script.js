@@ -64,7 +64,7 @@ function createParticles() {
     
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 20 - 10),
+      lightSource.y + (Math.random() * 45 - 23),
       'white',
       randomSpeed // Use randomized speed
     );
