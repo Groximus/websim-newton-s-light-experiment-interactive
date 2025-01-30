@@ -62,7 +62,7 @@ export function updateColorInfo(colors) {
 function createParticles() {
   const intensity = (intensitySlider.value / 100) * 5; 
   const particleCount = Math.floor(intensity * 3);
-  const baseSpeed = speedSlider.value / 10;
+  const baseSpeed = speedSlider.value / 20; 
   
   for (let i = 0; i < particleCount; i++) {
     // Add random variation to speed (±20% of base speed)
@@ -111,7 +111,7 @@ function update() {
   segmentedWall.draw(ctx);
   
   // Update particles speed from slider
-  const newSpeed = speedSlider.value / 10;
+  const newSpeed = speedSlider.value / 20; 
   
   // Sort particles by z-index before drawing
   particles.sort((a, b) => a.zIndex - b.zIndex);
