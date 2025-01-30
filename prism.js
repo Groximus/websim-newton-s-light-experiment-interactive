@@ -88,16 +88,29 @@ export class Prism {
   }
   
   containsPoint(x, y) {
-    // Use the same point in triangle test for dragging
-    const p1 = this.vertices[0];
-    const p2 = this.vertices[1];
-    const p3 = this.vertices[2];
+    // Transform point to local space
+    const dx = x - this.x;
+    const dy = y - this.y;
+    const cos = Math.cos(-this.angle);
+    const sin = Math.sin(-this.angle);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
     
-    const area = 0.5 * (-p2.y * p3.x + p1.y * (-p2.x + p3.x) + p1.x * (p2.y - p3.y) + p2.x * p3.y);
-    const s = 1 / (2 * area) * (p1.y * p3.x - p1.x * p3.y + (p3.y - p1.y) * x + (p1.x - p3.x) * y);
-    const t = 1 / (2 * area) * (p1.x * p2.y - p1.y * p2.x + (p1.y - p2.y) * x + (p2.x - p1.x) * y);
+    // Calculate triangle vertices in local space
+    const v1x = -this.size/2;
+    const v1y = -this.size/2;
+    const v2x = this.size/2;
+    const v2y = 0;
+    const v3x = -this.size/2;
+    const v3y = this.size/2;
     
-    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
+    // Point in triangle test using barycentric coordinates
+    const denominator = ((v2y - v3y) * (v1x - v3x) + (v3x - v2x) * (v1y - v3y));
+    const a = ((v2y - v3y) * (localX - v3x) + (v3x - v2x) * (localY - v3y)) / denominator;
+    const b = ((v3y - v1y) * (localX - v3x) + (v1x - v3x) * (localY - v3y)) / denominator;
+    const c = 1 - a - b;
+    
+    return a >= 0 && a <= 1 && b >= 0 && b <= 1 && c >= 0 && c <= 1;
   }
   
   reset() {

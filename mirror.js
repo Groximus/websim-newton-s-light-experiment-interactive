@@ -96,12 +96,18 @@ export class MirrorDome {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle * Math.PI / 180;
-    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
-    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
-    
+    const angleRad = -this.angle * Math.PI / 180;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+  
+    const rotatedX = dx * cos - dy * sin;
+    const rotatedY = dx * sin + dy * cos;
+  
     const distance = Math.sqrt(rotatedX * rotatedX + rotatedY * rotatedY);
-    return distance <= this.radius && rotatedY <= 0;
+  
+    // Add a small padding (5 pixels) to make it easier to grab
+    const padding = 5;
+    return distance <= this.radius + padding && rotatedY <= padding;
   }
 }
 
@@ -214,15 +220,20 @@ export class RectangularMirror {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle * Math.PI / 180;
-    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
-    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
-    
+    const angleRad = -this.angle * Math.PI / 180;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+  
+    const rotatedX = dx * cos - dy * sin;
+    const rotatedY = dx * sin + dy * cos;
+  
+    // Add a small padding (5 pixels) to make it easier to grab
+    const padding = 5;
     return (
-      rotatedX >= -this.width/2 &&
-      rotatedX <= this.width/2 &&
-      rotatedY >= -this.height/2 &&
-      rotatedY <= this.height/2
+      rotatedX >= -this.width/2 - padding &&
+      rotatedX <= this.width/2 + padding &&
+      rotatedY >= -this.height/2 - padding &&
+      rotatedY <= this.height/2 + padding
     );
   }
 }
