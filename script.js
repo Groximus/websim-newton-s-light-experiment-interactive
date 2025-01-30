@@ -97,17 +97,17 @@ function getCanvasPoint(e) {
 // Initialize objects and their duplicates
 const lightSource = new LightSource(50, canvas.height / 2);
 const lightSource2 = new LightSource(50, canvas.height / 3);
-const prism = new Prism(150, canvas.height / 2);
+const prism = new Prism(750, canvas.height / 2);
 const prism2 = new Prism(150, canvas.height / 3);
 const wall = new Wall(canvas.width - 50, canvas.height / 2, 20, 200, 0);
 const wall2 = new Wall(canvas.width - 50, canvas.height / 3, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
 const mirrorDome2 = new MirrorDome(canvas.width / 2, canvas.height - 200);
-const rectangularMirror = new RectangularMirror(canvas.width - 100, canvas.height / 2+40);
+const rectangularMirror = new RectangularMirror(canvas.width - 1100, canvas.height / 2+40);
 const rectangularMirror2 = new RectangularMirror(canvas.width - 100, canvas.height / 3+40);
 const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 const segmentedWall2 = new SegmentedWall(canvas.width - 90, canvas.height / 3);
-const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
+const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 150);
 const triangularMirror2 = new TriangularMirror(canvas.width - 200, canvas.height / 3 - 100);
 const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 170);
 const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3 - 50);
