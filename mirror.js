@@ -159,7 +159,7 @@ export class RectangularMirror {
 
   reflect(particle) {
     if (particle.color === 'white' && !particle.isRefracted) {
-      // Decompose white light into spectrum, similar to mirror dome
+      // Decompose white light into spectrum
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
         { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
@@ -179,46 +179,52 @@ export class RectangularMirror {
       };
     }
 
-    // Convert angle to radians for calculations
+    // Calculate the mirror's normal vector based on its angle
     const mirrorAngle = this.angle * Math.PI / 180;
     
-    // Calculate mirror's normal vector (perpendicular to mirror surface)
+    // Calculate the mirror's normal vector (perpendicular to mirror surface)
     const normal = {
-      x: Math.cos(mirrorAngle),
-      y: Math.sin(mirrorAngle)
+      x: Math.cos(mirrorAngle + Math.PI/2),
+      y: Math.sin(mirrorAngle + Math.PI/2)
     };
     
-    // Calculate relative position of particle to mirror center
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
+    // Normalize the normal vector
+    const normalLength = Math.sqrt(normal.x * normal.x + normal.y * normal.y);
+    normal.x /= normalLength;
+    normal.y /= normalLength;
     
-    // Project particle position onto mirror normal to determine which side it's approaching from
-    const dotProduct = dx * normal.x + dy * normal.y;
+    // Calculate incident vector (particle's velocity)
+    const incidentVector = {
+      x: particle.velocity.x,
+      y: particle.velocity.y
+    };
+    const incidentLength = Math.sqrt(incidentVector.x * incidentVector.x + incidentVector.y * incidentVector.y);
     
-    // Ensure normal points towards incoming particle
-    if (dotProduct > 0) {
-      normal.x = -normal.x;
-      normal.y = -normal.y;
-    }
+    // Normalize incident vector
+    const normalizedIncident = {
+      x: incidentVector.x / incidentLength,
+      y: incidentVector.y / incidentLength
+    };
     
-    // Calculate reflection using the formula: R = V - 2(V·N)N
-    // Where V is incident velocity, N is normal vector, and R is reflected velocity
-    const v = particle.velocity;
-    const dotProductVelocity = v.x * normal.x + v.y * normal.y;
+    // Calculate dot product between incident and normal
+    const dotProduct = normalizedIncident.x * normal.x + normalizedIncident.y * normal.y;
     
-    // Calculate new velocity components
-    particle.velocity.x = v.x - 2 * dotProductVelocity * normal.x;
-    particle.velocity.y = v.y - 2 * dotProductVelocity * normal.y;
+    // Calculate reflection vector using the formula: R = I - 2(I·N)N
+    // where I is incident vector, N is normal vector, and R is reflection vector
+    const reflectionVector = {
+      x: normalizedIncident.x - 2 * dotProduct * normal.x,
+      y: normalizedIncident.y - 2 * dotProduct * normal.y
+    };
     
-    // Add small random perturbation to simulate surface imperfections (0.5% variation)
-    const perturbation = 0.005;
-    particle.velocity.x *= 1 + (Math.random() * 2 - 1) * perturbation;
-    particle.velocity.y *= 1 + (Math.random() * 2 - 1) * perturbation;
-    
-    // Normalize velocity to maintain constant speed
+    // Scale reflection vector by particle's original speed
     const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + particle.velocity.y * particle.velocity.y);
-    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
-    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
+    particle.velocity.x = reflectionVector.x * speed;
+    particle.velocity.y = reflectionVector.y * speed;
+    
+    // Add a very small amount of randomness (0.1% variation) to simulate microscopic surface imperfections
+    const randomness = 0.001;
+    particle.velocity.x *= 1 + (Math.random() - 0.5) * randomness;
+    particle.velocity.y *= 1 + (Math.random() - 0.5) * randomness;
 
     return { decompose: false };
   }
