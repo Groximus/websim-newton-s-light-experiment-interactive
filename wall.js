@@ -157,52 +157,47 @@ export class ColoredWall {
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
-    // Calculate brightness (0-1) with adjusted gamma for more accurate perception
-    this.brightness = Math.pow((r + g + b) / (255 * 3), 2.2);
-
-    // More accurate wavelength calculation based on dominant color component
-    if (r > g && r > b) { // Red dominant
-      if (g > (0.7 * r)) { // Yellow-Orange region
-        if (g > (0.9 * r)) { // More yellow
-          return 570 - ((b / 255) * 20); // Range 550-570nm
-        } else { // More orange
-          return 600 - ((b / 255) * 30); // Range 570-600nm
-        }
-      }
-      if (b > (0.7 * r)) { // Purple/Magenta region
-        return 420 + ((g / 255) * 30); // Range 390-420nm for purple
-      }
-      return 700 - ((g + b) / (2 * 255)) * 70; // Pure red range 630-700nm
-    } else if (g > r && g > b) { // Green dominant
-      return 565 - ((r + b) / (2 * 255)) * 70; // Range 495-565nm
-    } else if (b > r && b > g) { // Blue dominant
-      if (r > (0.7 * b)) { // Purple-ish blue
-        return 450 - ((g / 255) * 30); // Range 420-450nm
-      }
-      return 470 - ((r + g) / (2 * 255)) * 70; // Range 400-470nm
-    } else if (r === g && g > b) { // Pure yellow
-      return 570 - (b / 255) * 20; // Range 550-570nm
-    } else if (r > b && b > g) { // Purple/Violet
-      // Adjust purple/violet wavelength calculation
-      const purpleIntensity = (r + b) / (2 * 255);
-      return 380 + purpleIntensity * 40; // Range 380-420nm for purple/violet
+    // If color is black or grayscale, set wavelength to null to avoid reflection
+    if ((r === 0 && g === 0 && b === 0) || (r === g && g === b)) {
+      return null;
     }
-    return 560; // Default middle wavelength
+
+    // Convert RGB to HSL
+    const hsl = this.rgbToHsl(r, g, b);
+
+    // If saturation is 0 (grayscale color), set wavelength to null
+    if (hsl.s === 0) {
+      return null;
+    }
+
+    // Map hue (0 to 1) to wavelength (380nm to 780nm)
+    const wavelength = 380 + (1 - hsl.h) * 400;
+
+    return wavelength;
   }
 
-  draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);
+  rgbToHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
     
-    ctx.fillStyle = this.color;
-    ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
     
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-this.width/2, -this.height/2, this.width, this.height);
-    
-    ctx.restore();
+    if(max === min){
+      h = 0; // Achromatic
+      s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch(max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+        case g: h = ((b - r) / d + 2); break;
+        case b: h = ((r - g) / d + 4); break;
+      }
+      h /= 6;
+    }
+    return { h, s, l };
   }
 
   handleParticleCollision(particle) {
@@ -221,20 +216,14 @@ export class ColoredWall {
     // Get particle wavelength
     let particleWavelength = wavelengthMap[particle.color] || 560;
 
+    // If wall wavelength is null (e.g., black or grayscale wall), absorb the particle
+    if (this.wavelength === null) {
+      return 'absorb';
+    }
+
     // Calculate base reflection probability based on wavelength difference
     let wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     let reflectionProb = Math.exp(-wavelengthDiff / 100);
-
-    // Apply brightness effect
-    let brightnessEffect;
-    if (this.brightness < 0.2) {
-      brightnessEffect = Math.pow(this.brightness / 0.2, 3);
-    } else if (this.brightness > 0.8) {
-      brightnessEffect = 0.85 + (this.brightness - 0.8);
-    } else {
-      brightnessEffect = 0.85 + (this.brightness * 0.15);
-    }
-    reflectionProb *= brightnessEffect;
 
     // Implement special adjustments according to the user's instructions
     const adjustments = [
@@ -313,6 +302,21 @@ export class ColoredWall {
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
     return Math.random() < finalProb ? 'reflect' : 'absorb';
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle * Math.PI / 180);
+    
+    ctx.fillStyle = this.color;
+    ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-this.width/2, -this.height/2, this.width, this.height);
+    
+    ctx.restore();
   }
 
   checkCollision(particle) {
