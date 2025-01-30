@@ -78,6 +78,41 @@ const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
 let particles = [];
 
+// Connect element toggles to controls visibility
+function setupElementToggles() {
+  const toggleMap = {
+    'prismToggle': '.prism-controls',
+    'wallToggle': '.wall-controls',
+    'segmentedWallToggle': '.segmented-wall-controls',
+    'rectMirrorToggle': '.rect-mirror-controls',
+    'mirrorDomeToggle': '.mirror-dome-controls',
+    'triangularMirrorToggle': '.triangular-mirror-controls'
+  };
+
+  // Set initial visibility based on checkbox states
+  Object.entries(toggleMap).forEach(([toggleId, controlSelector]) => {
+    const checkbox = document.getElementById(toggleId);
+    const controls = document.querySelectorAll(controlSelector);
+    controls.forEach(control => {
+      control.classList.toggle('hidden', !checkbox.checked);
+    });
+  });
+
+  // Add change listeners to checkboxes
+  Object.entries(toggleMap).forEach(([toggleId, controlSelector]) => {
+    const checkbox = document.getElementById(toggleId);
+    checkbox.addEventListener('change', (e) => {
+      const controls = document.querySelectorAll(controlSelector);
+      controls.forEach(control => {
+        control.classList.toggle('hidden', !e.target.checked);
+      });
+    });
+  });
+}
+
+// Call this function after all DOM elements are loaded
+setupElementToggles();
+
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
 const angleSlider = document.getElementById('angleSlider');

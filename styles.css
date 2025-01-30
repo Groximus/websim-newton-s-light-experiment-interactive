@@ -172,3 +172,15 @@ canvas {
 label {
   font-size: 0.9em;
 }
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: opacity 0.3s, height 0.3s;
+}
+
+.control-group.hidden {
+  display: none;
+}
