@@ -47,8 +47,8 @@ export class MagnifyingGlass {
   handleParticle(particle) {
     // Increment counter and check if we should keep this particle
     this.particleCounter = (this.particleCounter + 1) % 7;
-    if (this.particleCounter !== 0) {
-      // Delete 6 out of 7 particles
+    if (this.particleCounter >= 3) {
+      // Delete 4 out of 7 particles (keep indices 0, 1, 2)
       return { remove: true };
     }
 
