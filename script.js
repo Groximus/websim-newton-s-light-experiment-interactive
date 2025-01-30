@@ -59,14 +59,14 @@ export function updateColorInfo(colors) {
 }
 
 function createParticles() {
-  const intensity = intensitySlider.value / 100;
-  const particleCount = Math.floor(intensity * 20);
   const speed = speedSlider.value / 10;
+  // Create a fixed number of particles per spawn
+  const particleCount = 5;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 7.5), 
+      lightSource.y + (Math.random() * 1.875), // Quarter as tall (7.5/4)
       'white',
       speed
     );
@@ -160,9 +160,9 @@ function update() {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Create new particles
-  // Increased from 0.3 to 0.6 to create twice as many particles
-  if (Math.random() < 0.6) {
+  // Create new particles based on intensity
+  const spawnChance = (intensitySlider.value / 100) * 0.6;
+  if (Math.random() < spawnChance) {
     createParticles();
   }
   
