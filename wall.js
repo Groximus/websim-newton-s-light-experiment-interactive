@@ -157,18 +157,17 @@ export class ColoredWall {
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
-    // Approximate wavelength based on RGB values
-    // This is a simplified approximation
-    if (r > g && r > b) {
-      return 700; // Red (~700nm)
-    } else if (g > r && g > b) {
-      return 530; // Green (~530nm)
-    } else if (b > r && b > g) {
-      return 470; // Blue (~470nm)
-    } else if (r === g && g > b) {
-      return 580; // Yellow (~580nm)
-    } else if (r > b && b > g) {
-      return 400; // Violet (~400nm)
+    // More accurate wavelength calculation based on dominant color component
+    if (r > g && r > b) { // Red dominant
+      return 700 - ((g + b) / (2 * 255)) * 70; // Range 630-700nm
+    } else if (g > r && g > b) { // Green dominant
+      return 565 - ((r + b) / (2 * 255)) * 70; // Range 495-565nm
+    } else if (b > r && b > g) { // Blue dominant
+      return 470 - ((r + g) / (2 * 255)) * 70; // Range 400-470nm
+    } else if (r === g && g > b) { // Yellow
+      return 580 - (b / 255) * 30; // Range 550-580nm
+    } else if (r > b && b > g) { // Purple/Violet
+      return 400 + (g / 255) * 50; // Range 400-450nm
     }
     return 560; // Default middle wavelength
   }
@@ -205,32 +204,37 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
-    let particleWavelength;
-    
-    // Get particle wavelength based on its color
-    switch(particle.color) {
-      case '#FF0000': particleWavelength = 700; break; // Red
-      case '#FF7F00': particleWavelength = 620; break; // Orange
-      case '#FFFF00': particleWavelength = 580; break; // Yellow
-      case '#00FF00': particleWavelength = 530; break; // Green
-      case '#0000FF': particleWavelength = 470; break; // Blue
-      case '#4B0082': particleWavelength = 420; break; // Indigo
-      case '#8B00FF': particleWavelength = 400; break; // Violet
-      default: particleWavelength = 560; // White or unknown
-    }
+    // Define wavelength map for particles
+    const wavelengthMap = {
+      '#FF0000': 700, // Red
+      '#FF7F00': 620, // Orange
+      '#FFFF00': 580, // Yellow
+      '#00FF00': 530, // Green
+      '#0000FF': 470, // Blue
+      '#4B0082': 420, // Indigo
+      '#8B00FF': 400, // Violet
+      'white': 560    // White light (middle of spectrum)
+    };
 
-    // Calculate wavelength difference
+    // Get particle wavelength
+    const particleWavelength = wavelengthMap[particle.color] || 560;
+
+    // Calculate wavelength difference and normalize it
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
-    const maxDiff = 300; // Maximum wavelength difference to consider
+    const maxDiff = 300; // Maximum possible wavelength difference
     
-    // Calculate reflection probability (closer wavelengths = higher reflection)
-    const reflectionProb = Math.max(0, 1 - (wavelengthDiff / maxDiff));
+    // Calculate reflection probability
+    // Using an exponential decay function for smoother transition
+    const reflectionProb = Math.exp(-wavelengthDiff / 50);
 
-    if (Math.random() < reflectionProb) {
-      // Reflect the particle
+    // Add small random variation to make behavior more natural
+    const randomFactor = 0.1;
+    const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
+
+    // Determine interaction based on probability
+    if (Math.random() < finalProb) {
       return 'reflect';
     } else {
-      // Absorb the particle
       return 'absorb';
     }
   }
