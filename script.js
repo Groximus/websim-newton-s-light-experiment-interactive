@@ -2,7 +2,7 @@ import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall, SegmentedWall } from './wall.js';
-import { MirrorDome, RectangularMirror } from './mirror.js';
+import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -50,6 +50,9 @@ window.addEventListener('resize', () => {
   segmentedWall.x *= widthRatio;
   segmentedWall.y *= heightRatio;
   
+  triangularMirror.x *= widthRatio;
+  triangularMirror.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -72,6 +75,7 @@ const wall = new Wall(canvas.width - 50, canvas.height / 2, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
 const rectangularMirror = new RectangularMirror(canvas.width - 100, canvas.height / 2+40);
 const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
+const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
 let particles = [];
 
 // Controls
@@ -149,7 +153,8 @@ const elementVisibility = {
   wall: true,
   segmentedWall: true,
   rectMirror: true,
-  mirrorDome: true
+  mirrorDome: true,
+  triangularMirror: true
 };
 
 // Elements menu toggle
@@ -162,6 +167,7 @@ const wallToggle = document.getElementById('wallToggle');
 const segmentedWallToggle = document.getElementById('segmentedWallToggle');
 const rectMirrorToggle = document.getElementById('rectMirrorToggle');
 const mirrorDomeToggle = document.getElementById('mirrorDomeToggle');
+const triangularMirrorToggle = document.getElementById('triangularMirrorToggle');
 
 // Toggle elements menu
 elementsBtn.addEventListener('click', () => {
@@ -194,6 +200,10 @@ rectMirrorToggle.addEventListener('change', (e) => {
 
 mirrorDomeToggle.addEventListener('change', (e) => {
   elementVisibility.mirrorDome = e.target.checked;
+});
+
+triangularMirrorToggle.addEventListener('change', (e) => {
+  elementVisibility.triangularMirror = e.target.checked;
 });
 
 function update() {
@@ -234,6 +244,11 @@ function update() {
   if (elementVisibility.segmentedWall) {
     segmentedWall.angle = segmentedWallAngleSlider.value;
     segmentedWall.draw(ctx);
+  }
+  
+  if (elementVisibility.triangularMirror) {
+    triangularMirror.angle = triangularMirrorAngleSlider.value;
+    triangularMirror.draw(ctx);
   }
   
   // Update particles speed from slider
@@ -288,6 +303,34 @@ function update() {
     // Check collision with rectangular mirror if visible
     if (elementVisibility.rectMirror && rectangularMirror.checkCollision(particle)) {
       const result = rectangularMirror.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        updateColorInfo(result.colors);
+        return false;
+      }
+    }
+    
+    // Check collision with triangular mirror if visible
+    if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
+      const result = triangularMirror.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
           const clonedParticle = new ColorParticle(
@@ -394,6 +437,7 @@ let isDraggingWall = false;
 let isDraggingMirror = false;
 let isDraggingRectMirror = false;
 let isDraggingSegmentedWall = false;
+let isDraggingTriangularMirror = false;
 let dragOffset = { x: 0, y: 0 };
 
 canvas.addEventListener('mousedown', (e) => {
@@ -438,6 +482,12 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - segmentedWall.y;
   }
   
+  if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
+    isDraggingTriangularMirror = true;
+    dragOffset.x = point.x - triangularMirror.x;
+    dragOffset.y = point.y - triangularMirror.y;
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -451,10 +501,11 @@ function updateCursor(x, y) {
   const isMirrorHovered = elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y);
   const isRectMirrorHovered = elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y);
   const isSegmentedWallHovered = elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y);
+  const isTriangularMirrorHovered = elementVisibility.triangularMirror && triangularMirror.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall) {
+  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall || isDraggingTriangularMirror) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -507,6 +558,13 @@ canvas.addEventListener('mousemove', (e) => {
     segmentedWall.y = Math.max(totalHeight/2, Math.min(canvas.height - totalHeight/2, segmentedWall.y));
   }
   
+  if (isDraggingTriangularMirror) {
+    triangularMirror.x = point.x - dragOffset.x;
+    triangularMirror.y = point.y - dragOffset.y;
+    triangularMirror.x = Math.max(triangularMirror.size/2, Math.min(canvas.width - triangularMirror.size/2, triangularMirror.x));
+    triangularMirror.y = Math.max(triangularMirror.size/2, Math.min(canvas.height - triangularMirror.size/2, triangularMirror.y));
+  }
+  
   updateCursor(point.x, point.y);
 });
 
@@ -517,6 +575,7 @@ canvas.addEventListener('mouseup', () => {
   isDraggingMirror = false;
   isDraggingRectMirror = false;
   isDraggingSegmentedWall = false;
+  isDraggingTriangularMirror = false;
   updateCursor(0, 0);
 });
 
@@ -528,6 +587,7 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingMirror = false;
   isDraggingRectMirror = false;
   isDraggingSegmentedWall = false;
+  isDraggingTriangularMirror = false;
   canvas.style.cursor = 'default';
 });
 

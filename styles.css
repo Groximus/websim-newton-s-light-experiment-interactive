@@ -90,17 +90,11 @@ body {
   cursor: pointer;
 }
 
-.light-controls, .prism-controls, .wall-controls, .mirror-controls, .rect-mirror-controls {
+.light-controls, .prism-controls, .wall-controls, .mirror-controls, .rect-mirror-controls, .triangular-mirror-controls {
   display: flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-}
-
-.wall-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
 }
 
 input[type="range"] {

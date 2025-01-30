@@ -226,3 +226,153 @@ export class RectangularMirror {
     );
   }
 }
+
+export class TriangularMirror {
+  constructor(x, y, size = 100) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+    this.angle = 0;
+    // Calculate vertices for an equilateral triangle
+    this.updateVertices();
+  }
+
+  updateVertices() {
+    const halfSize = this.size / 2;
+    const height = this.size * Math.sqrt(3) / 2;
+    const angleRad = this.angle * Math.PI / 180;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+
+    // Calculate vertices in local space
+    const vertices = [
+      { x: 0, y: -height * 2/3 },           // top
+      { x: -halfSize, y: height/3 },        // bottom left
+      { x: halfSize, y: height/3 }          // bottom right
+    ];
+
+    // Transform vertices to world space
+    this.vertices = vertices.map(v => ({
+      x: this.x + (v.x * cos - v.y * sin),
+      y: this.y + (v.x * sin + v.y * cos)
+    }));
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle * Math.PI / 180);
+    
+    const height = this.size * Math.sqrt(3) / 2;
+    
+    // Draw mirror surface
+    ctx.beginPath();
+    ctx.moveTo(0, -height * 2/3);
+    ctx.lineTo(-this.size/2, height/3);
+    ctx.lineTo(this.size/2, height/3);
+    ctx.closePath();
+    
+    const gradient = ctx.createLinearGradient(
+      -this.size/2, 0,
+      this.size/2, 0
+    );
+    gradient.addColorStop(0, 'rgba(200, 200, 200, 0.6)');
+    gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.8)');
+    gradient.addColorStop(1, 'rgba(200, 200, 200, 0.6)');
+
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    ctx.restore();
+    this.updateVertices();
+  }
+
+  checkCollision(particle) {
+    return this.pointInTriangle(particle.x, particle.y, 
+      this.vertices[0], this.vertices[1], this.vertices[2]);
+  }
+
+  pointInTriangle(px, py, v1, v2, v3) {
+    const area = 0.5 * (-v2.y * v3.x + v1.y * (-v2.x + v3.x) + 
+      v1.x * (v2.y - v3.y) + v2.x * v3.y);
+    const s = 1 / (2 * area) * (v1.y * v3.x - v1.x * v3.y + 
+      (v3.y - v1.y) * px + (v1.x - v3.x) * py);
+    const t = 1 / (2 * area) * (v1.x * v2.y - v1.y * v2.x + 
+      (v1.y - v2.y) * px + (v2.x - v1.x) * py);
+    
+    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
+  }
+
+  reflect(particle) {
+    if (particle.color === 'white' && !particle.isRefracted) {
+      // Decompose white light into spectrum
+      const colors = [
+        { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
+        { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
+        { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.042, gravity: 0.001004 },
+        { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.036, gravity: 0.001006 },
+        { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.028, gravity: 0.001008 },
+        { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
+        { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
+      ];
+      
+      return {
+        decompose: true,
+        colors: colors,
+        position: { x: particle.x, y: particle.y },
+        velocity: particle.velocity,
+        speed: particle.speed
+      };
+    }
+
+    // Calculate mirror normal in world space
+    const mirrorAngleRad = this.angle * Math.PI / 180;
+    const normalX = Math.cos(mirrorAngleRad);
+    const normalY = Math.sin(mirrorAngleRad);
+
+    const incidentX = particle.velocity.x;
+    const incidentY = particle.velocity.y;
+    const dot = incidentX * normalX + incidentY * normalY;
+
+    particle.velocity.x = incidentX - 2 * dot * normalX;
+    particle.velocity.y = incidentY - 2 * dot * normalY;
+
+    // Add small random perturbation
+    const perturbation = 0.005;
+    particle.velocity.x *= 1 + (Math.random() * 2 - 1) * perturbation;
+    particle.velocity.y *= 1 + (Math.random() * 2 - 1) * perturbation;
+
+    // Normalize velocity
+    const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + 
+      particle.velocity.y * particle.velocity.y);
+    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
+    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
+
+    return { decompose: false };
+  }
+
+  containsPoint(x, y) {
+    // Add a small buffer for easier grabbing
+    const buffer = 10;
+    const bufferSize = this.size + buffer * 2;
+    const height = bufferSize * Math.sqrt(3) / 2;
+    
+    const dx = x - this.x;
+    const dy = y - this.y;
+    
+    const angle = -this.angle * Math.PI / 180;
+    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
+    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
+    
+    // Create buffered triangle vertices
+    const v1 = { x: 0, y: -height * 2/3 };
+    const v2 = { x: -bufferSize/2, y: height/3 };
+    const v3 = { x: bufferSize/2, y: height/3 };
+    
+    return this.pointInTriangle(rotatedX, rotatedY, v1, v2, v3);
+  }
+}
