@@ -115,7 +115,7 @@ const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height 
 const triangularMirror2 = new TriangularMirror(canvas.width - 200, canvas.height / 3 - 100);
 const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 170);
 const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3 - 50);
-const magnifyingGlass = new MagnifyingGlass(canvas.width / 2, canvas.height / 2);
+const magnifyingGlass = new MagnifyingGlass(canvas.width - 550, canvas.height / 3 - 50);
 let particles = [];
 
 // Add visibility state for all elements including duplicates
