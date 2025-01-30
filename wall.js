@@ -55,7 +55,7 @@ export class Wall {
       localY <= this.height / 2
     );
   }
-]
+}
 
 export class SegmentedWall {
   constructor(x, y, segmentWidth = 20, segmentHeight = 40, spacing = 30) {
