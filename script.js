@@ -41,7 +41,7 @@ const resetBtn = document.getElementById('resetBtn');
 // Export updateColorInfo function
 export function updateColorInfo(colors) {
   const colorInfo = document.getElementById('color-info');
-  colorInfo.innerHTML = colors.map(color => »
+  colorInfo.innerHTML = colors.map(color => `
     <div class="color-item" style="border-left: 4px solid ${color.hex}">
       <strong>${color.name}</strong>
       <br>
@@ -108,7 +108,6 @@ function update() {
   
   // Update and draw particles
   let newParticles = [];
-  
   particles = particles.filter(particle => {
     particle.update();
     particle.speed = newSpeed;
