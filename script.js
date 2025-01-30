@@ -29,8 +29,8 @@ const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
-const rectangularMirror = new RectangularMirror(canvas.width - 300, canvas.height / 2);
-const segmentedWall = new SegmentedWall(canvas.width - 300, canvas.height / 2);
+const rectangularMirror = new RectangularMirror(canvas.width - 400, canvas.height / 2);
+const segmentedWall = new SegmentedWall(canvas.width - 200, canvas.height / 2);
 let particles = [];
 
 // Controls
@@ -391,7 +391,7 @@ canvas.addEventListener('mousemove', (e) => {
     rectangularMirror.y = y - dragOffset.y;
     
     // Keep rectangular mirror within canvas bounds
-    rectangularMirror.x = Math.max(rectangularMirror.width, Math.min(canvas.width - rectangularMirror.width, rectangularMirror.x));
+    rectangularMirror.x = Math.max(rectangularMirror.width/2, Math.min(canvas.width - rectangularMirror.width/2, rectangularMirror.x));
     rectangularMirror.y = Math.max(rectangularMirror.height/2, Math.min(canvas.height - rectangularMirror.height/2, rectangularMirror.y));
   }
   
@@ -400,8 +400,9 @@ canvas.addEventListener('mousemove', (e) => {
     segmentedWall.y = y - dragOffset.y;
     
     // Keep segmented wall within canvas bounds
-    segmentedWall.x = Math.max(50, Math.min(canvas.width - 50, segmentedWall.x));
-    segmentedWall.y = Math.max(100, Math.min(canvas.height - 100, segmentedWall.y));
+    const totalHeight = segmentedWall.segmentHeight * 3 + segmentedWall.spacing * 2;
+    segmentedWall.x = Math.max(segmentedWall.segmentWidth/2, Math.min(canvas.width - segmentedWall.segmentWidth/2, segmentedWall.x));
+    segmentedWall.y = Math.max(totalHeight/2, Math.min(canvas.height - totalHeight/2, segmentedWall.y));
   }
   
   updateCursor(x, y);
