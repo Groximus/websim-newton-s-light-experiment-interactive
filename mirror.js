@@ -142,6 +142,7 @@ export class RectangularMirror {
   }
 
   checkCollision(particle) {
+    // Transform particle position to mirror's local space
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     
@@ -159,7 +160,7 @@ export class RectangularMirror {
 
   reflect(particle) {
     if (particle.color === 'white' && !particle.isRefracted) {
-      // Decompose white light into spectrum, similar to mirror dome
+      // Decompose white light into spectrum
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
         { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
@@ -179,13 +180,32 @@ export class RectangularMirror {
       };
     }
 
-    const angle = -this.angle * Math.PI / 180;
-    const normal = { x: Math.cos(angle), y: Math.sin(angle) };
+    // Calculate mirror normal in world space
+    const mirrorAngleRad = this.angle * Math.PI / 180;
+    const normalX = Math.cos(mirrorAngleRad);
+    const normalY = Math.sin(mirrorAngleRad);
+
+    // Calculate incident vector components
+    const incidentX = particle.velocity.x;
+    const incidentY = particle.velocity.y;
     
-    const dot = particle.velocity.x * normal.x + particle.velocity.y * normal.y;
-    
-    particle.velocity.x = particle.velocity.x - 2 * dot * normal.x;
-    particle.velocity.y = particle.velocity.y - 2 * dot * normal.y;
+    // Calculate dot product of incident vector and normal
+    const dot = incidentX * normalX + incidentY * normalY;
+
+    // Calculate reflection vector using the formula: R = I - 2(I·N)N
+    // where I is incident vector, N is normal vector, and R is reflection vector
+    particle.velocity.x = incidentX - 2 * dot * normalX;
+    particle.velocity.y = incidentY - 2 * dot * normalY;
+
+    // Add small random perturbation to simulate surface imperfection (0.5% variation)
+    const perturbation = 0.005;
+    particle.velocity.x *= 1 + (Math.random() * 2 - 1) * perturbation;
+    particle.velocity.y *= 1 + (Math.random() * 2 - 1) * perturbation;
+
+    // Normalize velocity to maintain constant speed
+    const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + particle.velocity.y * particle.velocity.y);
+    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
+    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
 
     return { decompose: false };
   }
