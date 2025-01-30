@@ -260,22 +260,6 @@ const rectMirror2AngleSlider = document.getElementById('rectMirror2AngleSlider')
 const segmentedWall2AngleSlider = document.getElementById('segmentedWall2AngleSlider');
 const triangularMirror2AngleSlider = document.getElementById('triangularMirror2AngleSlider');
 
-// Export updateColorInfo function
-export function updateColorInfo(colors) {
-  const colorInfo = document.getElementById('color-info');
-  colorInfo.innerHTML = colors.map(color => `
-    <div class="color-item" style="border-left: 4px solid ${color.hex}">
-      <strong>${color.name}</strong>
-      <br>
-      Wavelength: ${color.wavelength}nm
-      <br>
-      Refraction Index: ${color.refractionIndex.toFixed(3)}
-      <br>
-      Gravity: ${color.gravity.toFixed(3)}
-    </div>
-  `).join('');
-}
-
 // Elements menu toggle
 const elementsBtn = document.getElementById('elementsBtn');
 const elementsMenu = document.getElementById('elementsMenu');
@@ -449,7 +433,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }
@@ -476,7 +460,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }
@@ -503,7 +487,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }
@@ -530,7 +514,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }
@@ -557,7 +541,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }
@@ -584,7 +568,7 @@ function update() {
           newParticles.push(clonedParticle);
         });
         
-        updateColorInfo(result.colors);
+        // Removed updateColorInfo call here
         return false;
       }
     }

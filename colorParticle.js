@@ -1,5 +1,3 @@
-import { updateColorInfo } from './script.js';
-
 export class ColorParticle {
   constructor(x, y, color, speed = 5) {
     this.x = x;
@@ -98,7 +96,7 @@ export class ColorParticle {
       clonedParticles.push(clonedParticle);
     });
     
-    updateColorInfo(colors);
+    // updateColorInfo(colors);
     
     return clonedParticles;
   }
