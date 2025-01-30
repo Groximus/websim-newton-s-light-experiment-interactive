@@ -665,8 +665,28 @@ function update() {
     }
     
     if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
-      const interaction = coloredWall.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      const result = coloredWall.handleParticleCollision(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        return false;
+      } else if (result === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -674,28 +694,6 @@ function update() {
           particle.isFading = true;
           particle.fadeStartTime = performance.now();
         }
-      } else if (interaction.decompose) {
-        // Handle prismatic effect
-        interaction.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            interaction.position.x,
-            interaction.position.y,
-            colorInfo.hex,
-            interaction.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const normalAngle = coloredWall.angle * Math.PI / 180;
-          const baseAngle = Math.atan2(interaction.velocity.y, interaction.velocity.x);
-          const finalAngle = (2 * normalAngle - baseAngle) + colorInfo.angle;
-          
-          clonedParticle.velocity.x = interaction.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = interaction.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        return false; // Remove original white particle
       } else { // reflect
         const normalAngle = coloredWall.angle * Math.PI / 180;
         const normalX = Math.cos(normalAngle);
@@ -707,8 +705,28 @@ function update() {
     }
     
     if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
-      const interaction = coloredWall2.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      const result = coloredWall2.handleParticleCollision(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        return false;
+      } else if (result === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -716,28 +734,6 @@ function update() {
           particle.isFading = true;
           particle.fadeStartTime = performance.now();
         }
-      } else if (interaction.decompose) {
-        // Handle prismatic effect
-        interaction.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            interaction.position.x,
-            interaction.position.y,
-            colorInfo.hex,
-            interaction.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const normalAngle = coloredWall2.angle * Math.PI / 180;
-          const baseAngle = Math.atan2(interaction.velocity.y, interaction.velocity.x);
-          const finalAngle = (2 * normalAngle - baseAngle) + colorInfo.angle;
-          
-          clonedParticle.velocity.x = interaction.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = interaction.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        return false; // Remove original white particle
       } else { // reflect
         const normalAngle = coloredWall2.angle * Math.PI / 180;
         const normalX = Math.cos(normalAngle);

@@ -198,7 +198,7 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
-    // If it's white light, decompose it like a prism first
+    // If it's white light, decompose it like prisms/mirrors do
     if (particle.color === 'white' && !particle.isRefracted) {
       // Decompose white light into spectrum
       const colors = [
@@ -220,7 +220,7 @@ export class ColoredWall {
       };
     }
 
-    // Define wavelength map for particles
+    // For colored particles, use the existing wavelength comparison logic
     const wavelengthMap = {
       '#FF0000': 700, // Red
       '#FF7F00': 620, // Orange
@@ -232,44 +232,32 @@ export class ColoredWall {
       'white': 560    // White light (middle of spectrum)
     };
 
-    // Get particle wavelength
     const particleWavelength = wavelengthMap[particle.color] || 560;
-
-    // Calculate wavelength difference and normalize it
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     
-    // Use exponential decay function with slower decay rate for more reflection
-    let reflectionProb = Math.exp(-wavelengthDiff / 100); 
+    let reflectionProb = Math.exp(-wavelengthDiff / 100);
 
-    // Apply progressive brightness adjustment with reduced effect
     let brightnessEffect;
     if (this.brightness < 0.2) {
-      // Less aggressive exponential drop for dark colors
-      brightnessEffect = Math.pow(this.brightness / 0.2, 2); 
+      brightnessEffect = Math.pow(this.brightness / 0.2, 2);
     } else if (this.brightness > 0.8) {
-      // Slightly reduced enhancement for bright colors
-      brightnessEffect = 0.85 + (this.brightness - 0.8); 
+      brightnessEffect = 0.85 + (this.brightness - 0.8);
     } else {
-      // Smoother transition in middle range with higher base reflection
-      brightnessEffect = 0.85 + (this.brightness * 0.15); 
+      brightnessEffect = 0.85 + (this.brightness * 0.15);
     }
 
-    // Apply brightness effect with reduced weight
     reflectionProb = (reflectionProb * 0.8) + (reflectionProb * brightnessEffect * 0.2);
 
-    // Add small random variation for natural behavior
-    const randomFactor = 0.1; 
+    const randomFactor = 0.1;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
-    // Dark colors still have increased absorption but less aggressive
     if (this.brightness < 0.3) {
-      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2); 
-      if (Math.random() < darkAbsorption * 0.7) { 
+      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2);
+      if (Math.random() < darkAbsorption * 0.7) {
         return 'absorb';
       }
     }
 
-    // Progressive reflection based on final probability
     return Math.random() < finalProb ? 'reflect' : 'absorb';
   }
 
