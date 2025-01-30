@@ -232,37 +232,43 @@ export class ColoredWall {
     // Calculate wavelength difference and normalize it
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     
-    // Make wavelength sensitivity much higher by reducing the decay factor from 50 to 25
-    // This makes the exponential decay happen more quickly with wavelength differences
-    let reflectionProb = Math.exp(-wavelengthDiff / 25);
+    // Use exponential decay function for smooth transition
+    // Reduced decay factor makes the transition more gradual
+    let reflectionProb = Math.exp(-wavelengthDiff / 50);
 
-    // Adjust probability based on wall brightness
-    const brightnessAdjustment = 0.5 + (this.brightness * 0.5); // Range 0.5-1.0
+    // Adjust probability based on wall brightness with smoother curve
+    const brightnessAdjustment = Math.pow(0.5 + (this.brightness * 0.5), 1.5); // Range ~0.35-1.0
     reflectionProb *= brightnessAdjustment;
 
-    // Add small random variation to make behavior more natural
-    const randomFactor = 0.1;
+    // Add small random variation for natural behavior
+    const randomFactor = 0.15;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
-    // Additional reflection boost for very bright walls
+    // Progressive reflection/absorption based on brightness
     if (this.brightness > 0.9) { // Very bright/white walls
-      return Math.random() < 0.9 ? 'reflect' : 'absorb'; // 90% reflection chance
+      // Smooth transition for very bright walls
+      const brightBoost = 0.7 + (0.2 * (this.brightness - 0.9) / 0.1);
+      return Math.random() < (brightBoost * finalProb) ? 'reflect' : 'absorb';
     }
 
-    // Stronger absorption boost for dark walls
-    if (this.brightness < 0.2) { // Increased threshold and absorption probability
-      return Math.random() < 0.95 ? 'absorb' : 'reflect'; // 95% absorption chance
+    // Progressive absorption for dark walls
+    if (this.brightness < 0.2) {
+      // Exponential increase in absorption as brightness approaches 0
+      const darknessFactor = Math.pow(1 - (this.brightness / 0.2), 2);
+      return Math.random() < (0.95 * darknessFactor) ? 'absorb' : 'reflect';
     }
 
-    // Additional darkness penalty
-    if (this.brightness < 0.4) { // Medium-dark walls
-      reflectionProb *= 0.3; // Significantly reduce reflection probability
+    // Smooth darkness penalty
+    if (this.brightness < 0.4) {
+      const darkPenalty = 0.3 + (0.7 * (this.brightness / 0.4));
+      reflectionProb *= darkPenalty;
     }
 
-    // Add wavelength threshold for very different wavelengths
-    // If wavelength difference is too large, force absorption
-    if (wavelengthDiff > 100) { // Reduced from previous implicit threshold
-      return 'absorb';
+    // Progressive wavelength threshold
+    // Instead of hard cutoff, use smooth transition
+    if (wavelengthDiff > 50) {
+      const falloffFactor = Math.exp(-(wavelengthDiff - 50) / 30);
+      reflectionProb *= falloffFactor;
     }
 
     // Determine interaction based on final probability
