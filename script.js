@@ -54,16 +54,19 @@ export function updateColorInfo(colors) {
 
 function createParticles() {
   const intensity = intensitySlider.value / 100;
-  // Create more particles per iteration
   const particleCount = Math.floor(intensity * 3);
-  const speed = speedSlider.value / 10;
+  const baseSpeed = speedSlider.value / 10;
   
   for (let i = 0; i < particleCount; i++) {
+    // Add random variation to speed (±20% of base speed)
+    const speedVariation = baseSpeed * 0.2; // 20% variation
+    const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
+    
     const particle = new ColorParticle(
       lightSource.x,
-      lightSource.y + (Math.random() * 20 - 10), // Reduced spread even more
+      lightSource.y + (Math.random() * 20 - 10),
       'white',
-      speed
+      randomSpeed // Use randomized speed
     );
     particles.push(particle);
   }
