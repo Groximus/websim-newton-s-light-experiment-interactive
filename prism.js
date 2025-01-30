@@ -88,31 +88,38 @@ export class Prism {
   }
   
   containsPoint(x, y) {
-    // Transform point to local space
+    // Transform point to prism's local space
     const dx = x - this.x;
     const dy = y - this.y;
+    
+    // Rotate point around prism center
     const cos = Math.cos(-this.angle);
     const sin = Math.sin(-this.angle);
+    
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
     
-    // Calculate triangle vertices in local space
-    const v1x = -this.size/2;
-    const v1y = -this.size/2;
-    const v2x = this.size/2;
-    const v2y = 0;
-    const v3x = -this.size/2;
-    const v3y = this.size/2;
+    // Check if point is within triangle bounds with a small buffer for easier grabbing
+    const buffer = 10;  // pixels
     
-    // Point in triangle test using barycentric coordinates
-    const denominator = ((v2y - v3y) * (v1x - v3x) + (v3x - v2x) * (v1y - v3y));
-    const a = ((v2y - v3y) * (localX - v3x) + (v3x - v2x) * (localY - v3y)) / denominator;
-    const b = ((v3y - v1y) * (localX - v3x) + (v1x - v3x) * (localY - v3y)) / denominator;
-    const c = 1 - a - b;
+    // Use the same triangle test but with buffered size
+    const points = [
+      { x: -this.size/2 - buffer, y: -this.size/2 - buffer },
+      { x: this.size/2 + buffer, y: 0 },
+      { x: -this.size/2 - buffer, y: this.size/2 + buffer }
+    ];
     
-    return a >= 0 && a <= 1 && b >= 0 && b <= 1 && c >= 0 && c <= 1;
+    return this.pointInTriangle(localX, localY, points[0], points[1], points[2]);
   }
-  
+
+  pointInTriangle(px, py, p1, p2, p3) {
+    const area = 0.5 * (-p2.y * p3.x + p1.y * (-p2.x + p3.x) + p1.x * (p2.y - p3.y) + p2.x * p3.y);
+    const s = 1 / (2 * area) * (p1.y * p3.x - p1.x * p3.y + (p3.y - p1.y) * px + (p1.x - p3.x) * py);
+    const t = 1 / (2 * area) * (p1.x * p2.y - p1.y * p2.x + (p1.y - p2.y) * px + (p2.x - p1.x) * py);
+    
+    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
+  }
+
   reset() {
     this.x = canvas.width / 2;
     this.y = canvas.height / 2;

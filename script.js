@@ -22,7 +22,48 @@ function resizeCanvas() {
   trailCanvas.height = canvas.height;
 }
 resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+
+// Add resize handling for drag and drop
+let previousWidth = canvas.width;
+let previousHeight = canvas.height;
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  // Update all object positions relative to new canvas size
+  const widthRatio = canvas.width / previousWidth;
+  const heightRatio = canvas.height / previousHeight;
+  
+  lightSource.x *= widthRatio;
+  lightSource.y *= heightRatio;
+  
+  prism.x *= widthRatio;
+  prism.y *= heightRatio;
+  
+  wall.x *= widthRatio;
+  wall.y *= heightRatio;
+  
+  mirrorDome.x *= widthRatio;
+  mirrorDome.y *= heightRatio;
+  
+  rectangularMirror.x *= widthRatio;
+  rectangularMirror.y *= heightRatio;
+  
+  segmentedWall.x *= widthRatio;
+  segmentedWall.y *= heightRatio;
+  
+  previousWidth = canvas.width;
+  previousHeight = canvas.height;
+});
+
+// Update mouse interaction to use canvas-relative coordinates
+function getCanvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
 
 // Initialize objects
 const lightSource = new LightSource(50, canvas.height / 2);
@@ -355,52 +396,49 @@ let isDraggingRectMirror = false;
 let isDraggingSegmentedWall = false;
 let dragOffset = { x: 0, y: 0 };
 
-// Modify the mouse interaction to respect visibility
 canvas.addEventListener('mousedown', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
+  const point = getCanvasPoint(e);
   
-  if (elementVisibility.prism && prism.containsPoint(x, y)) {
+  if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
     isDraggingPrism = true;
-    dragOffset.x = x - prism.x;
-    dragOffset.y = y - prism.y;
+    dragOffset.x = point.x - prism.x;
+    dragOffset.y = point.y - prism.y;
   }
   
-  const dx = x - lightSource.x;
-  const dy = y - lightSource.y;
+  const dx = point.x - lightSource.x;
+  const dy = point.y - lightSource.y;
   const distance = Math.sqrt(dx * dx + dy * dy);
   if (distance < lightSource.radius * 2) {
     isDraggingLight = true;
-    dragOffset.x = x - lightSource.x;
-    dragOffset.y = y - lightSource.y;
+    dragOffset.x = point.x - lightSource.x;
+    dragOffset.y = point.y - lightSource.y;
   }
   
-  if (elementVisibility.wall && wall.containsPoint(x, y)) {
+  if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
     isDraggingWall = true;
-    dragOffset.x = x - wall.x;
-    dragOffset.y = y - wall.y;
+    dragOffset.x = point.x - wall.x;
+    dragOffset.y = point.y - wall.y;
   }
   
-  if (elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y)) {
+  if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
     isDraggingMirror = true;
-    dragOffset.x = x - mirrorDome.x;
-    dragOffset.y = y - mirrorDome.y;
+    dragOffset.x = point.x - mirrorDome.x;
+    dragOffset.y = point.y - mirrorDome.y;
   }
   
-  if (elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y)) {
+  if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
     isDraggingRectMirror = true;
-    dragOffset.x = x - rectangularMirror.x;
-    dragOffset.y = y - rectangularMirror.y;
+    dragOffset.x = point.x - rectangularMirror.x;
+    dragOffset.y = point.y - rectangularMirror.y;
   }
   
-  if (elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y)) {
+  if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
     isDraggingSegmentedWall = true;
-    dragOffset.x = x - segmentedWall.x;
-    dragOffset.y = y - segmentedWall.y;
+    dragOffset.x = point.x - segmentedWall.x;
+    dragOffset.y = point.y - segmentedWall.y;
   }
   
-  updateCursor(x, y);
+  updateCursor(point.x, point.y);
 });
 
 // Update the cursor function to respect visibility
@@ -424,66 +462,52 @@ function updateCursor(x, y) {
 }
 
 canvas.addEventListener('mousemove', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
+  const point = getCanvasPoint(e);
   
   if (isDraggingPrism) {
-    prism.x = x - dragOffset.x;
-    prism.y = y - dragOffset.y;
-    
-    // Keep prism within canvas bounds
+    prism.x = point.x - dragOffset.x;
+    prism.y = point.y - dragOffset.y;
     prism.x = Math.max(prism.size, Math.min(canvas.width - prism.size, prism.x));
     prism.y = Math.max(prism.size, Math.min(canvas.height - prism.size, prism.y));
   }
   
   if (isDraggingLight) {
-    lightSource.x = x - dragOffset.x;
-    lightSource.y = y - dragOffset.y;
-    
-    // Keep light source within canvas bounds
+    lightSource.x = point.x - dragOffset.x;
+    lightSource.y = point.y - dragOffset.y;
     lightSource.x = Math.max(lightSource.radius, Math.min(canvas.width - lightSource.radius, lightSource.x));
     lightSource.y = Math.max(lightSource.radius, Math.min(canvas.height - lightSource.radius, lightSource.y));
   }
   
   if (isDraggingWall) {
-    wall.x = x - dragOffset.x;
-    wall.y = y - dragOffset.y;
-    
-    // Keep wall within canvas bounds
-    wall.x = Math.max(wall.width, Math.min(canvas.width - wall.width, wall.x));
-    wall.y = Math.max(wall.height, Math.min(canvas.height - wall.height, wall.y));
+    wall.x = point.x - dragOffset.x;
+    wall.y = point.y - dragOffset.y;
+    wall.x = Math.max(wall.width/2, Math.min(canvas.width - wall.width/2, wall.x));
+    wall.y = Math.max(wall.height/2, Math.min(canvas.height - wall.height/2, wall.y));
   }
   
   if (isDraggingMirror) {
-    mirrorDome.x = x - dragOffset.x;
-    mirrorDome.y = y - dragOffset.y;
-    
-    // Keep mirror dome within canvas bounds
+    mirrorDome.x = point.x - dragOffset.x;
+    mirrorDome.y = point.y - dragOffset.y;
     mirrorDome.x = Math.max(mirrorDome.radius, Math.min(canvas.width - mirrorDome.radius, mirrorDome.x));
-    mirrorDome.y = Math.max(0, Math.min(canvas.height, mirrorDome.y));
+    mirrorDome.y = Math.max(mirrorDome.radius, Math.min(canvas.height - mirrorDome.radius, mirrorDome.y));
   }
   
   if (isDraggingRectMirror) {
-    rectangularMirror.x = x - dragOffset.x;
-    rectangularMirror.y = y - dragOffset.y;
-    
-    // Keep rectangular mirror within canvas bounds
+    rectangularMirror.x = point.x - dragOffset.x;
+    rectangularMirror.y = point.y - dragOffset.y;
     rectangularMirror.x = Math.max(rectangularMirror.width/2, Math.min(canvas.width - rectangularMirror.width/2, rectangularMirror.x));
     rectangularMirror.y = Math.max(rectangularMirror.height/2, Math.min(canvas.height - rectangularMirror.height/2, rectangularMirror.y));
   }
   
   if (isDraggingSegmentedWall) {
-    segmentedWall.x = x - dragOffset.x;
-    segmentedWall.y = y - dragOffset.y;
-    
-    // Keep segmented wall within canvas bounds
+    segmentedWall.x = point.x - dragOffset.x;
+    segmentedWall.y = point.y - dragOffset.y;
     const totalHeight = segmentedWall.segmentHeight * 3 + segmentedWall.spacing * 2;
     segmentedWall.x = Math.max(segmentedWall.segmentWidth/2, Math.min(canvas.width - segmentedWall.segmentWidth/2, segmentedWall.x));
     segmentedWall.y = Math.max(totalHeight/2, Math.min(canvas.height - totalHeight/2, segmentedWall.y));
   }
   
-  updateCursor(x, y);
+  updateCursor(point.x, point.y);
 });
 
 canvas.addEventListener('mouseup', () => {

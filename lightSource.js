@@ -37,12 +37,4 @@ export class LightSource {
     
     ctx.restore();
   }
-
-  containsPoint(x, y) {
-    const dx = x - this.x;
-    const dy = y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    // Add a small padding (5 pixels) to make it easier to grab
-    return distance <= this.radius * 2 + 5;
-  }
 }

@@ -37,23 +37,22 @@ export class Wall {
   }
 
   containsPoint(x, y) {
+    // Transform point into wall's local coordinate system
     const dx = x - this.x;
     const dy = y - this.y;
-    const angleRad = (-this.angle * Math.PI) / 180;
-  
-    const cos = Math.cos(angleRad);
-    const sin = Math.sin(angleRad);
-  
+
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
+
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-  
-    // Add a small padding (5 pixels) to make it easier to grab
-    const padding = 5;
+
+    // Check if point is within wall boundaries
     return (
-      localX >= -this.width / 2 - padding &&
-      localX <= this.width / 2 + padding &&
-      localY >= -this.height / 2 - padding &&
-      localY <= this.height / 2 + padding
+      localX >= -this.width / 2 &&
+      localX <= this.width / 2 &&
+      localY >= -this.height / 2 &&
+      localY <= this.height / 2
     );
   }
 }
@@ -117,25 +116,21 @@ export class SegmentedWall {
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
-  
-    const angleRad = (-this.angle * Math.PI) / 180;
-    const cos = Math.cos(angleRad);
-    const sin = Math.sin(angleRad);
-  
+
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
+
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-  
-    // Add a small padding (5 pixels) to make it easier to grab
-    const padding = 5;
-  
+
     // Check if point is within any segment
     for (let i = -1; i <= 1; i++) {
       const yOffset = i * (this.segmentHeight + this.spacing);
       if (
-        localX >= -this.segmentWidth / 2 - padding &&
-        localX <= this.segmentWidth / 2 + padding &&
-        localY >= yOffset - this.segmentHeight / 2 - padding &&
-        localY <= yOffset + this.segmentHeight / 2 + padding
+        localX >= -this.segmentWidth / 2 &&
+        localX <= this.segmentWidth / 2 &&
+        localY >= yOffset - this.segmentHeight / 2 &&
+        localY <= yOffset + this.segmentHeight / 2
       ) {
         return true;
       }
