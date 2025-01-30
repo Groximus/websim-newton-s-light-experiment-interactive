@@ -197,22 +197,6 @@ export class ColoredWall {
     ctx.restore();
   }
 
-  checkCollision(particle) {
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
-    
-    const angle = -this.angle * Math.PI / 180;
-    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
-    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
-    
-    return (
-      rotatedX >= -this.width/2 &&
-      rotatedX <= this.width/2 &&
-      rotatedY >= -this.height/2 &&
-      rotatedY <= this.height/2
-    );
-  }
-
   handleParticleCollision(particle) {
     // Define wavelength map for particles
     const wavelengthMap = {
@@ -232,41 +216,55 @@ export class ColoredWall {
     // Calculate wavelength difference and normalize it
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     
-    // Use exponential decay function for smooth transition
-    let reflectionProb = Math.exp(-wavelengthDiff / 50);
+    // Use exponential decay function with slower decay rate for more reflection
+    let reflectionProb = Math.exp(-wavelengthDiff / 100); 
 
-    // Apply progressive brightness adjustment
-    // Darker colors will have much lower reflection probability
+    // Apply progressive brightness adjustment with reduced effect
     let brightnessEffect;
     if (this.brightness < 0.2) {
-      // Exponential drop in reflection for dark colors
-      brightnessEffect = Math.pow(this.brightness / 0.2, 3);
+      // Less aggressive exponential drop for dark colors
+      brightnessEffect = Math.pow(this.brightness / 0.2, 2); 
     } else if (this.brightness > 0.8) {
-      // Enhanced reflection for bright colors
-      brightnessEffect = 0.8 + (this.brightness - 0.8) * 1.5;
+      // Slightly reduced enhancement for bright colors
+      brightnessEffect = 0.85 + (this.brightness - 0.8); 
     } else {
-      // Smooth transition in middle range
-      brightnessEffect = this.brightness * 0.8;
+      // Smoother transition in middle range with higher base reflection
+      brightnessEffect = 0.85 + (this.brightness * 0.15); 
     }
 
-    // Apply brightness effect to reflection probability
-    reflectionProb *= brightnessEffect;
+    // Apply brightness effect with reduced weight
+    reflectionProb = (reflectionProb * 0.8) + (reflectionProb * brightnessEffect * 0.2);
 
     // Add small random variation for natural behavior
-    const randomFactor = 0.15;
+    const randomFactor = 0.1; 
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
-    // Dark colors have increased absorption
+    // Dark colors still have increased absorption but less aggressive
     if (this.brightness < 0.3) {
-      // Stronger absorption for darker colors
-      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2.5);
-      if (Math.random() < darkAbsorption) {
+      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2); 
+      if (Math.random() < darkAbsorption * 0.7) { 
         return 'absorb';
       }
     }
 
     // Progressive reflection based on final probability
     return Math.random() < finalProb ? 'reflect' : 'absorb';
+  }
+
+  checkCollision(particle) {
+    const dx = particle.x - this.x;
+    const dy = particle.y - this.y;
+    
+    const angle = -this.angle * Math.PI / 180;
+    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
+    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
+    
+    return (
+      rotatedX >= -this.width/2 &&
+      rotatedX <= this.width/2 &&
+      rotatedY >= -this.height/2 &&
+      rotatedY <= this.height/2
+    );
   }
 
   containsPoint(x, y) {
