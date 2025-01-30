@@ -95,7 +95,7 @@ function getCanvasPoint(e) {
 }
 
 // Initialize objects and their duplicates
-const lightSource = new LightSource(50, canvas.height / 2);
+const lightSource = new LightSource(10, canvas.height / 2);
 const lightSource2 = new LightSource(50, canvas.height / 3);
 const prism = new Prism(850, canvas.height / 2);
 const prism2 = new Prism(150, canvas.height / 3);
