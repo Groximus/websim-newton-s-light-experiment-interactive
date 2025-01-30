@@ -157,6 +157,9 @@ export class ColoredWall {
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
+    // Calculate brightness (0-1)
+    this.brightness = (r + g + b) / (255 * 3);
+
     // More accurate wavelength calculation based on dominant color component
     if (r > g && r > b) { // Red dominant
       return 700 - ((g + b) / (2 * 255)) * 70; // Range 630-700nm
@@ -223,20 +226,32 @@ export class ColoredWall {
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     const maxDiff = 300; // Maximum possible wavelength difference
     
-    // Calculate reflection probability
+    // Calculate base reflection probability based on wavelength difference
     // Using an exponential decay function for smoother transition
-    const reflectionProb = Math.exp(-wavelengthDiff / 50);
+    let reflectionProb = Math.exp(-wavelengthDiff / 50);
+
+    // Adjust probability based on wall brightness
+    // Brighter colors (closer to white) increase reflection probability
+    // Darker colors (closer to black) decrease reflection probability
+    const brightnessAdjustment = 0.5 + (this.brightness * 0.5); // Range 0.5-1.0
+    reflectionProb *= brightnessAdjustment;
 
     // Add small random variation to make behavior more natural
     const randomFactor = 0.1;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
-    // Determine interaction based on probability
-    if (Math.random() < finalProb) {
-      return 'reflect';
-    } else {
-      return 'absorb';
+    // Additional reflection boost for very bright walls
+    if (this.brightness > 0.9) { // Very bright/white walls
+      return Math.random() < 0.9 ? 'reflect' : 'absorb'; // 90% reflection chance
     }
+
+    // Additional absorption boost for very dark walls
+    if (this.brightness < 0.1) { // Very dark/black walls
+      return Math.random() < 0.9 ? 'absorb' : 'reflect'; // 90% absorption chance
+    }
+
+    // Determine interaction based on final probability
+    return Math.random() < finalProb ? 'reflect' : 'absorb';
   }
 
   containsPoint(x, y) {
