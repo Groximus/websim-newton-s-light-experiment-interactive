@@ -206,120 +206,7 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
-    // Get wavelength ranges for color regions
-    const wavelengthRanges = {
-      violet: { min: 380, max: 420 },
-      purple: { min: 421, max: 440 },
-      blue: { min: 441, max: 485 },
-      lightBlue: { min: 486, max: 500 },
-      cyan: { min: 501, max: 520 },
-      green: { min: 521, max: 565 },
-      yellow: { min: 566, max: 590 },
-      orange: { min: 591, max: 620 },
-      red: { min: 621, max: 750 }
-    };
-
-    // Get particle wavelength with special handling for violet/purple
-    let particleWavelength = this.getParticleWavelength(particle.color);
-  
-    // Calculate base reflection probability
-    let reflectionProb = Math.exp(-Math.abs(this.wavelength - particleWavelength) / 100);
-
-    // Apply color-specific modifiers based on wall color
-    if (this.wavelength >= wavelengthRanges.red.min) {
-      // Red wall behavior remains unchanged
-      if (particleWavelength >= 650) {
-        let redBoost = 1 + ((this.wavelength - 650) / 50) * 0.5;
-        reflectionProb *= redBoost;
-      }
-    } else if (this.wavelength <= wavelengthRanges.violet.max) {
-      // Violet wall reflects more blue
-      if (particleWavelength >= wavelengthRanges.blue.min && 
-          particleWavelength <= wavelengthRanges.blue.max) {
-        const proximity = 1 - Math.abs(this.wavelength - wavelengthRanges.violet.min) / 
-                             (wavelengthRanges.violet.max - wavelengthRanges.violet.min);
-        reflectionProb *= (1 + proximity * 0.5);
-      }
-    } else if (this.wavelength <= wavelengthRanges.purple.max) {
-      // Purple wall reflects more red
-      if (particleWavelength >= wavelengthRanges.red.min) {
-        const proximity = 1 - Math.abs(this.wavelength - wavelengthRanges.purple.min) / 
-                             (wavelengthRanges.purple.max - wavelengthRanges.purple.min);
-        reflectionProb *= (1 + proximity * 0.5);
-      }
-    } else if (this.wavelength <= wavelengthRanges.lightBlue.max || 
-               (this.wavelength >= wavelengthRanges.cyan.min && 
-                this.wavelength <= wavelengthRanges.cyan.max)) {
-      // Light blue/cyan wall reflects more green
-      if (particleWavelength >= wavelengthRanges.green.min && 
-          particleWavelength <= wavelengthRanges.green.max) {
-        const proximity = 1 - Math.min(
-          Math.abs(this.wavelength - wavelengthRanges.lightBlue.min),
-          Math.abs(this.wavelength - wavelengthRanges.cyan.min)
-        ) / (wavelengthRanges.cyan.max - wavelengthRanges.lightBlue.min);
-        reflectionProb *= (1 + proximity * 0.6);
-      }
-    } else if (this.wavelength >= wavelengthRanges.green.min && 
-               this.wavelength <= wavelengthRanges.green.max) {
-      // Green wall reflects more green, less yellow
-      if (particleWavelength >= wavelengthRanges.green.min && 
-          particleWavelength <= wavelengthRanges.green.max) {
-        const proximity = 1 - Math.abs(this.wavelength - wavelengthRanges.green.min) / 
-                             (wavelengthRanges.green.max - wavelengthRanges.green.min);
-        reflectionProb *= (1 + proximity * 0.8);
-      } else if (particleWavelength >= wavelengthRanges.yellow.min && 
-                 particleWavelength <= wavelengthRanges.yellow.max) {
-        reflectionProb *= 0.4;
-      }
-    } else if (this.wavelength >= wavelengthRanges.yellow.min && 
-               this.wavelength <= wavelengthRanges.yellow.max) {
-      // Yellow wall reflects more yellow, less others
-      if (particleWavelength >= wavelengthRanges.yellow.min && 
-          particleWavelength <= wavelengthRanges.yellow.max) {
-        const proximity = 1 - Math.abs(this.wavelength - wavelengthRanges.yellow.min) / 
-                           (wavelengthRanges.yellow.max - wavelengthRanges.yellow.min);
-        reflectionProb *= (1 + proximity * 0.7);
-      } else if (particleWavelength <= wavelengthRanges.purple.max || 
-                 particleWavelength >= wavelengthRanges.blue.min) {
-        reflectionProb *= 0.3;
-      } else {
-        reflectionProb *= 0.7;
-      }
-    } else if (this.wavelength >= wavelengthRanges.orange.min && 
-               this.wavelength <= wavelengthRanges.orange.max) {
-      // Orange wall reflects less purple and green
-      if (particleWavelength <= wavelengthRanges.purple.max || 
-          (particleWavelength >= wavelengthRanges.green.min && 
-           particleWavelength <= wavelengthRanges.green.max)) {
-        const proximity = 1 - Math.abs(this.wavelength - wavelengthRanges.orange.min) / 
-                             (wavelengthRanges.orange.max - wavelengthRanges.orange.min);
-        reflectionProb *= (0.5 - proximity * 0.2);
-      }
-    }
-
-    // Apply brightness effect as before
-    if (this.brightness < 0.2) {
-      const brightnessEffect = Math.pow(this.brightness / 0.2, 3);
-      if (particleWavelength >= wavelengthRanges.yellow.min && 
-          particleWavelength <= wavelengthRanges.yellow.max) {
-        reflectionProb *= brightnessEffect * 0.3;
-      } else {
-        reflectionProb *= brightnessEffect * 0.7;
-      }
-    } else if (this.brightness > 0.8) {
-      reflectionProb *= 0.85 + (this.brightness - 0.8);
-    } else {
-      reflectionProb *= 0.85 + (this.brightness * 0.15);
-    }
-
-    // Add small random variation
-    const randomFactor = 0.1;
-    const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
-
-    return Math.random() < Math.min(finalProb, 0.95) ? 'reflect' : 'absorb';
-  }
-
-  getParticleWavelength(color) {
+    // Map of particle colors to their wavelengths
     const wavelengthMap = {
       '#FF0000': 700, // Red
       '#FF7F00': 620, // Orange
@@ -328,12 +215,105 @@ export class ColoredWall {
       '#0000FF': 470, // Blue
       '#4B0082': 420, // Indigo
       '#8B00FF': 400, // Violet
-      'white': 560    // White light
+      'white': 560    // White light (middle of spectrum)
     };
-    return wavelengthMap[color] || 560;
-  }
 
-  // Rest of ColoredWall class remains the same...
+    // Get particle wavelength
+    let particleWavelength = wavelengthMap[particle.color] || 560;
+
+    // Calculate base reflection probability based on wavelength difference
+    let wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
+    let reflectionProb = Math.exp(-wavelengthDiff / 100);
+
+    // Apply brightness effect
+    let brightnessEffect;
+    if (this.brightness < 0.2) {
+      brightnessEffect = Math.pow(this.brightness / 0.2, 3);
+    } else if (this.brightness > 0.8) {
+      brightnessEffect = 0.85 + (this.brightness - 0.8);
+    } else {
+      brightnessEffect = 0.85 + (this.brightness * 0.15);
+    }
+    reflectionProb *= brightnessEffect;
+
+    // Implement special adjustments according to the user's instructions
+    const adjustments = [
+      {
+        colorRanges: [{ min: 620, max: 750 }], // Red
+        targetParticles: ['#FF0000'],
+        boost: 0.5
+      },
+      {
+        colorRanges: [{ min: 380, max: 450 }], // Violet and Purple
+        targetParticles: ['#0000FF'],
+        boost: 0.5
+      },
+      {
+        colorRanges: [{ min: 450, max: 495 }], // Blue
+        targetParticles: ['#0000FF'],
+        boost: 0.5
+      },
+      {
+        colorRanges: [{ min: 495, max: 520 }], // Light Blue and Cyan
+        targetParticles: ['#00FF00'],
+        boost: 0.5
+      },
+      {
+        colorRanges: [{ min: 520, max: 565 }], // Green
+        targetParticles: ['#00FF00'],
+        boost: 0.9,
+        reduceParticles: ['#FFFF00'],
+        reduction: 0.7
+      },
+      {
+        colorRanges: [{ min: 565, max: 590 }], // Yellow
+        targetParticles: ['#FFFF00'],
+        boost: 0.9,
+        reduceParticles: ['#0000FF', '#8B00FF'],
+        reduction: 0.5
+      },
+      {
+        colorRanges: [{ min: 590, max: 620 }], // Orange
+        reduceParticles: ['#8B00FF', '#00FF00'],
+        reduction: 0.3
+      }
+    ];
+
+    for (let adj of adjustments) {
+      for (let range of adj.colorRanges) {
+        if (this.wavelength >= range.min && this.wavelength <= range.max) {
+          // Calculate proximity (0 to 1) to the center of the color range
+          let rangeCenter = (range.min + range.max) / 2;
+          let rangeHalfWidth = (range.max - range.min) / 2;
+          let proximity = 1 - Math.abs(this.wavelength - rangeCenter) / rangeHalfWidth;
+          proximity = Math.max(0, Math.min(1, proximity));
+
+          // Boost reflection probability for target particles
+          if (adj.targetParticles && adj.boost) {
+            if (adj.targetParticles.includes(particle.color)) {
+              reflectionProb += proximity * adj.boost * (1 - reflectionProb);
+            }
+          }
+
+          // Reduce reflection probability for specified particles
+          if (adj.reduceParticles && adj.reduction) {
+            if (adj.reduceParticles.includes(particle.color)) {
+              reflectionProb -= proximity * adj.reduction * reflectionProb;
+            }
+          }
+        }
+      }
+    }
+
+    // Ensure reflectionProb is between 0 and 1
+    reflectionProb = Math.max(0, Math.min(1, reflectionProb));
+
+    // Add small random variation for natural behavior
+    const randomFactor = 0.1;
+    const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
+
+    return Math.random() < finalProb ? 'reflect' : 'absorb';
+  }
 
   checkCollision(particle) {
     const dx = particle.x - this.x;
