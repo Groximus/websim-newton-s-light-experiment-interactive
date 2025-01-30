@@ -73,8 +73,8 @@ function createParticles() {
 }
 
 function fadeTrails() {
-  // Reduce trail fade rate for more persistent trails
-  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; 
+  // Reduce the fade rate even further for more persistent trails
+  trailCtx.fillStyle = 'rgba(0, 0, 0, 0.02)'; 
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
@@ -145,20 +145,31 @@ function update() {
       }
     }
     
-    // Draw trail on trail canvas with larger particle size and respect z-index
+    // Draw trail on trail canvas with larger particle size and increased opacity
     trailCtx.save();
-    trailCtx.globalAlpha = 0.3; 
+    trailCtx.globalAlpha = 0.5; 
     trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.beginPath();
-    trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
+    trailCtx.arc(particle.x, particle.y, 2, 0, Math.PI * 2); 
     trailCtx.fillStyle = particle.color;
     trailCtx.fill();
+    
+    // Add an additional glow effect for more concentration
+    const gradient = trailCtx.createRadialGradient(
+      particle.x, particle.y, 0,
+      particle.x, particle.y, 4
+    );
+    gradient.addColorStop(0, `${particle.color}80`);
+    gradient.addColorStop(1, 'transparent');
+    trailCtx.globalAlpha = 0.3;
+    trailCtx.fillStyle = gradient;
+    trailCtx.fill();
+    
     trailCtx.restore();
     
     // Draw particle on main canvas
     particle.draw(ctx);
     
-    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
   
