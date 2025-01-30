@@ -159,7 +159,7 @@ export class RectangularMirror {
 
   reflect(particle) {
     if (particle.color === 'white' && !particle.isRefracted) {
-      // Decompose white light into spectrum (keep existing spectrum code)
+      // Decompose white light into spectrum, similar to mirror dome
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
         { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
@@ -179,48 +179,46 @@ export class RectangularMirror {
       };
     }
 
-    // Calculate the mirror's normal vector based on its angle
+    // Convert angle to radians for calculations
     const mirrorAngle = this.angle * Math.PI / 180;
-    const normalVector = {
-      x: Math.cos(mirrorAngle + Math.PI/2),
-      y: Math.sin(mirrorAngle + Math.PI/2)
-    };
-
-    // Calculate the incident vector (particle's velocity)
-    const incidentVector = {
-      x: particle.velocity.x,
-      y: particle.velocity.y
+    
+    // Calculate mirror's normal vector (perpendicular to mirror surface)
+    const normal = {
+      x: Math.cos(mirrorAngle),
+      y: Math.sin(mirrorAngle)
     };
     
-    // Normalize the vectors
-    const normalMagnitude = Math.sqrt(normalVector.x * normalVector.x + normalVector.y * normalVector.y);
-    normalVector.x /= normalMagnitude;
-    normalVector.y /= normalMagnitude;
+    // Calculate relative position of particle to mirror center
+    const dx = particle.x - this.x;
+    const dy = particle.y - this.y;
     
-    const incidentMagnitude = Math.sqrt(incidentVector.x * incidentVector.x + incidentVector.y * incidentVector.y);
-    const normalizedIncident = {
-      x: incidentVector.x / incidentMagnitude,
-      y: incidentVector.y / incidentMagnitude
-    };
-
-    // Calculate dot product
-    const dotProduct = normalizedIncident.x * normalVector.x + normalizedIncident.y * normalVector.y;
-
-    // Calculate reflection vector: R = I - 2(I·N)N
-    // where I is incident vector, N is normal vector
-    const reflectionVector = {
-      x: normalizedIncident.x - 2 * dotProduct * normalVector.x,
-      y: normalizedIncident.y - 2 * dotProduct * normalVector.y
-    };
-
-    // Apply the reflection while maintaining the particle's speed
-    particle.velocity.x = reflectionVector.x * particle.speed;
-    particle.velocity.y = reflectionVector.y * particle.speed;
-
-    // Add a small amount of randomness to create a slightly imperfect reflection
-    const randomFactor = 0.02;
-    particle.velocity.x += (Math.random() - 0.5) * randomFactor * particle.speed;
-    particle.velocity.y += (Math.random() - 0.5) * randomFactor * particle.speed;
+    // Project particle position onto mirror normal to determine which side it's approaching from
+    const dotProduct = dx * normal.x + dy * normal.y;
+    
+    // Ensure normal points towards incoming particle
+    if (dotProduct > 0) {
+      normal.x = -normal.x;
+      normal.y = -normal.y;
+    }
+    
+    // Calculate reflection using the formula: R = V - 2(V·N)N
+    // Where V is incident velocity, N is normal vector, and R is reflected velocity
+    const v = particle.velocity;
+    const dotProductVelocity = v.x * normal.x + v.y * normal.y;
+    
+    // Calculate new velocity components
+    particle.velocity.x = v.x - 2 * dotProductVelocity * normal.x;
+    particle.velocity.y = v.y - 2 * dotProductVelocity * normal.y;
+    
+    // Add small random perturbation to simulate surface imperfections (0.5% variation)
+    const perturbation = 0.005;
+    particle.velocity.x *= 1 + (Math.random() * 2 - 1) * perturbation;
+    particle.velocity.y *= 1 + (Math.random() * 2 - 1) * perturbation;
+    
+    // Normalize velocity to maintain constant speed
+    const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + particle.velocity.y * particle.velocity.y);
+    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
+    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
 
     return { decompose: false };
   }
