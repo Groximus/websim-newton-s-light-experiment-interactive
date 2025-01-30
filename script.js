@@ -125,7 +125,32 @@ function update() {
     
     // Check collision with mirror dome
     if (mirrorDome.checkCollision(particle)) {
-      mirrorDome.reflect(particle);
+      const result = mirrorDome.reflect(particle);
+      if (result.decompose) {
+        // Create decomposed particles
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          // Calculate reflection angle with slight dispersion
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        updateColorInfo(result.colors);
+        return false; // Remove the original white particle
+      }
     }
     
     // Check collision with wall
