@@ -2,7 +2,7 @@ import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
 import { Wall } from './wall.js';
-import { MirrorDome } from './mirror.js';
+import { MirrorDome, RectangularMirror } from './mirror.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -29,6 +29,7 @@ const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
+const rectangularMirror = new RectangularMirror(canvas.width - 300, canvas.height / 2);
 let particles = [];
 
 // Controls
@@ -37,6 +38,7 @@ const angleSlider = document.getElementById('angleSlider');
 const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
 const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
+const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -99,8 +101,10 @@ function update() {
   prism.draw(ctx);
   wall.angle = wallAngleSlider.value;
   wall.draw(ctx);
-  mirrorDome.angle = mirrorAngleSlider.value; // Update mirror angle
+  mirrorDome.angle = mirrorAngleSlider.value; 
   mirrorDome.draw(ctx);
+  rectangularMirror.angle = rectMirrorAngleSlider.value;
+  rectangularMirror.draw(ctx);
   
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
@@ -126,6 +130,36 @@ function update() {
     // Check collision with mirror dome
     if (mirrorDome.checkCollision(particle)) {
       const result = mirrorDome.reflect(particle);
+      if (result.decompose) {
+        // Create decomposed particles
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          // Calculate reflection angle with slight dispersion
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        updateColorInfo(result.colors);
+        return false; // Remove the original white particle
+      }
+    }
+    
+    // Check collision with rectangular mirror
+    if (rectangularMirror.checkCollision(particle)) {
+      const result = rectangularMirror.reflect(particle);
       if (result.decompose) {
         // Create decomposed particles
         result.colors.forEach((colorInfo) => {
@@ -209,7 +243,8 @@ resetBtn.addEventListener('click', () => {
   prism.x = 300;
   prism.y = canvas.height / 2;
   angleSlider.value = 45;
-  mirrorAngleSlider.value = 0; // Reset mirror angle
+  mirrorAngleSlider.value = 0; 
+  rectMirrorAngleSlider.value = 0;
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
@@ -217,6 +252,7 @@ let isDraggingPrism = false;
 let isDraggingLight = false;
 let isDraggingWall = false;
 let isDraggingMirror = false;
+let isDraggingRectMirror = false;
 let dragOffset = { x: 0, y: 0 };
 
 // Improve cursor feedback
@@ -227,10 +263,11 @@ function updateCursor(x, y) {
   const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
   const isWallHovered = wall.containsPoint(x, y);
   const isMirrorHovered = mirrorDome.containsPoint(x, y);
+  const isRectMirrorHovered = rectangularMirror.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror) {
+  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -271,6 +308,13 @@ canvas.addEventListener('mousedown', (e) => {
     isDraggingMirror = true;
     dragOffset.x = x - mirrorDome.x;
     dragOffset.y = y - mirrorDome.y;
+  }
+  
+  // Check if clicking on rectangular mirror
+  if (rectangularMirror.containsPoint(x, y)) {
+    isDraggingRectMirror = true;
+    dragOffset.x = x - rectangularMirror.x;
+    dragOffset.y = y - rectangularMirror.y;
   }
   
   updateCursor(x, y);
@@ -317,6 +361,15 @@ canvas.addEventListener('mousemove', (e) => {
     mirrorDome.y = Math.max(0, Math.min(canvas.height, mirrorDome.y));
   }
   
+  if (isDraggingRectMirror) {
+    rectangularMirror.x = x - dragOffset.x;
+    rectangularMirror.y = y - dragOffset.y;
+    
+    // Keep rectangular mirror within canvas bounds
+    rectangularMirror.x = Math.max(rectangularMirror.width, Math.min(canvas.width - rectangularMirror.width, rectangularMirror.x));
+    rectangularMirror.y = Math.max(rectangularMirror.height/2, Math.min(canvas.height - rectangularMirror.height/2, rectangularMirror.y));
+  }
+  
   updateCursor(x, y);
 });
 
@@ -325,6 +378,7 @@ canvas.addEventListener('mouseup', () => {
   isDraggingLight = false;
   isDraggingWall = false;
   isDraggingMirror = false;
+  isDraggingRectMirror = false;
   updateCursor(0, 0);
 });
 
@@ -334,6 +388,7 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingLight = false;
   isDraggingWall = false;
   isDraggingMirror = false;
+  isDraggingRectMirror = false;
   canvas.style.cursor = 'default';
 });
 

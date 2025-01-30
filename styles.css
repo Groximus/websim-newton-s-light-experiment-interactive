@@ -27,7 +27,7 @@ body {
   border-radius: 8px 8px 0 0;
 }
 
-.light-controls, .prism-controls, .wall-controls, .mirror-controls {
+.light-controls, .prism-controls, .wall-controls, .mirror-controls, .rect-mirror-controls {
   display: flex;
   align-items: center;
   gap: 10px;
