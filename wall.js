@@ -157,8 +157,8 @@ export class ColoredWall {
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
-    // Calculate brightness (0-1)
-    this.brightness = (r + g + b) / (255 * 3);
+    // Calculate brightness (0-1) with adjusted gamma for more accurate perception
+    this.brightness = Math.pow((r + g + b) / (255 * 3), 2.2);
 
     // More accurate wavelength calculation based on dominant color component
     if (r > g && r > b) { // Red dominant
@@ -233,45 +233,39 @@ export class ColoredWall {
     const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
     
     // Use exponential decay function for smooth transition
-    // Reduced decay factor makes the transition more gradual
     let reflectionProb = Math.exp(-wavelengthDiff / 50);
 
-    // Adjust probability based on wall brightness with smoother curve
-    const brightnessAdjustment = Math.pow(0.5 + (this.brightness * 0.5), 1.5); // Range ~0.35-1.0
-    reflectionProb *= brightnessAdjustment;
+    // Apply progressive brightness adjustment
+    // Darker colors will have much lower reflection probability
+    let brightnessEffect;
+    if (this.brightness < 0.2) {
+      // Exponential drop in reflection for dark colors
+      brightnessEffect = Math.pow(this.brightness / 0.2, 3);
+    } else if (this.brightness > 0.8) {
+      // Enhanced reflection for bright colors
+      brightnessEffect = 0.8 + (this.brightness - 0.8) * 1.5;
+    } else {
+      // Smooth transition in middle range
+      brightnessEffect = this.brightness * 0.8;
+    }
+
+    // Apply brightness effect to reflection probability
+    reflectionProb *= brightnessEffect;
 
     // Add small random variation for natural behavior
     const randomFactor = 0.15;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
-    // Progressive reflection/absorption based on brightness
-    if (this.brightness > 0.9) { // Very bright/white walls
-      // Smooth transition for very bright walls
-      const brightBoost = 0.7 + (0.2 * (this.brightness - 0.9) / 0.1);
-      return Math.random() < (brightBoost * finalProb) ? 'reflect' : 'absorb';
+    // Dark colors have increased absorption
+    if (this.brightness < 0.3) {
+      // Stronger absorption for darker colors
+      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2.5);
+      if (Math.random() < darkAbsorption) {
+        return 'absorb';
+      }
     }
 
-    // Progressive absorption for dark walls
-    if (this.brightness < 0.2) {
-      // Exponential increase in absorption as brightness approaches 0
-      const darknessFactor = Math.pow(1 - (this.brightness / 0.2), 2);
-      return Math.random() < (0.95 * darknessFactor) ? 'absorb' : 'reflect';
-    }
-
-    // Smooth darkness penalty
-    if (this.brightness < 0.4) {
-      const darkPenalty = 0.3 + (0.7 * (this.brightness / 0.4));
-      reflectionProb *= darkPenalty;
-    }
-
-    // Progressive wavelength threshold
-    // Instead of hard cutoff, use smooth transition
-    if (wavelengthDiff > 50) {
-      const falloffFactor = Math.exp(-(wavelengthDiff - 50) / 30);
-      reflectionProb *= falloffFactor;
-    }
-
-    // Determine interaction based on final probability
+    // Progressive reflection based on final probability
     return Math.random() < finalProb ? 'reflect' : 'absorb';
   }
 
