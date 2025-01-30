@@ -58,18 +58,13 @@ export class Wall {
 }
 
 export class SegmentedWall {
-  constructor(x, y, segmentWidth = 20, segmentHeight = 50, spacing = 30) {
+  constructor(x, y, segmentWidth = 20, segmentHeight = 40, spacing = 30) {
     this.x = x;
     this.y = y;
     this.segmentWidth = segmentWidth;
     this.segmentHeight = segmentHeight;
     this.spacing = spacing;
     this.angle = 0;
-    this.segments = [
-      { offsetY: -this.segmentHeight - this.spacing },
-      { offsetY: 0 },
-      { offsetY: this.segmentHeight + this.spacing }
-    ];
   }
 
   draw(ctx) {
@@ -77,15 +72,17 @@ export class SegmentedWall {
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
 
-    // Draw each segment
-    this.segments.forEach(segment => {
-      ctx.save();
-      ctx.translate(0, segment.offsetY);
+    // Draw three segments
+    for (let i = -1; i <= 1; i++) {
+      const yOffset = i * (this.segmentHeight + this.spacing);
       ctx.fillStyle = 'darkgrey';
-      ctx.fillRect(-this.segmentWidth / 2, -this.segmentHeight / 2, 
-                   this.segmentWidth, this.segmentHeight);
-      ctx.restore();
-    });
+      ctx.fillRect(
+        -this.segmentWidth / 2,
+        yOffset - this.segmentHeight / 2,
+        this.segmentWidth,
+        this.segmentHeight
+      );
+    }
 
     ctx.restore();
   }
@@ -102,15 +99,18 @@ export class SegmentedWall {
     const localY = dx * sin + dy * cos;
 
     // Check collision with each segment
-    return this.segments.some(segment => {
-      const segmentLocalY = localY - segment.offsetY;
-      return (
+    for (let i = -1; i <= 1; i++) {
+      const yOffset = i * (this.segmentHeight + this.spacing);
+      if (
         localX >= -this.segmentWidth / 2 &&
         localX <= this.segmentWidth / 2 &&
-        segmentLocalY >= -this.segmentHeight / 2 &&
-        segmentLocalY <= this.segmentHeight / 2
-      );
-    });
+        localY >= yOffset - this.segmentHeight / 2 &&
+        localY <= yOffset + this.segmentHeight / 2
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   containsPoint(x, y) {
@@ -124,14 +124,17 @@ export class SegmentedWall {
     const localY = dx * sin + dy * cos;
 
     // Check if point is within any segment
-    return this.segments.some(segment => {
-      const segmentLocalY = localY - segment.offsetY;
-      return (
+    for (let i = -1; i <= 1; i++) {
+      const yOffset = i * (this.segmentHeight + this.spacing);
+      if (
         localX >= -this.segmentWidth / 2 &&
         localX <= this.segmentWidth / 2 &&
-        segmentLocalY >= -this.segmentHeight / 2 &&
-        segmentLocalY <= this.segmentHeight / 2
-      );
-    });
+        localY >= yOffset - this.segmentHeight / 2 &&
+        localY <= yOffset + this.segmentHeight / 2
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 }

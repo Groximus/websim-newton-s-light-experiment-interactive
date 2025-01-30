@@ -28,9 +28,9 @@ window.addEventListener('resize', resizeCanvas);
 const lightSource = new LightSource(100, canvas.height / 2);
 const prism = new Prism(300, canvas.height / 2);
 const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
-const segmentedWall = new SegmentedWall(canvas.width - 300, canvas.height / 2);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
 const rectangularMirror = new RectangularMirror(canvas.width - 300, canvas.height / 2);
+const segmentedWall = new SegmentedWall(canvas.width - 300, canvas.height / 2);
 let particles = [];
 
 // Controls
@@ -40,6 +40,7 @@ const speedSlider = document.getElementById('speedSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
 const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
+const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
 const resetBtn = document.getElementById('resetBtn');
 
 // Export updateColorInfo function
@@ -102,12 +103,12 @@ function update() {
   prism.draw(ctx);
   wall.angle = wallAngleSlider.value;
   wall.draw(ctx);
-  segmentedWall.angle = wallAngleSlider.value;
-  segmentedWall.draw(ctx);
   mirrorDome.angle = mirrorAngleSlider.value; 
   mirrorDome.draw(ctx);
   rectangularMirror.angle = rectMirrorAngleSlider.value;
   rectangularMirror.draw(ctx);
+  segmentedWall.angle = segmentedWallAngleSlider.value;
+  segmentedWall.draw(ctx);
   
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 10;
@@ -201,7 +202,7 @@ function update() {
         particle.fadeStartTime = performance.now();
       }
     }
-
+    
     // Check collision with segmented wall
     if (segmentedWall.checkCollision(particle)) {
       particle.velocity.x = 0;
@@ -260,10 +261,6 @@ resetBtn.addEventListener('click', () => {
   angleSlider.value = 45;
   mirrorAngleSlider.value = 0; 
   rectMirrorAngleSlider.value = 0;
-  wallAngleSlider.value = 0;
-  segmentedWall.x = canvas.width - 300;
-  segmentedWall.y = canvas.height / 2;
-  segmentedWall.angle = 0;
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
@@ -286,11 +283,9 @@ function updateCursor(x, y) {
   const isRectMirrorHovered = rectangularMirror.containsPoint(x, y);
   const isSegmentedWallHovered = segmentedWall.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || 
-      isDraggingRectMirror || isDraggingSegmentedWall) {
+  if (isDraggingPrism || isDraggingLight || isDraggingWall || isDraggingMirror || isDraggingRectMirror || isDraggingSegmentedWall) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || 
-             isRectMirrorHovered || isSegmentedWallHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -405,11 +400,8 @@ canvas.addEventListener('mousemove', (e) => {
     segmentedWall.y = y - dragOffset.y;
     
     // Keep segmented wall within canvas bounds
-    segmentedWall.x = Math.max(segmentedWall.segmentWidth, 
-      Math.min(canvas.width - segmentedWall.segmentWidth, segmentedWall.x));
-    segmentedWall.y = Math.max(segmentedWall.segmentHeight * 2 + segmentedWall.spacing * 2, 
-      Math.min(canvas.height - (segmentedWall.segmentHeight * 2 + segmentedWall.spacing * 2), 
-      segmentedWall.y));
+    segmentedWall.x = Math.max(50, Math.min(canvas.width - 50, segmentedWall.x));
+    segmentedWall.y = Math.max(100, Math.min(canvas.height - 100, segmentedWall.y));
   }
   
   updateCursor(x, y);
