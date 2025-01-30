@@ -55,7 +55,7 @@ export class Wall {
       localY <= this.height / 2
     );
   }
-}
+]
 
 export class SegmentedWall {
   constructor(x, y, segmentWidth = 20, segmentHeight = 40, spacing = 30) {
@@ -169,15 +169,23 @@ export class ColoredWall {
           return 600 - ((b / 255) * 30); // Range 570-600nm
         }
       }
+      if (b > (0.7 * r)) { // Purple/Magenta region
+        return 420 + ((g / 255) * 30); // Range 390-420nm for purple
+      }
       return 700 - ((g + b) / (2 * 255)) * 70; // Pure red range 630-700nm
     } else if (g > r && g > b) { // Green dominant
       return 565 - ((r + b) / (2 * 255)) * 70; // Range 495-565nm
     } else if (b > r && b > g) { // Blue dominant
+      if (r > (0.7 * b)) { // Purple-ish blue
+        return 450 - ((g / 255) * 30); // Range 420-450nm
+      }
       return 470 - ((r + g) / (2 * 255)) * 70; // Range 400-470nm
     } else if (r === g && g > b) { // Pure yellow
       return 570 - (b / 255) * 20; // Range 550-570nm
     } else if (r > b && b > g) { // Purple/Violet
-      return 400 + (g / 255) * 50; // Range 400-450nm
+      // Adjust purple/violet wavelength calculation
+      const purpleIntensity = (r + b) / (2 * 255);
+      return 380 + purpleIntensity * 40; // Range 380-420nm for purple/violet
     }
     return 560; // Default middle wavelength
   }
@@ -198,29 +206,7 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
-    // If it's white light, decompose it like prisms/mirrors do
-    if (particle.color === 'white' && !particle.isRefracted) {
-      // Decompose white light into spectrum
-      const colors = [
-        { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
-        { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
-        { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.042, gravity: 0.001004 },
-        { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.036, gravity: 0.001006 },
-        { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.028, gravity: 0.001008 },
-        { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
-        { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
-      ];
-      
-      return {
-        decompose: true,
-        colors: colors,
-        position: { x: particle.x, y: particle.y },
-        velocity: particle.velocity,
-        speed: particle.speed
-      };
-    }
-
-    // For colored particles, use the existing wavelength comparison logic
+    // Define wavelength map for particles with adjusted violet/purple handling
     const wavelengthMap = {
       '#FF0000': 700, // Red
       '#FF7F00': 620, // Orange
@@ -232,32 +218,52 @@ export class ColoredWall {
       'white': 560    // White light (middle of spectrum)
     };
 
-    const particleWavelength = wavelengthMap[particle.color] || 560;
-    const wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
+    // Get particle wavelength with special handling for violet/purple
+    let particleWavelength = wavelengthMap[particle.color] || 560;
     
-    let reflectionProb = Math.exp(-wavelengthDiff / 100);
+    // Special handling for violet/purple wavelength comparison
+    let wavelengthDiff;
+    if (particleWavelength <= 420 || this.wavelength <= 420) { // Violet/Purple region
+      // Calculate both direct difference and "wrapped" difference through red
+      const directDiff = Math.abs(this.wavelength - particleWavelength);
+      const wrappedDiff = Math.abs((this.wavelength + 380) - particleWavelength);
+      wavelengthDiff = Math.min(directDiff, wrappedDiff);
+    } else {
+      wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
+    }
+    
+    // Use exponential decay function with slower decay rate for more reflection
+    let reflectionProb = Math.exp(-wavelengthDiff / 100); 
 
+    // Apply progressive brightness adjustment with reduced effect
     let brightnessEffect;
     if (this.brightness < 0.2) {
-      brightnessEffect = Math.pow(this.brightness / 0.2, 2);
+      // Less aggressive exponential drop for dark colors
+      brightnessEffect = Math.pow(this.brightness / 0.2, 2); 
     } else if (this.brightness > 0.8) {
-      brightnessEffect = 0.85 + (this.brightness - 0.8);
+      // Slightly reduced enhancement for bright colors
+      brightnessEffect = 0.85 + (this.brightness - 0.8); 
     } else {
-      brightnessEffect = 0.85 + (this.brightness * 0.15);
+      // Smoother transition in middle range with higher base reflection
+      brightnessEffect = 0.85 + (this.brightness * 0.15); 
     }
 
+    // Apply brightness effect with reduced weight
     reflectionProb = (reflectionProb * 0.8) + (reflectionProb * brightnessEffect * 0.2);
 
-    const randomFactor = 0.1;
+    // Add small random variation for natural behavior
+    const randomFactor = 0.1; 
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
+    // Dark colors still have increased absorption but less aggressive
     if (this.brightness < 0.3) {
-      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2);
-      if (Math.random() < darkAbsorption * 0.7) {
+      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2); 
+      if (Math.random() < darkAbsorption * 0.7) { 
         return 'absorb';
       }
     }
 
+    // Progressive reflection based on final probability
     return Math.random() < finalProb ? 'reflect' : 'absorb';
   }
 

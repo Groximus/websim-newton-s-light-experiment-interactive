@@ -665,28 +665,8 @@ function update() {
     }
     
     if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
-      const result = coloredWall.handleParticleCollision(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        return false;
-      } else if (result === 'absorb') {
+      const interaction = coloredWall.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -705,28 +685,8 @@ function update() {
     }
     
     if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
-      const result = coloredWall2.handleParticleCollision(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        return false;
-      } else if (result === 'absorb') {
+      const interaction = coloredWall2.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
