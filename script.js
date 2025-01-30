@@ -78,9 +78,21 @@ const segmentedWall = new SegmentedWall(canvas.width - 90, canvas.height / 2);
 const triangularMirror = new TriangularMirror(canvas.width - 200, canvas.height / 2 - 100);
 let particles = [];
 
+// Add light source visibility state
+const elementVisibility = {
+  lightSource: true,
+  prism: true,
+  wall: true,
+  segmentedWall: true,
+  rectMirror: true,
+  mirrorDome: true,
+  triangularMirror: true
+};
+
 // Connect element toggles to controls visibility
 function setupElementToggles() {
   const toggleMap = {
+    'lightSourceToggle': '.light-controls',
     'prismToggle': '.prism-controls',
     'wallToggle': '.wall-controls',
     'segmentedWallToggle': '.segmented-wall-controls',
@@ -112,6 +124,12 @@ function setupElementToggles() {
 
 // Call this function after all DOM elements are loaded
 setupElementToggles();
+
+// Add light source toggle handler
+const lightSourceToggle = document.getElementById('lightSourceToggle');
+lightSourceToggle.addEventListener('change', (e) => {
+  elementVisibility.lightSource = e.target.checked;
+});
 
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
@@ -182,16 +200,6 @@ function fadeTrails() {
   trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
 }
 
-// Add element visibility state
-const elementVisibility = {
-  prism: true,
-  wall: true,
-  segmentedWall: true,
-  rectMirror: true,
-  mirrorDome: true,
-  triangularMirror: true
-};
-
 // Elements menu toggle
 const elementsBtn = document.getElementById('elementsBtn');
 const elementsMenu = document.getElementById('elementsMenu');
@@ -254,7 +262,9 @@ function update() {
   ctx.drawImage(trailCanvas, 0, 0);
   
   // Draw objects based on visibility
-  lightSource.draw(ctx);
+  if (elementVisibility.lightSource) {
+    lightSource.draw(ctx);
+  }
   
   if (elementVisibility.prism) {
     prism.angle = angleSlider.value * Math.PI / 180;
@@ -447,8 +457,8 @@ function update() {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Create particles more frequently
-  if (Math.random() < 0.95) { 
+  // Update particles only if light source is visible
+  if (elementVisibility.lightSource && Math.random() < 0.95) {
     createParticles();
   }
 
@@ -484,13 +494,15 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - prism.y;
   }
   
-  const dx = point.x - lightSource.x;
-  const dy = point.y - lightSource.y;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-  if (distance < lightSource.radius * 2) {
-    isDraggingLight = true;
-    dragOffset.x = point.x - lightSource.x;
-    dragOffset.y = point.y - lightSource.y;
+  if (elementVisibility.lightSource) {
+    const dx = point.x - lightSource.x;
+    const dy = point.y - lightSource.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance < lightSource.radius * 2) {
+      isDraggingLight = true;
+      dragOffset.x = point.x - lightSource.x;
+      dragOffset.y = point.y - lightSource.y;
+    }
   }
   
   if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
@@ -531,7 +543,7 @@ function updateCursor(x, y) {
   const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
   const dx = x - lightSource.x;
   const dy = y - lightSource.y;
-  const isLightHovered = Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
+  const isLightHovered = elementVisibility.lightSource && Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
   const isWallHovered = elementVisibility.wall && wall.containsPoint(x, y);
   const isMirrorHovered = elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y);
   const isRectMirrorHovered = elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y);
