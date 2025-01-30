@@ -2,7 +2,7 @@ export class Mirror {
   constructor(x, y, width, height, angle = 0) {
     this.x = x;
     this.y = y;
-    this.width = width;
+    this.width = width * 3; 
     this.height = height;
     this.angle = angle;
   }
@@ -43,12 +43,29 @@ export class Mirror {
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
 
-    return (
-      localX >= -this.width / 2 &&
-      localX <= this.width / 2 &&
-      localY >= -this.height / 2 &&
-      localY <= this.height / 2
+    // Add a small buffer to improve collision detection
+    const buffer = 2;
+    
+    // Check if particle is within mirror boundaries with buffer
+    const collision = (
+      localX >= -this.width / 2 - buffer &&
+      localX <= this.width / 2 + buffer &&
+      localY >= -this.height / 2 - buffer &&
+      localY <= this.height / 2 + buffer
     );
+
+    // If collision detected, ensure we haven't already reflected this particle recently
+    if (collision && !particle.lastReflectionTime) {
+      particle.lastReflectionTime = Date.now();
+      return true;
+    }
+
+    // Allow reflection again after 100ms to prevent multiple reflections
+    if (particle.lastReflectionTime && Date.now() - particle.lastReflectionTime > 100) {
+      particle.lastReflectionTime = null;
+    }
+
+    return false;
   }
 
   reflect(particle) {
@@ -69,6 +86,11 @@ export class Mirror {
     // Calculate reflection vector
     particle.velocity.x = velocityX - 2 * dot * normalX;
     particle.velocity.y = velocityY - 2 * dot * normalY;
+
+    // Move particle slightly away from mirror surface to prevent multiple collisions
+    const pushDistance = 3;
+    particle.x += normalX * pushDistance;
+    particle.y += normalY * pushDistance;
   }
 
   containsPoint(x, y) {

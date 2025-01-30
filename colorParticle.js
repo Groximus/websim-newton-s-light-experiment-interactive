@@ -18,6 +18,7 @@ export class ColorParticle {
     this.fadeStartTime = 0;
     this.opacity = 1;
     this.setZIndex(color);
+    this.lastReflectionTime = null;
   }
   
   setZIndex(color) {
