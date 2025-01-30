@@ -72,22 +72,64 @@ export class MagnifyingGlass {
     let totalG = 0;
     let totalB = 0;
 
+    // Keep track of unique colors for white light detection
+    const uniqueColors = new Set();
+
     this.touchedColors.forEach(entry => {
       const { r, g, b } = this.hexToRgb(entry.color);
-      totalR += r;
-      totalG += g;
-      totalB += b;
+      uniqueColors.add(entry.color);
+      
+      // Add RGB values with higher weight for bright colors
+      totalR += r * 1.2;
+      totalG += g * 1.2;
+      totalB += b * 1.2;
     });
 
     const count = this.touchedColors.length;
 
-    // Compute average
-    const avgR = Math.round(totalR / count);
-    const avgG = Math.round(totalG / count);
-    const avgB = Math.round(totalB / count);
+    // Check for rainbow colors to create white
+    const rainbowColors = new Set([
+      '#FF0000', // Red
+      '#FF7F00', // Orange
+      '#FFFF00', // Yellow
+      '#00FF00', // Green
+      '#0000FF', // Blue
+      '#4B0082', // Indigo
+      '#8B00FF'  // Violet
+    ]);
 
-    // Convert back to hex
+    let hasAllRainbowColors = true;
+    for (const color of rainbowColors) {
+      if (!this.touchedColors.some(entry => this.normalizeColor(entry.color) === this.normalizeColor(color))) {
+        hasAllRainbowColors = false;
+        break;
+      }
+    }
+
+    if (hasAllRainbowColors) {
+      return '#FFFFFF'; // Perfect white when all rainbow colors are present
+    }
+
+    // Compute final color using both additive and averaging methods
+    let avgR = Math.min(255, Math.round((totalR / count) * 1.2));
+    let avgG = Math.min(255, Math.round((totalG / count) * 1.2));
+    let avgB = Math.min(255, Math.round((totalB / count) * 1.2));
+
+    // Boost brightness if many colors are present
+    if (uniqueColors.size >= 3) {
+      const boost = 1 + (uniqueColors.size - 3) * 0.15; // Increases with more colors
+      avgR = Math.min(255, Math.round(avgR * boost));
+      avgG = Math.min(255, Math.round(avgG * boost));
+      avgB = Math.min(255, Math.round(avgB * boost));
+    }
+
     return this.rgbToHex(avgR, avgG, avgB);
+  }
+
+  normalizeColor(color) {
+    // Convert any valid color format to normalized hex
+    const { r, g, b } = this.hexToRgb(color);
+    return this.rgbToHex(r, g, b);
   }
 
   hexToRgb(hex) {
