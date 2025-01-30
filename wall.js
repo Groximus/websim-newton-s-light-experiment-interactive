@@ -250,21 +250,28 @@ export class ColoredWall {
     // Apply progressive brightness adjustment with reduced effect
     let brightnessEffect;
     if (this.brightness < 0.2) {
-      // Less aggressive exponential drop for dark colors
-      brightnessEffect = Math.pow(this.brightness / 0.2, 2); 
+      // Dark colors: significantly reduce reflection probability, especially for yellow
+      brightnessEffect = Math.pow(this.brightness / 0.2, 3); // More aggressive drop for dark colors
+      
+      // Additional reduction for yellow wavelengths when color is dark
+      if (particleWavelength >= 570 && particleWavelength <= 590) {
+        brightnessEffect *= 0.3; // Reduce yellow reflection by 70% for dark colors
+      } else {
+        brightnessEffect *= 0.7; // Reduce other colors by 30% for dark colors
+      }
     } else if (this.brightness > 0.8) {
-      // Slightly reduced enhancement for bright colors
-      brightnessEffect = 0.85 + (this.brightness - 0.8); 
+      // Bright colors: maintain normal reflection
+      brightnessEffect = 0.85 + (this.brightness - 0.8);
     } else {
-      // Smoother transition in middle range with higher base reflection
-      brightnessEffect = 0.85 + (this.brightness * 0.15); 
+      // Middle range: maintain normal reflection
+      brightnessEffect = 0.85 + (this.brightness * 0.15);
     }
 
-    // Apply brightness effect with reduced weight
+    // Apply brightness effect
     reflectionProb = (reflectionProb * 0.8) + (reflectionProb * brightnessEffect * 0.2);
 
     // Add small random variation for natural behavior
-    const randomFactor = 0.1; 
+    const randomFactor = 0.1;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
     // Enhanced reflection for wavelengths close to wall color
@@ -273,11 +280,18 @@ export class ColoredWall {
       return Math.random() < (finalProb * proximityBoost) ? 'reflect' : 'absorb';
     }
 
-    // Dark colors still have increased absorption but less aggressive
-    if (this.brightness < 0.3) {
-      const darkAbsorption = Math.pow(1 - (this.brightness / 0.3), 2); 
-      if (Math.random() < darkAbsorption * 0.7) { 
+    // Special handling for very dark colors (near black)
+    if (this.brightness < 0.1) {
+      // Increased absorption for all colors, especially yellow
+      const darkAbsorption = 0.9; // 90% chance of absorption for very dark colors
+      if (Math.random() < darkAbsorption) {
         return 'absorb';
+      }
+      // Additional check for yellow
+      if (particleWavelength >= 570 && particleWavelength <= 590) {
+        if (Math.random() < 0.95) { // 95% chance to absorb yellow for very dark colors
+          return 'absorb';
+        }
       }
     }
 
