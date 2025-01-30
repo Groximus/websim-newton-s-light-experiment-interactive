@@ -24,13 +24,13 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
-// Initialize objects
+// Initialize objects with viewport-friendly positions
 const lightSource = new LightSource(100, canvas.height / 2);
-const prism = new Prism(300, canvas.height / 2);
-const wall = new Wall(canvas.width - 150, canvas.height / 2, 20, 200, 0);
-const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
-const rectangularMirror = new RectangularMirror(canvas.width - 400, canvas.height / 2);
-const segmentedWall = new SegmentedWall(canvas.width - 200, canvas.height / 2);
+const prism = new Prism(canvas.width / 3, canvas.height / 2);
+const wall = new Wall(canvas.width - 100, canvas.height / 3, 20, 200, 0);
+const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 150);
+const rectangularMirror = new RectangularMirror(canvas.width / 2, canvas.height / 3);
+const segmentedWall = new SegmentedWall(canvas.width - 300, canvas.height / 2);
 let particles = [];
 
 // Controls
@@ -331,11 +331,28 @@ function update() {
 // Event listeners
 resetBtn.addEventListener('click', () => {
   particles = [];
-  prism.x = 300;
+  // Reset positions to initial viewport-friendly positions
+  prism.x = canvas.width / 3;
   prism.y = canvas.height / 2;
+  lightSource.x = 100;
+  lightSource.y = canvas.height / 2;
+  wall.x = canvas.width - 100;
+  wall.y = canvas.height / 3;
+  mirrorDome.x = canvas.width / 2;
+  mirrorDome.y = canvas.height - 150;
+  rectangularMirror.x = canvas.width / 2;
+  rectangularMirror.y = canvas.height / 3;
+  segmentedWall.x = canvas.width - 300;
+  segmentedWall.y = canvas.height / 2;
+  
+  // Reset angles
   angleSlider.value = 45;
   mirrorAngleSlider.value = 0; 
   rectMirrorAngleSlider.value = 0;
+  wallAngleSlider.value = 0;
+  segmentedWallAngleSlider.value = 0;
+  lightAngleSlider.value = 0;
+  
   trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
 });
 
