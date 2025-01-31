@@ -121,7 +121,30 @@ const magnifyingGlass = new MagnifyingGlass(canvas.width - 550, canvas.height / 
 const magnifyingGlass2 = new MagnifyingGlass(canvas.width - 450, canvas.height / 3 - 50);
 let particles = [];
 
-// Add visibility state for all elements including duplicates
+// Initialize dragging variables
+let isDraggingPrism = false;
+let isDraggingPrism2 = false;
+let isDraggingLight = false;
+let isDraggingLight2 = false;
+let isDraggingWall = false;
+let isDraggingWall2 = false;
+let isDraggingMirror = false;
+let isDraggingMirror2 = false;
+let isDraggingRectMirror = false;
+let isDraggingRectMirror2 = false;
+let isDraggingSegmentedWall = false;
+let isDraggingSegmentedWall2 = false;
+let isDraggingTriangularMirror = false;
+let isDraggingTriangularMirror2 = false;
+let isDraggingColoredWall = false;
+let isDraggingColoredWall2 = false;
+let isDraggingMagnifyingGlass = false;
+let isDraggingMagnifyingGlass2 = false;
+let dragOffset = { x: 0, y: 0 };
+let activeControls = null;
+let selectedElement = null;
+
+// Initialize visibility state for all elements including duplicates
 const elementVisibility = {
   lightSource: true,
   lightSource2: false,
@@ -143,10 +166,10 @@ const elementVisibility = {
   magnifyingGlass2: false
 };
 
-// Control panels
+// Initialize controls panels with null checks
 const elementControls = {
   light: document.querySelector('#lightControls'),
-  light2: document.querySelector('#light2Controls'), 
+  light2: document.querySelector('#light2Controls'),
   prism: document.querySelector('#prismControls'),
   prism2: document.querySelector('#prism2Controls'),
   wall: document.querySelector('#wallControls'),
@@ -161,12 +184,18 @@ const elementControls = {
   magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls')
 };
 
-// Update cloning logic
+// Initialize sliders
+const speedSlider = document.querySelector('#lightControls .speed-slider') || { value: 90 };
+
+// Add cloning logic with null checks
 Object.entries(elementControls).forEach(([key, control]) => {
   if (key.endsWith('2') && control && control.parentElement) {
     const clonedControl = control.cloneNode(true);
     clonedControl.id = control.id.replace('Controls', '2Controls');
-    document.querySelector('#elementControls')?.appendChild(clonedControl);
+    const elementControlsContainer = document.querySelector('#elementControls');
+    if (elementControlsContainer) {
+      elementControlsContainer.appendChild(clonedControl);
+    }
   }
 });
 
@@ -402,8 +431,7 @@ update = function() {
 
 // Function to emit particles with null checks for sliders
 function createParticles(source, intensitySlider, speedSlider, angleSlider) {
-  // Set default values if sliders don't exist
-  const intensity = intensitySlider ? (intensitySlider.value / 100) * 5 : 0.15;
+  const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
@@ -426,24 +454,22 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   }
 }
 
-// Update function with null checks for sliders
+// Update function with null checks
 function update() {
   Matter.Engine.update(engine);
   
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
-  // Get trail toggle element
-  const trailToggle = document.getElementById('trailToggle');
+  // Get trail toggle element with null check
+  const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
   // Fade trails
   function fadeTrails() {
-    if (!trailToggle || !trailToggle.checked) {
-      // Clear the entire trail canvas if trails are disabled
+    if (!trailToggle.checked) {
       trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
       return;
     }
-    // Original trail fade logic
     trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
@@ -451,7 +477,7 @@ function update() {
   
   // Draw trails canvas onto main canvas
   ctx.drawImage(trailCanvas, 0, 0);
-  
+
   // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
   const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
@@ -1236,18 +1262,19 @@ function updateCursor(x, y) {
   }
 }
 
-// Add fullscreen functionality
+// Add fullscreen functionality with null check
 const fullscreenBtn = document.getElementById('fullscreenBtn');
-
-fullscreenBtn.addEventListener('click', () => {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch((e) => {
-      console.error(`Error attempting to enable fullscreen: ${e.message}`);
-    });
-  } else {
-    document.exitFullscreen();
-  }
-});
+if (fullscreenBtn) {
+  fullscreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((e) => {
+        console.error(`Error attempting to enable fullscreen: ${e.message}`);
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  });
+}
 
 // Update canvas size when entering/exiting fullscreen
 document.addEventListener('fullscreenchange', () => {
