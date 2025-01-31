@@ -4,6 +4,7 @@ export class LightSource {
     this.y = y;
     this.radius = 20;
     this.angle = 0;  
+    this.spawnerWidth = 0; 
   }
   
   draw(ctx) {
