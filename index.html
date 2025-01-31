@@ -204,7 +204,7 @@
 
   <div class="elements-container">
     <button id="elementsBtn">Elements ▼</button>
-    <div id="elementsMenu" class="elements-menu">
+    <div id="elementsMenu" class="elements-menu hidden">
       <label class="element-toggle">
         <input type="checkbox" id="trailToggle" checked>
         Show Trails
@@ -288,6 +288,25 @@
   <button id="fullscreenBtn" class="fullscreen-btn">Full Screen</button>
   
   <script type="module" src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const elementsBtn = document.getElementById('elementsBtn');
+      const elementsMenu = document.getElementById('elementsMenu');
+
+      if (elementsBtn && elementsMenu) {
+        elementsBtn.addEventListener('click', function() {
+          elementsMenu.classList.toggle('hidden');
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!elementsBtn.contains(e.target) && !elementsMenu.contains(e.target)) {
+            elementsMenu.classList.add('hidden');
+          }
+        });
+      }
+    });
+  </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>

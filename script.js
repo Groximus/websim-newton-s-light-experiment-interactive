@@ -400,16 +400,45 @@ update = function() {
   updateControlPosition();
 };
 
-// Update function
+// Function to emit particles with null checks for sliders
+function createParticles(source, intensitySlider, speedSlider, angleSlider) {
+  // Set default values if sliders don't exist
+  const intensity = intensitySlider ? (intensitySlider.value / 100) * 5 : 0.15;
+  const particleCount = Math.floor(intensity * 3);
+  const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
+  const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
+  
+  for (let i = 0; i < particleCount; i++) {
+    const speedVariation = baseSpeed * 0.2;
+    const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
+    
+    const particle = new ColorParticle(
+      source.x,
+      source.y + (Math.random() * 45 - 23),
+      'white',
+      randomSpeed
+    );
+    
+    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
+    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+    
+    particles.push(particle);
+  }
+}
+
+// Update function with null checks for sliders
 function update() {
   Matter.Engine.update(engine);
   
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
+  // Get trail toggle element
+  const trailToggle = document.getElementById('trailToggle');
+  
   // Fade trails
   function fadeTrails() {
-    if (!trailToggle.checked) {
+    if (!trailToggle || !trailToggle.checked) {
       // Clear the entire trail canvas if trails are disabled
       trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
       return;
@@ -423,7 +452,25 @@ function update() {
   // Draw trails canvas onto main canvas
   ctx.drawImage(trailCanvas, 0, 0);
   
-  // Draw first set of objects based on visibility
+  // Find relevant control elements
+  const angleSlider = document.querySelector('#prismControls .rotation-slider');
+  const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
+  const wallAngleSlider = document.querySelector('#wallControls .rotation-slider');
+  const wall2AngleSlider = document.querySelector('#wall2Controls .rotation-slider');
+  const mirrorAngleSlider = document.querySelector('#mirrorDomeControls .rotation-slider');
+  const mirror2AngleSlider = document.querySelector('#mirrorDome2Controls .rotation-slider');
+  const rectMirrorAngleSlider = document.querySelector('#rectMirrorControls .rotation-slider');
+  const rectMirror2AngleSlider = document.querySelector('#rectMirror2Controls .rotation-slider');
+  const segmentedWallAngleSlider = document.querySelector('#segmentedWallControls .rotation-slider');
+  const segmentedWall2AngleSlider = document.querySelector('#segmentedWall2Controls .rotation-slider');
+  const triangularMirrorAngleSlider = document.querySelector('#triangularMirrorControls .rotation-slider');
+  const triangularMirror2AngleSlider = document.querySelector('#triangularMirror2Controls .rotation-slider');
+  const coloredWallAngleSlider = document.querySelector('#coloredWallControls .rotation-slider');
+  const coloredWall2AngleSlider = document.querySelector('#coloredWall2Controls .rotation-slider');
+  const magnifyingGlassAngleSlider = document.querySelector('#magnifyingGlassControls .size-slider');
+  const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
+  
+  // Draw first set of objects based on visibility with null checks for sliders
   if (elementVisibility.lightSource) {
     lightSource.draw(ctx);
   }
@@ -433,85 +480,85 @@ function update() {
   }
   
   if (elementVisibility.prism) {
-    prism.angle = angleSlider.value * Math.PI / 180;
+    prism.angle = angleSlider ? angleSlider.value * Math.PI / 180 : Math.PI / 4;
     prism.draw(ctx);
   }
   
   if (elementVisibility.prism2) {
-    prism2.angle = angle2Slider.value * Math.PI / 180;
+    prism2.angle = angle2Slider ? angle2Slider.value * Math.PI / 180 : Math.PI / 4;
     prism2.draw(ctx);
   }
   
   if (elementVisibility.wall) {
-    wall.angle = wallAngleSlider.value;
+    wall.angle = wallAngleSlider ? wallAngleSlider.value : 0;
     wall.draw(ctx);
   }
   
   if (elementVisibility.wall2) {
-    wall2.angle = wall2AngleSlider.value;
+    wall2.angle = wall2AngleSlider ? wall2AngleSlider.value : 0;
     wall2.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome) {
-    mirrorDome.angle = mirrorAngleSlider.value;
+    mirrorDome.angle = mirrorAngleSlider ? mirrorAngleSlider.value : 0;
     mirrorDome.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome2) {
-    mirrorDome2.angle = mirror2AngleSlider.value;
+    mirrorDome2.angle = mirror2AngleSlider ? mirror2AngleSlider.value : 0;
     mirrorDome2.draw(ctx);
   }
   
   if (elementVisibility.rectMirror) {
-    rectangularMirror.angle = rectMirrorAngleSlider.value;
+    rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 15;
     rectangularMirror.draw(ctx);
   }
   
   if (elementVisibility.rectMirror2) {
-    rectangularMirror2.angle = rectMirror2AngleSlider.value;
+    rectangularMirror2.angle = rectMirror2AngleSlider ? rectMirror2AngleSlider.value : 15;
     rectangularMirror2.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall) {
-    segmentedWall.angle = segmentedWallAngleSlider.value;
+    segmentedWall.angle = segmentedWallAngleSlider ? segmentedWallAngleSlider.value : 0;
     segmentedWall.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall2) {
-    segmentedWall2.angle = segmentedWall2AngleSlider.value;
+    segmentedWall2.angle = segmentedWall2AngleSlider ? segmentedWall2AngleSlider.value : 0;
     segmentedWall2.draw(ctx);
   }
   
   if (elementVisibility.triangularMirror) {
-    triangularMirror.angle = triangularMirrorAngleSlider.value;
+    triangularMirror.angle = triangularMirrorAngleSlider ? triangularMirrorAngleSlider.value : 15;
     triangularMirror.draw(ctx);
   }
   
   if (elementVisibility.triangularMirror2) {
-    triangularMirror2.angle = triangularMirror2AngleSlider.value;
+    triangularMirror2.angle = triangularMirror2AngleSlider ? triangularMirror2AngleSlider.value : 15;
     triangularMirror2.draw(ctx);
   }
   
   if (elementVisibility.coloredWall) {
-    coloredWall.angle = coloredWallAngleSlider.value;
+    coloredWall.angle = coloredWallAngleSlider ? coloredWallAngleSlider.value : 90;
     coloredWall.draw(ctx);
   }
   
   if (elementVisibility.coloredWall2) {
-    coloredWall2.angle = coloredWall2AngleSlider.value;
+    coloredWall2.angle = coloredWall2AngleSlider ? coloredWall2AngleSlider.value : 90;
     coloredWall2.draw(ctx);
   }
   
   if (elementVisibility.magnifyingGlass) {
-    magnifyingGlass.radius = parseInt(magnifyingGlassAngleSlider.value);
+    magnifyingGlass.radius = magnifyingGlassAngleSlider ? parseInt(magnifyingGlassAngleSlider.value) : 50;
     magnifyingGlass.draw(ctx);
   }
   
   if (elementVisibility.magnifyingGlass2) {
-    magnifyingGlass2.radius = parseInt(magnifyingGlassAngleSlider2.value);
+    magnifyingGlass2.radius = magnifyingGlassAngleSlider2 ? parseInt(magnifyingGlassAngleSlider2.value) : 50;
     magnifyingGlass2.draw(ctx);
   }
-  
+
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 20;
   
@@ -878,40 +925,14 @@ function update() {
   
   // Update particles for both light sources
   if (elementVisibility.lightSource && Math.random() < 0.95) {
-    createParticles(lightSource, intensitySlider, speedSlider, lightAngleSlider);
+    createParticles(lightSource, document.querySelector('#lightControls .intensity-slider'), document.querySelector('#lightControls .speed-slider'), document.querySelector('#lightControls .direction-slider'));
   }
   
   if (elementVisibility.lightSource2 && Math.random() < 0.95) {
-    createParticles(lightSource2, intensity2Slider, speed2Slider, light2AngleSlider);
+    createParticles(lightSource2, document.querySelector('#light2Controls .intensity-slider'), document.querySelector('#light2Controls .speed-slider'), document.querySelector('#light2Controls .direction-slider'));
   }
 
   requestAnimationFrame(update);
-}
-
-// Update createParticles function to handle multiple light sources
-function createParticles(source, intensitySlider, speedSlider, angleSlider) {
-  const intensity = (intensitySlider.value / 100) * 5;
-  const particleCount = Math.floor(intensity * 3);
-  const baseSpeed = speedSlider.value / 20;
-  
-  const lightAngle = (angleSlider.value * Math.PI) / 180;
-  
-  for (let i = 0; i < particleCount; i++) {
-    const speedVariation = baseSpeed * 0.2;
-    const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
-    
-    const particle = new ColorParticle(
-      source.x,
-      source.y + (Math.random() * 45 - 23),
-      'white',
-      randomSpeed
-    );
-    
-    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
-    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
-    
-    particles.push(particle);
-  }
 }
 
 // Event listeners
