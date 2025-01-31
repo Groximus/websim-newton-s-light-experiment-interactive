@@ -146,19 +146,19 @@ const elementVisibility = {
 // Control panels
 const elementControls = {
   light: document.querySelector('#lightControls'),
-  light2: document.querySelector('#lightControls')?.cloneNode(true),
+  light2: document.querySelector('#light2Controls'),
   prism: document.querySelector('#prismControls'),
-  prism2: document.querySelector('#prismControls')?.cloneNode(true),
+  prism2: document.querySelector('#prism2Controls'),
   wall: document.querySelector('#wallControls'),
-  wall2: document.querySelector('#wallControls')?.cloneNode(true),
+  wall2: document.querySelector('#wall2Controls'),
   mirrorDome: document.querySelector('#mirrorDomeControls'),
-  mirrorDome2: document.querySelector('#mirrorDomeControls')?.cloneNode(true),
+  mirrorDome2: document.querySelector('#mirrorDome2Controls'),
   rectMirror: document.querySelector('#rectMirrorControls'),
-  rectMirror2: document.querySelector('#rectMirrorControls')?.cloneNode(true),
+  rectMirror2: document.querySelector('#rectMirror2Controls'),
   coloredWall: document.querySelector('#coloredWallControls'),
-  coloredWall2: document.querySelector('#coloredWallControls')?.cloneNode(true),
+  coloredWall2: document.querySelector('#coloredWall2Controls'),
   magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
-  magnifyingGlass2: document.querySelector('#magnifyingGlassControls')?.cloneNode(true)
+  magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls')
 };
 
 // Add cloned controls to document
@@ -384,28 +384,28 @@ update = function() {
 };
 
 // Controls initialization
-const speedSlider = document.getElementById('speedSlider');
-const angleSlider = document.getElementById('angleSlider');
-const wallAngleSlider = document.getElementById('wallAngleSlider');
-const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
-const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
-const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
-const lightAngleSlider = document.getElementById('lightAngleSlider');
-const light2AngleSlider = document.getElementById('light2AngleSlider');
-const intensity2Slider = document.getElementById('intensity2Slider');
-const speed2Slider = document.getElementById('speed2Slider');
-const angle2Slider = document.getElementById('angle2Slider');
-const wall2AngleSlider = document.getElementById('wall2AngleSlider');
-const mirror2AngleSlider = document.getElementById('mirror2AngleSlider');
-const rectMirror2AngleSlider = document.getElementById('rectMirror2AngleSlider');
-const segmentedWall2AngleSlider = document.getElementById('segmentedWall2AngleSlider');
-const triangularMirror2AngleSlider = document.getElementById('triangularMirror2AngleSlider');
-const coloredWallAngleSlider = document.getElementById('coloredWallAngleSlider');
-const coloredWallColorPicker = document.getElementById('coloredWallColorPicker');
-const coloredWall2AngleSlider = document.getElementById('coloredWall2AngleSlider');
-const coloredWall2ColorPicker = document.getElementById('coloredWall2ColorPicker');
-const magnifyingGlassAngleSlider = document.getElementById('magnifyingGlassAngleSlider');
-const magnifyingGlassAngleSlider2 = document.getElementById('magnifyingGlassAngleSlider2');
+const speedSlider = document.querySelector('#lightControls .speed-slider');
+const lightAngleSlider = document.querySelector('#lightControls .direction-slider');
+const intensitySlider = document.querySelector('#lightControls .intensity-slider');
+const speed2Slider = document.querySelector('#light2Controls .speed-slider');
+const light2AngleSlider = document.querySelector('#light2Controls .direction-slider');
+const intensity2Slider = document.querySelector('#light2Controls .intensity-slider');
+const angleSlider = document.querySelector('#prismControls .rotation-slider');
+const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
+const wallAngleSlider = document.querySelector('#wallControls .rotation-slider');
+const wall2AngleSlider = document.querySelector('#wall2Controls .rotation-slider');
+const mirrorAngleSlider = document.querySelector('#mirrorDomeControls .rotation-slider');
+const mirror2AngleSlider = document.querySelector('#mirrorDome2Controls .rotation-slider');
+const rectMirrorAngleSlider = document.querySelector('#rectMirrorControls .rotation-slider');
+const rectMirror2AngleSlider = document.querySelector('#rectMirror2Controls .rotation-slider');
+const segmentedWallAngleSlider = document.querySelector('#segmentedWallControls .rotation-slider');
+const segmentedWall2AngleSlider = document.querySelector('#segmentedWall2Controls .rotation-slider');
+const triangularMirrorAngleSlider = document.querySelector('#triangularMirrorControls .rotation-slider');
+const triangularMirror2AngleSlider = document.querySelector('#triangularMirror2Controls .rotation-slider');
+const coloredWallAngleSlider = document.querySelector('#coloredWallControls .rotation-slider');
+const coloredWall2AngleSlider = document.querySelector('#coloredWall2Controls .rotation-slider');
+const magnifyingGlassAngleSlider = document.querySelector('#magnifyingGlassControls .size-slider');
+const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
 const trailToggle = document.getElementById('trailToggle');
 
 // Elements menu toggle
@@ -444,6 +444,8 @@ let isDraggingMagnifyingGlass = false;
 let isDraggingMagnifyingGlass2 = false;
 let dragOffset = { x: 0, y: 0 };
 
+const coloredWallColorPicker = document.getElementById('coloredWallColorPicker');
+const coloredWall2ColorPicker = document.getElementById('coloredWall2ColorPicker');
 coloredWallColorPicker.addEventListener('input', (e) => {
   coloredWall.color = e.target.value;
   coloredWall.wavelength = coloredWall.getWavelengthFromColor(e.target.value);
@@ -968,8 +970,6 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 }
 
 // Event listeners
-// Removed reset button event listener
-
 canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
   
