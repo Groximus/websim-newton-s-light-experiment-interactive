@@ -1281,26 +1281,28 @@ document.addEventListener('fullscreenchange', () => {
   resizeCanvas();
 });
 
-// Add controls toggle functionality
+// Add controls toggle functionality with null checks
 const toggleControlsBtn = document.getElementById('toggleControlsBtn');
 const controlsPanel = document.querySelector('.controls');
 const experimentArea = document.querySelector('.experiment-area');
 
-toggleControlsBtn.addEventListener('click', () => {
-  controlsPanel.classList.toggle('hidden');
-  experimentArea.classList.toggle('expanded');
-  
-  if (controlsPanel.classList.contains('hidden')) {
-    toggleControlsBtn.textContent = '▼';
-    toggleControlsBtn.classList.add('controls-hidden');
-  } else {
-    toggleControlsBtn.textContent = '▲';
-    toggleControlsBtn.classList.remove('controls-hidden');
-  }
-  
-  // Trigger a resize event to update canvas size
-  window.dispatchEvent(new Event('resize'));
-});
+if (toggleControlsBtn && controlsPanel && experimentArea) {
+  toggleControlsBtn.addEventListener('click', () => {
+    controlsPanel.classList.toggle('hidden');
+    experimentArea.classList.toggle('expanded');
+    
+    if (controlsPanel.classList.contains('hidden')) {
+      toggleControlsBtn.textContent = '▼';
+      toggleControlsBtn.classList.add('controls-hidden');
+    } else {
+      toggleControlsBtn.textContent = '▲';
+      toggleControlsBtn.classList.remove('controls-hidden');
+    }
+    
+    // Trigger a resize event to update canvas size
+    window.dispatchEvent(new Event('resize'));
+  });
+}
 
 // Start simulation
 update();
