@@ -189,6 +189,10 @@ let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
 
+let isDragging = false;
+let mouseDownTime = 0;
+const CLICK_THRESHOLD = 200; // ms to distinguish click from drag
+
 // Initialize visibility state for all elements including duplicates
 const elementVisibility = {
   lightSource: true,
@@ -608,77 +612,6 @@ function hideAllControls() {
   });
   activeControls = null;
   selectedElement = null;
-}
-
-// Click handlers for elements
-canvas.addEventListener('click', (e) => {
-  const point = getCanvasPoint(e);
-  
-  // Check each element for clicks
-  if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
-    showControls(lightSource, elementControls.light, e);
-  } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
-    showControls(lightSource2, elementControls.light2, e);
-  } else if (elementVisibility.lightSource3 && isNearLight(point, lightSource3)) {
-    showControls(lightSource3, elementControls.light3, e);
-  } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
-    showControls(prism, elementControls.prism, e);
-  } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
-    showControls(prism2, elementControls.prism2, e);
-  } else if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
-    showControls(prism3, elementControls.prism3, e);
-  } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
-    showControls(wall, elementControls.wall, e);
-  } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
-    showControls(wall2, elementControls.wall2, e);
-  } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
-    showControls(wall3, elementControls.wall3, e);
-  } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
-    showControls(mirrorDome, elementControls.mirrorDome, e);
-  } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
-    showControls(mirrorDome2, elementControls.mirrorDome2, e);
-  } else if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
-    showControls(mirrorDome3, elementControls.mirrorDome3, e);
-  } else if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
-    showControls(rectangularMirror, elementControls.rectMirror, e);
-  } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
-    showControls(rectangularMirror2, elementControls.rectMirror2, e);
-  } else if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
-    showControls(rectangularMirror3, elementControls.rectMirror3, e);
-  } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
-    showControls(segmentedWall, elementControls.segmentedWall, e);
-  } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
-    showControls(segmentedWall2, elementControls.segmentedWall2, e);
-  } else if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
-    showControls(segmentedWall3, elementControls.segmentedWall3, e);
-  } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
-    showControls(triangularMirror, elementControls.triangularMirror, e);
-  } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
-    showControls(triangularMirror2, elementControls.triangularMirror2, e);
-  } else if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
-    showControls(triangularMirror3, elementControls.triangularMirror3, e);
-  } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
-    showControls(coloredWall, elementControls.coloredWall, e);
-  } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
-    showControls(coloredWall2, elementControls.coloredWall2, e);
-  } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
-    showControls(coloredWall3, elementControls.coloredWall3, e);
-  } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
-    showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
-  } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
-    showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
-  } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
-    showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
-  } else {
-    hideAllControls();
-  }
-});
-
-// Helper function to check if a point is near a light source
-function isNearLight(point, light) {
-  const dx = point.x - light.x;
-  const dy = point.y - light.y;
-  return Math.sqrt(dx * dx + dy * dy) < light.radius * 2;
 }
 
 // Update control positions when dragging elements
@@ -1460,6 +1393,8 @@ function update() {
 // Event listeners
 canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
+  mouseDownTime = performance.now();
+  isDragging = false;  // Reset drag state
   
   if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
     isDraggingPrism = true;
@@ -1779,30 +1714,109 @@ canvas.addEventListener('mousemove', (e) => {
     magnifyingGlass3.y = point.y - dragOffset.y;
   }
   
+  // If mouse has moved while button is down, it's a drag
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
+      isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
+      isDraggingWall || isDraggingWall2 || isDraggingWall3 || 
+      isDraggingMirror || isDraggingMirror2 || isDraggingMirror3 ||
+      isDraggingRectMirror || isDraggingRectMirror2 || isDraggingRectMirror3 ||
+      isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingSegmentedWall3 ||
+      isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingTriangularMirror3 ||
+      isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
+      isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3) {
+    isDragging = true;
+  }
+  
   updateCursor(point.x, point.y);
 });
 
-canvas.addEventListener('mouseup', () => {
+canvas.addEventListener('mouseup', (e) => {
+  const timeSinceMouseDown = performance.now() - mouseDownTime;
+  const point = getCanvasPoint(e);
+
+  // Only handle click (show controls) if it wasn't a drag and was a short press
+  if (!isDragging && timeSinceMouseDown < CLICK_THRESHOLD) {
+    // Check each element for clicks
+    if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
+      showControls(lightSource, elementControls.light, e);
+    } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
+      showControls(lightSource2, elementControls.light2, e);
+    } else if (elementVisibility.lightSource3 && isNearLight(point, lightSource3)) {
+      showControls(lightSource3, elementControls.light3, e);
+    } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
+      showControls(prism, elementControls.prism, e);
+    } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
+      showControls(prism2, elementControls.prism2, e);
+    } else if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
+      showControls(prism3, elementControls.prism3, e);
+    } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
+      showControls(wall, elementControls.wall, e);
+    } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
+      showControls(wall2, elementControls.wall2, e);
+    } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
+      showControls(wall3, elementControls.wall3, e);
+    } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
+      showControls(mirrorDome, elementControls.mirrorDome, e);
+    } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
+      showControls(mirrorDome2, elementControls.mirrorDome2, e);
+    } else if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
+      showControls(mirrorDome3, elementControls.mirrorDome3, e);
+    } else if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
+      showControls(rectangularMirror, elementControls.rectMirror, e);
+    } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
+      showControls(rectangularMirror2, elementControls.rectMirror2, e);
+    } else if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
+      showControls(rectangularMirror3, elementControls.rectMirror3, e);
+    } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
+      showControls(segmentedWall, elementControls.segmentedWall, e);
+    } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
+      showControls(segmentedWall2, elementControls.segmentedWall2, e);
+    } else if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
+      showControls(segmentedWall3, elementControls.segmentedWall3, e);
+    } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
+      showControls(triangularMirror, elementControls.triangularMirror, e);
+    } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
+      showControls(triangularMirror2, elementControls.triangularMirror2, e);
+    } else if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
+      showControls(triangularMirror3, elementControls.triangularMirror3, e);
+    } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
+      showControls(coloredWall, elementControls.coloredWall, e);
+    } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
+      showControls(coloredWall2, elementControls.coloredWall2, e);
+    } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
+      showControls(coloredWall3, elementControls.coloredWall3, e);
+    } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+      showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
+    } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
+      showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
+    } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
+      showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
+    } else {
+      hideAllControls();
+    }
+  }
+
+  // Reset all dragging states
   isDraggingPrism = false;
   isDraggingPrism2 = false;
+  isDraggingPrism3 = false;
   isDraggingLight = false;
   isDraggingLight2 = false;
+  isDraggingLight3 = false;
   isDraggingWall = false;
   isDraggingWall2 = false;
+  isDraggingWall3 = false;
   isDraggingMirror = false;
   isDraggingMirror2 = false;
+  isDraggingMirror3 = false;
   isDraggingRectMirror = false;
   isDraggingRectMirror2 = false;
+  isDraggingRectMirror3 = false;
   isDraggingSegmentedWall = false;
   isDraggingSegmentedWall2 = false;
+  isDraggingSegmentedWall3 = false;
   isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
-  isDraggingPrism3 = false;
-  isDraggingLight3 = false;
-  isDraggingWall3 = false;
-  isDraggingMirror3 = false;
-  isDraggingRectMirror3 = false;
-  isDraggingSegmentedWall3 = false;
   isDraggingTriangularMirror3 = false;
   isDraggingColoredWall = false;
   isDraggingColoredWall2 = false;
@@ -1810,7 +1824,8 @@ canvas.addEventListener('mouseup', () => {
   isDraggingMagnifyingGlass = false;
   isDraggingMagnifyingGlass2 = false;
   isDraggingMagnifyingGlass3 = false;
-  updateCursor(0, 0);
+  
+  updateCursor(point.x, point.y);
 });
 
 // Add event listener for mouse leaving canvas
