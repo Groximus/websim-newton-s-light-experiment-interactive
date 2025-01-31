@@ -17,6 +17,7 @@ engine.world.gravity.y = 0;
 
 // Setup canvas size
 function resizeCanvas() {
+  const controlsPanel = document.querySelector('.controls');
   canvas.width = canvas.parentElement.clientWidth;
   canvas.height = controlsPanel.classList.contains('hidden') ? 
     canvas.parentElement.clientHeight : 
@@ -24,7 +25,11 @@ function resizeCanvas() {
   trailCanvas.width = canvas.width;
   trailCanvas.height = canvas.height;
 }
-resizeCanvas();
+
+// Wait for DOM to be loaded before initial resize
+document.addEventListener('DOMContentLoaded', () => {
+  resizeCanvas();
+});
 
 // Add resize handling for drag and drop
 let previousWidth = canvas.width;
