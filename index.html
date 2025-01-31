@@ -7,114 +7,90 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.18.0/matter.min.js"></script>
 </head>
 <body>
-  <button id="toggleControlsBtn" class="toggle-controls-btn">▲</button>
   <div class="container">
-    <div class="controls">
-      <div class="left-controls">
-        <button id="resetBtn">Reset Experiment</button>
-        <div class="trail-controls">
-          <label>
-            <input type="checkbox" id="trailToggle" checked>
-            Show Trails
-          </label>
-        </div>
-      </div>
-      <div class="control-group light-controls">
-        <label>Light 1 Direction:</label>
-        <input type="range" id="lightAngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group light2-controls hidden">
-        <label>Light 2 Direction:</label>
-        <input type="range" id="light2AngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group light-controls">
-        <label>Light 1 Intensity:</label>
-        <input type="range" id="intensitySlider" min="0" max="100" value="30">
-      </div>
-      <div class="control-group light2-controls hidden">
-        <label>Light 2 Intensity:</label>
-        <input type="range" id="intensity2Slider" min="0" max="100" value="30">
-      </div>
-      <div class="control-group light-controls">
-        <label>Light 1 Speed:</label>
-        <input type="range" id="speedSlider" min="10" max="275" value="90">
-      </div>
-      <div class="control-group light2-controls hidden">
-        <label>Light 2 Speed:</label>
-        <input type="range" id="speed2Slider" min="10" max="275" value="90">
-      </div>
-      <div class="control-group prism-controls">
-        <label>Prism 1 Angle:</label>
-        <input type="range" id="angleSlider" min="0" max="720" value="45">
-      </div>
-      <div class="control-group prism2-controls hidden">
-        <label>Prism 2 Angle:</label>
-        <input type="range" id="angle2Slider" min="0" max="720" value="45">
-      </div>
-      <div class="control-group wall-controls">
-        <label>Wall 1 Angle:</label>
-        <input type="range" id="wallAngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group wall2-controls hidden">
-        <label>Wall 2 Angle:</label>
-        <input type="range" id="wall2AngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group segmented-wall-controls">
-        <label>Segmented Wall 1 Angle:</label>
-        <input type="range" id="segmentedWallAngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group segmented-wall2-controls hidden">
-        <label>Segmented Wall 2 Angle:</label>
-        <input type="range" id="segmentedWall2AngleSlider" min="0" max="360" value="0">
-      </div>
-      <div class="control-group mirror-dome-controls">
-        <label>Mirror Dome 1 Angle:</label>
-        <input type="range" id="mirrorAngleSlider" min="0" max="720" value="0">
-      </div>
-      <div class="control-group mirror-dome2-controls hidden">
-        <label>Mirror Dome 2 Angle:</label>
-        <input type="range" id="mirror2AngleSlider" min="0" max="720" value="0">
-      </div>
-      <div class="control-group rect-mirror-controls">
-        <label>Rect Mirror 1 Angle:</label>
-        <input type="range" id="rectMirrorAngleSlider" min="0" max="720" value="15">
-      </div>
-      <div class="control-group rect-mirror2-controls hidden">
-        <label>Rect Mirror 2 Angle:</label>
-        <input type="range" id="rectMirror2AngleSlider" min="0" max="720" value="15">
-      </div>
-      <div class="control-group triangular-mirror-controls">
-        <label>Triangle Mirror 1 Angle:</label>
-        <input type="range" id="triangularMirrorAngleSlider" min="0" max="720" value="0">
-      </div>
-      <div class="control-group triangular-mirror2-controls hidden">
-        <label>Triangle Mirror 2 Angle:</label>
-        <input type="range" id="triangularMirror2AngleSlider" min="0" max="720" value="0">
-      </div>
-      <div class="control-group colored-wall-controls">
-        <label>Colored Wall 1 Angle:</label>
-        <input type="range" id="coloredWallAngleSlider" min="0" max="360" value="90">
-        <input type="color" id="coloredWallColorPicker" value="#FF0000">
-      </div>
-      <div class="control-group colored-wall2-controls hidden">
-        <label>Colored Wall 2 Angle:</label>
-        <input type="range" id="coloredWall2AngleSlider" min="0" max="360" value="0">
-        <input type="color" id="coloredWall2ColorPicker" value="#FF0000">
-      </div>
-      <div class="control-group magnifying-glass-controls">
-        <label>Magnifying Glass Size:</label>
-        <input type="range" id="magnifyingGlassAngleSlider" min="20" max="200" value="50">
-      </div>
-      <div class="control-group magnifying-glass2-controls hidden">
-        <label>Magnifying Glass 2 Size:</label>
-        <input type="range" id="magnifyingGlassAngleSlider2" min="20" max="100" value="50">
-      </div>
-    </div>
-    
-    <div class="experiment-area">
+    <div class="experiment-area expanded">
       <canvas id="canvas"></canvas>
     </div>
   </div>
+
+  <!-- Element Controls -->
+  <div id="elementControls" class="element-controls hidden">
+    <!-- Light Source Controls -->
+    <div id="lightControls" class="popup-controls light-controls hidden">
+      <h3>Light Source</h3>
+      <div class="slider-group">
+        <label>Direction <span class="value"></span></label>
+        <input type="range" class="direction-slider" min="0" max="360" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Intensity <span class="value"></span></label>
+        <input type="range" class="intensity-slider" min="0" max="100" value="30">
+      </div>
+      <div class="slider-group">
+        <label>Speed <span class="value"></span></label>
+        <input type="range" class="speed-slider" min="10" max="275" value="90">
+      </div>
+    </div>
+
+    <!-- Prism Controls -->
+    <div id="prismControls" class="popup-controls prism-controls hidden">
+      <h3>Prism</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value"></span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="45">
+      </div>
+    </div>
+
+    <!-- Wall Controls -->
+    <div id="wallControls" class="popup-controls wall-controls hidden">
+      <h3>Wall</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value"></span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <!-- Mirror Dome Controls -->
+    <div id="mirrorDomeControls" class="popup-controls mirror-dome-controls hidden">
+      <h3>Mirror Dome</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value"></span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+    </div>
+
+    <!-- Rectangular Mirror Controls -->
+    <div id="rectMirrorControls" class="popup-controls rect-mirror-controls hidden">
+      <h3>Rectangular Mirror</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value"></span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <!-- Colored Wall Controls -->
+    <div id="coloredWallControls" class="popup-controls colored-wall-controls hidden">
+      <h3>Colored Wall</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value"></span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="90">
+      </div>
+      <div class="color-picker-group">
+        <label>Color</label>
+        <input type="color" class="color-picker" value="#FF0000">
+      </div>
+    </div>
+
+    <!-- Magnifying Glass Controls -->
+    <div id="magnifyingGlassControls" class="popup-controls magnifying-glass-controls hidden">
+      <h3>Magnifying Glass</h3>
+      <div class="slider-group">
+        <label>Size <span class="value"></span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+  </div>
+
   <div class="elements-container">
     <button id="elementsBtn">Elements ▼</button>
     <div id="elementsMenu" class="elements-menu hidden">
@@ -192,8 +168,10 @@
       </label>
     </div>
   </div>
+
   <div class="attribution">By Groximus</div>
   <button id="fullscreenBtn" class="fullscreen-btn">Full Screen</button>
+  
   <script type="module" src="script.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>

@@ -143,144 +143,210 @@ const elementVisibility = {
   magnifyingGlass2: false
 };
 
-// Update toggle map to include duplicates
-function setupElementToggles() {
-  const toggleMap = {
-    'lightSourceToggle': '.light-controls',
-    'lightSource2Toggle': '.light2-controls',
-    'prismToggle': '.prism-controls',
-    'prism2Toggle': '.prism2-controls',
-    'wallToggle': '.wall-controls',
-    'wall2Toggle': '.wall2-controls',
-    'segmentedWallToggle': '.segmented-wall-controls',
-    'segmentedWall2Toggle': '.segmented-wall2-controls',
-    'rectMirrorToggle': '.rect-mirror-controls',
-    'rectMirror2Toggle': '.rect-mirror2-controls',
-    'mirrorDomeToggle': '.mirror-dome-controls',
-    'mirrorDome2Toggle': '.mirror-dome2-controls',
-    'triangularMirrorToggle': '.triangular-mirror-controls',
-    'triangularMirror2Toggle': '.triangular-mirror2-controls',
-    'coloredWallToggle': '.colored-wall-controls',
-    'coloredWall2Toggle': '.colored-wall2-controls',
-    'magnifyingGlassToggle': '.magnifying-glass-controls',
-    'magnifyingGlass2Toggle': '.magnifying-glass2-controls'
-  };
+// Control panels
+const elementControls = {
+  light: document.querySelector('#lightControls'),
+  light2: document.querySelector('#lightControls').cloneNode(true),
+  prism: document.querySelector('#prismControls'),
+  prism2: document.querySelector('#prismControls').cloneNode(true),
+  wall: document.querySelector('#wallControls'),
+  wall2: document.querySelector('#wallControls').cloneNode(true),
+  mirrorDome: document.querySelector('#mirrorDomeControls'),
+  mirrorDome2: document.querySelector('#mirrorDomeControls').cloneNode(true),
+  rectMirror: document.querySelector('#rectMirrorControls'),
+  rectMirror2: document.querySelector('#rectMirrorControls').cloneNode(true),
+  coloredWall: document.querySelector('#coloredWallControls'),
+  coloredWall2: document.querySelector('#coloredWallControls').cloneNode(true),
+  magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
+  magnifyingGlass2: document.querySelector('#magnifyingGlassControls').cloneNode(true)
+};
 
-  // Set initial visibility based on checkbox states
-  Object.entries(toggleMap).forEach(([toggleId, controlSelector]) => {
-    const checkbox = document.getElementById(toggleId);
-    const controls = document.querySelectorAll(controlSelector);
-    controls.forEach(control => {
-      control.classList.toggle('hidden', !checkbox.checked);
-    });
-  });
+// Add cloned controls to document
+Object.entries(elementControls).forEach(([key, control]) => {
+  if (key.endsWith('2')) {
+    control.id = control.id.replace('Controls', '2Controls');
+    document.querySelector('#elementControls').appendChild(control);
+  }
+});
 
-  // Add change listeners to checkboxes
-  Object.entries(toggleMap).forEach(([toggleId, controlSelector]) => {
-    const checkbox = document.getElementById(toggleId);
-    checkbox.addEventListener('change', (e) => {
-      const controls = document.querySelectorAll(controlSelector);
-      controls.forEach(control => {
-        control.classList.toggle('hidden', !e.target.checked);
-      });
-    });
-  });
+let activeControls = null;
+let selectedElement = null;
+
+// Function to show controls for an element
+function showControls(element, controls, event) {
+  // Hide any active controls first
+  hideAllControls();
+  
+  // Position controls next to the element
+  const rect = canvas.getBoundingClientRect();
+  const elementX = element.x * (rect.width / canvas.width);
+  const elementY = element.y * (rect.height / canvas.height);
+  
+  controls.style.display = 'block';
+  controls.style.left = `${rect.left + elementX + 20}px`;
+  controls.style.top = `${rect.top + elementY}px`;
+  
+  // Prevent controls from going off-screen
+  const controlsRect = controls.getBoundingClientRect();
+  if (controlsRect.right > window.innerWidth) {
+    controls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
+  }
+  if (controlsRect.bottom > window.innerHeight) {
+    controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
+  }
+  
+  activeControls = controls;
+  selectedElement = element;
+  
+  // Stop event propagation
+  event.stopPropagation();
 }
 
-// Call this function after all DOM elements are loaded
-setupElementToggles();
+function hideAllControls() {
+  Object.values(elementControls).forEach(control => {
+    control.style.display = 'none';
+  });
+  activeControls = null;
+  selectedElement = null;
+}
 
-// Add toggle handlers for duplicate elements
-const lightSourceToggle = document.getElementById('lightSourceToggle');
-const lightSource2Toggle = document.getElementById('lightSource2Toggle');
-const prismToggle = document.getElementById('prismToggle');
-const prism2Toggle = document.getElementById('prism2Toggle');
-const wallToggle = document.getElementById('wallToggle');
-const wall2Toggle = document.getElementById('wall2Toggle');
-const segmentedWallToggle = document.getElementById('segmentedWallToggle');
-const segmentedWall2Toggle = document.getElementById('segmentedWall2Toggle');
-const rectMirrorToggle = document.getElementById('rectMirrorToggle');
-const rectMirror2Toggle = document.getElementById('rectMirror2Toggle');
-const mirrorDomeToggle = document.getElementById('mirrorDomeToggle');
-const mirrorDome2Toggle = document.getElementById('mirrorDome2Toggle');
-const triangularMirrorToggle = document.getElementById('triangularMirrorToggle');
-const triangularMirror2Toggle = document.getElementById('triangularMirror2Toggle');
-const coloredWallToggle = document.getElementById('coloredWallToggle');
-const coloredWall2Toggle = document.getElementById('coloredWall2Toggle');
-const magnifyingGlassToggle = document.getElementById('magnifyingGlassToggle');
-const magnifyingGlass2Toggle = document.getElementById('magnifyingGlass2Toggle');
-
-lightSourceToggle.addEventListener('change', (e) => {
-  elementVisibility.lightSource = e.target.checked;
+// Click handlers for elements
+canvas.addEventListener('click', (e) => {
+  const point = getCanvasPoint(e);
+  
+  // Check each element for clicks
+  if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
+    showControls(lightSource, elementControls.light, e);
+  } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
+    showControls(lightSource2, elementControls.light2, e);
+  } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
+    showControls(prism, elementControls.prism, e);
+  } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
+    showControls(prism2, elementControls.prism2, e);
+  } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
+    showControls(wall, elementControls.wall, e);
+  } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
+    showControls(wall2, elementControls.wall2, e);
+  } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
+    showControls(mirrorDome, elementControls.mirrorDome, e);
+  } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
+    showControls(mirrorDome2, elementControls.mirrorDome2, e);
+  } else if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
+    showControls(rectangularMirror, elementControls.rectMirror, e);
+  } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
+    showControls(rectangularMirror2, elementControls.rectMirror2, e);
+  } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
+    showControls(coloredWall, elementControls.coloredWall, e);
+  } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
+    showControls(coloredWall2, elementControls.coloredWall2, e);
+  } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+    showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
+  } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
+    showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
+  } else {
+    hideAllControls();
+  }
 });
 
-lightSource2Toggle.addEventListener('change', (e) => {
-  elementVisibility.lightSource2 = e.target.checked;
+// Helper function to check if a point is near a light source
+function isNearLight(point, light) {
+  const dx = point.x - light.x;
+  const dy = point.y - light.y;
+  return Math.sqrt(dx * dx + dy * dy) < light.radius * 2;
+}
+
+// Update control positions when dragging elements
+function updateControlPosition() {
+  if (activeControls && selectedElement) {
+    const rect = canvas.getBoundingClientRect();
+    const elementX = selectedElement.x * (rect.width / canvas.width);
+    const elementY = selectedElement.y * (rect.height / canvas.height);
+    
+    activeControls.style.left = `${rect.left + elementX + 20}px`;
+    activeControls.style.top = `${rect.top + elementY}px`;
+    
+    // Prevent controls from going off-screen
+    const controlsRect = activeControls.getBoundingClientRect();
+    if (controlsRect.right > window.innerWidth) {
+      activeControls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
+    }
+    if (controlsRect.bottom > window.innerHeight) {
+      activeControls.style.top = `${rect.top + elementY - controlsRect.height}px`;
+    }
+  }
+}
+
+// Add control event listeners
+Object.entries(elementControls).forEach(([key, control]) => {
+  // Light source controls
+  if (key.startsWith('light')) {
+    const element = key === 'light' ? lightSource : lightSource2;
+    const directionSlider = control.querySelector('.direction-slider');
+    const intensitySlider = control.querySelector('.intensity-slider');
+    const speedSlider = control.querySelector('.speed-slider');
+    
+    directionSlider.addEventListener('input', (e) => {
+      element.angle = parseInt(e.target.value);
+      control.querySelector('label .value').textContent = e.target.value + '°';
+    });
+    
+    intensitySlider.addEventListener('input', (e) => {
+      // Update intensity
+      control.querySelector('label .value').textContent = e.target.value;
+    });
+    
+    speedSlider.addEventListener('input', (e) => {
+      // Update speed
+      control.querySelector('label .value').textContent = e.target.value;
+    });
+  }
+  
+  // Rotation controls for various elements
+  if (key.match(/(prism|wall|mirrorDome|rectMirror|coloredWall)/)) {
+    const rotationSlider = control.querySelector('.rotation-slider');
+    rotationSlider.addEventListener('input', (e) => {
+      const element = key.endsWith('2') ? 
+        eval(key.replace('2', '2')) : 
+        eval(key);
+      element.angle = parseInt(e.target.value);
+      control.querySelector('label .value').textContent = e.target.value;
+    });
+  }
+  
+  // Color picker for colored walls
+  if (key.startsWith('coloredWall')) {
+    const element = key === 'coloredWall' ? coloredWall : coloredWall2;
+    const colorPicker = control.querySelector('.color-picker');
+    colorPicker.addEventListener('input', (e) => {
+      element.color = e.target.value;
+      element.wavelength = element.getWavelengthFromColor(e.target.value);
+    });
+  }
+  
+  // Size slider for magnifying glass
+  if (key.startsWith('magnifyingGlass')) {
+    const element = key === 'magnifyingGlass' ? magnifyingGlass : magnifyingGlass2;
+    const sizeSlider = control.querySelector('.size-slider');
+    sizeSlider.addEventListener('input', (e) => {
+      element.radius = parseInt(e.target.value);
+      control.querySelector('label .value').textContent = e.target.value;
+    });
+  }
 });
 
-prismToggle.addEventListener('change', (e) => {
-  elementVisibility.prism = e.target.checked;
+// Hide controls when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.popup-controls') && !e.target.closest('canvas')) {
+    hideAllControls();
+  }
 });
 
-prism2Toggle.addEventListener('change', (e) => {
-  elementVisibility.prism2 = e.target.checked;
-});
-
-wallToggle.addEventListener('change', (e) => {
-  elementVisibility.wall = e.target.checked;
-});
-
-wall2Toggle.addEventListener('change', (e) => {
-  elementVisibility.wall2 = e.target.checked;
-});
-
-segmentedWallToggle.addEventListener('change', (e) => {
-  elementVisibility.segmentedWall = e.target.checked;
-});
-
-segmentedWall2Toggle.addEventListener('change', (e) => {
-  elementVisibility.segmentedWall2 = e.target.checked;
-});
-
-rectMirrorToggle.addEventListener('change', (e) => {
-  elementVisibility.rectMirror = e.target.checked;
-});
-
-rectMirror2Toggle.addEventListener('change', (e) => {
-  elementVisibility.rectMirror2 = e.target.checked;
-});
-
-mirrorDomeToggle.addEventListener('change', (e) => {
-  elementVisibility.mirrorDome = e.target.checked;
-});
-
-mirrorDome2Toggle.addEventListener('change', (e) => {
-  elementVisibility.mirrorDome2 = e.target.checked;
-});
-
-triangularMirrorToggle.addEventListener('change', (e) => {
-  elementVisibility.triangularMirror = e.target.checked;
-});
-
-triangularMirror2Toggle.addEventListener('change', (e) => {
-  elementVisibility.triangularMirror2 = e.target.checked;
-});
-
-coloredWallToggle.addEventListener('change', (e) => {
-  elementVisibility.coloredWall = e.target.checked;
-});
-
-coloredWall2Toggle.addEventListener('change', (e) => {
-  elementVisibility.coloredWall2 = e.target.checked;
-});
-
-magnifyingGlassToggle.addEventListener('change', (e) => {
-  elementVisibility.magnifyingGlass = e.target.checked;
-});
-
-magnifyingGlass2Toggle.addEventListener('change', (e) => {
-  elementVisibility.magnifyingGlass2 = e.target.checked;
-});
+// Update control positions during animation
+const originalUpdate = update;
+update = function() {
+  originalUpdate();
+  updateControlPosition();
+};
 
 // Controls
 const intensitySlider = document.getElementById('intensitySlider');
