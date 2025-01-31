@@ -1163,5 +1163,23 @@ function updateCursor(x, y) {
   }
 }
 
+// Add fullscreen functionality
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+fullscreenBtn.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch((e) => {
+      console.error(`Error attempting to enable fullscreen: ${e.message}`);
+    });
+  } else {
+    document.exitFullscreen();
+  }
+});
+
+// Update canvas size when entering/exiting fullscreen
+document.addEventListener('fullscreenchange', () => {
+  resizeCanvas();
+});
+
 // Start simulation
 update();
