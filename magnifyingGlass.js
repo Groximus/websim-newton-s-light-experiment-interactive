@@ -53,8 +53,13 @@ export class MagnifyingGlass {
     particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
-    const dx = (this.x + this.offsetX) - particle.x;
-    const dy = (this.y + this.offsetY) - particle.y;
+    // Scale the offset based on radius size relative to default size of 50
+    const sizeRatio = this.radius / 50;
+    const scaledOffsetX = this.offsetX * sizeRatio;
+    const scaledOffsetY = this.offsetY * sizeRatio;
+
+    const dx = (this.x + scaledOffsetX) - particle.x;
+    const dy = (this.y + scaledOffsetY) - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const dirX = dx / distance;
