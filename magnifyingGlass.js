@@ -53,7 +53,6 @@ export class MagnifyingGlass {
     particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
-    // Scale the offset based on radius size relative to default size of 50
     const sizeRatio = this.radius / 50;
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; 
@@ -103,6 +102,11 @@ export class MagnifyingGlass {
     }
 
     particle.color = combinedColor;
+    
+    // Set isRefracted to false if the particle becomes white
+    if (this.isWhiteLight(combinedColor)) {
+      particle.isRefracted = false;
+    }
 
     return { remove: false };
   }

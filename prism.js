@@ -132,49 +132,48 @@ export class Prism {
     this.updateVertices();
   }
 
-  refract(angle, particle) {
-    // Fix: check particle.color instead of this.color
-    if ((particle.color === 'white' && !particle.isRefracted) || 
-        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
-      particle.isRefracted = true;
+  refract(prismAngle) {
+    // Check if particle is either white light from source or white light from magnifying glass
+    if ((this.isRefracted) || 
+        !(this.color === 'white' || 
+          (this.color === '#FFFFFF' && this.touchedMagnifyingGlass))) return;
 
-      const colors = [
-        { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
-        { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.001002 },
-        { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.042, gravity: 0.001004 },
-        { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.036, gravity: 0.001006 },
-        { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.028, gravity: 0.001008 },
-        { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.022, gravity: 0.001010 },
-        { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.016, gravity: 0.001011 }
-      ];
+    this.isRefracted = true;
 
-      const clonedParticles = [];
-      colors.forEach((colorInfo) => {
-        const clonedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+    const colors = [
+      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.042, gravity: 0.001004 },
+      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.036, gravity: 0.001006 },
+      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.028, gravity: 0.001008 },
+      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
+    ];
 
-        const incidentAngle = Math.atan2(particle.velocity.y, particle.velocity.x);
-        const n1 = 1.0;  
-        const n2 = colorInfo.refractionIndex;
+    const clonedParticles = [];
+    colors.forEach((colorInfo) => {
+      const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.isRefracted = true;
+      clonedParticle.gravity = colorInfo.gravity;
 
-        const theta1 = incidentAngle - angle;
-        const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+      const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+      const n1 = 1.0;  
+      const n2 = colorInfo.refractionIndex;
 
-        const finalAngle = angle + theta2 + colorInfo.angle;
+      const theta1 = incidentAngle - prismAngle;
+      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
 
-        clonedParticle.momentum.x = particle.velocity.x;
-        clonedParticle.momentum.y = particle.velocity.y;
+      const finalAngle = prismAngle + theta2 + colorInfo.angle;
 
-        clonedParticle.velocity.x = particle.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = particle.speed * Math.sin(finalAngle);
+      clonedParticle.momentum.x = this.velocity.x;
+      clonedParticle.momentum.y = this.velocity.y;
 
-        clonedParticles.push(clonedParticle);
-      });
+      clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
+      clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
 
-      return clonedParticles;
-    }
+      clonedParticles.push(clonedParticle);
+    });
 
-    return false;
+    return clonedParticles;
   }
 }
