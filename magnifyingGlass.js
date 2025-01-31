@@ -37,8 +37,8 @@ export class MagnifyingGlass {
       return false;
     }
 
-    const dx = particle.x - (this.x + this.offsetX);
-    const dy = particle.y - (this.y + this.offsetY);
+    const dx = particle.x - this.x;
+    const dy = particle.y - this.y;
 
     const distance = Math.sqrt(dx * dx + dy * dy);
 
@@ -218,8 +218,8 @@ export class MagnifyingGlass {
   }
 
   containsPoint(x, y) {
-    const dx = x - (this.x + this.offsetX);
-    const dy = y - (this.y + this.offsetY);
+    const dx = x - this.x;
+    const dy = y - this.y;
 
     const distance = Math.sqrt(dx * dx + dy * dy);
 
