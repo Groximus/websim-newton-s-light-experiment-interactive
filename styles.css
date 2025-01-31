@@ -61,6 +61,28 @@ body {
   margin-bottom: 10px;
   min-width: 200px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a90e2 #2a2a2a;
+}
+
+.elements-menu::-webkit-scrollbar {
+  width: 8px;
+}
+
+.elements-menu::-webkit-scrollbar-track {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+
+.elements-menu::-webkit-scrollbar-thumb {
+  background: #4a90e2;
+  border-radius: 4px;
+}
+
+.elements-menu::-webkit-scrollbar-thumb:hover {
+  background: #357abd;
 }
 
 .elements-menu.hidden {
