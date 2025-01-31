@@ -32,19 +32,21 @@ export class MagnifyingGlass {
 
   checkCollision(particle) {
     // Don't check collision if particle has already interacted with magnifying glass
-    if (particle.touchedMagnifyingGlass) {
+    // and hasn't interacted with any other element since
+    if (particle.lastMagnifyingGlassInteractionElement === null) {
       return false;
     }
 
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
-
     const distance = Math.sqrt(dx * dx + dy * dy);
-
     return distance <= this.radius;
   }
 
   handleParticle(particle) {
+    // Reset the interaction tracking since particle will interact with another element
+    particle.lastMagnifyingGlassInteractionElement = null;
+
     // Only handle particle once
     if (particle.touchedMagnifyingGlass) {
       return { remove: false };
