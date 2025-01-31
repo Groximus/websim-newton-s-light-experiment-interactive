@@ -132,7 +132,7 @@ export class Prism {
     this.updateVertices();
   }
 
-  refract(prismAngle) {
+  refract(particle) {
     // Check if particle is either white light from source or white light from magnifying glass
     if ((this.isRefracted) || 
         !(this.color === 'white' || 
@@ -152,7 +152,12 @@ export class Prism {
 
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
-      const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      const clonedParticle = new ColorParticle(
+        this.x, 
+        this.y + (Math.random() * 45 - 23), 
+        colorInfo.hex,
+        this.speed
+      );
       clonedParticle.isRefracted = true;
       clonedParticle.gravity = colorInfo.gravity;
 
@@ -160,10 +165,10 @@ export class Prism {
       const n1 = 1.0;  
       const n2 = colorInfo.refractionIndex;
 
-      const theta1 = incidentAngle - prismAngle;
+      const theta1 = incidentAngle - particle;
       const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
 
-      const finalAngle = prismAngle + theta2 + colorInfo.angle;
+      const finalAngle = particle + theta2 + colorInfo.angle;
 
       clonedParticle.momentum.x = this.velocity.x;
       clonedParticle.momentum.y = this.velocity.y;
