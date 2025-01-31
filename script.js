@@ -987,170 +987,97 @@ canvas.addEventListener('mousedown', (e) => {
   updateCursor(point.x, point.y);
 });
 
-// Update the cursor function to respect visibility
-function updateCursor(x, y) {
-  const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
-  const dx = x - lightSource.x;
-  const dy = y - lightSource.y;
-  const isLightHovered = elementVisibility.lightSource && Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
-  const isWallHovered = elementVisibility.wall && wall.containsPoint(x, y);
-  const isMirrorHovered = elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y);
-  const isRectMirrorHovered = elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y);
-  const isSegmentedWallHovered = elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y);
-  const isTriangularMirrorHovered = elementVisibility.triangularMirror && triangularMirror.containsPoint(x, y);
-  
-  const isPrism2Hovered = elementVisibility.prism2 && prism2.containsPoint(x, y);
-  const dx2 = x - lightSource2.x;
-  const dy2 = y - lightSource2.y;
-  const isLight2Hovered = elementVisibility.lightSource2 && Math.sqrt(dx2 * dx2 + dy2 * dy2) < lightSource2.radius * 2;
-  const isWall2Hovered = elementVisibility.wall2 && wall2.containsPoint(x, y);
-  const isMirror2Hovered = elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(x, y);
-  const isRectMirror2Hovered = elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(x, y);
-  const isSegmentedWall2Hovered = elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(x, y);
-  const isTriangularMirror2Hovered = elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(x, y);
-  const isColoredWallHovered = elementVisibility.coloredWall && coloredWall.containsPoint(x, y);
-  const isColoredWall2Hovered = elementVisibility.coloredWall2 && coloredWall2.containsPoint(x, y);
-  const isMagnifyingGlassHovered = elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(x, y);
-  const isMagnifyingGlass2Hovered = elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(x, y);
-  
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2) {
-    canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered) {
-    canvas.style.cursor = 'grab';
-  } else {
-    canvas.style.cursor = 'default';
-  }
-}
-
 canvas.addEventListener('mousemove', (e) => {
   const point = getCanvasPoint(e);
   
   if (isDraggingPrism) {
     prism.x = point.x - dragOffset.x;
     prism.y = point.y - dragOffset.y;
-    prism.x = Math.max(prism.size, Math.min(canvas.width - prism.size, prism.x));
-    prism.y = Math.max(prism.size, Math.min(canvas.height - prism.size, prism.y));
   }
   
   if (isDraggingLight) {
     lightSource.x = point.x - dragOffset.x;
     lightSource.y = point.y - dragOffset.y;
-    lightSource.x = Math.max(lightSource.radius, Math.min(canvas.width - lightSource.radius, lightSource.x));
-    lightSource.y = Math.max(lightSource.radius, Math.min(canvas.height - lightSource.radius, lightSource.y));
   }
   
   if (isDraggingWall) {
     wall.x = point.x - dragOffset.x;
     wall.y = point.y - dragOffset.y;
-    wall.x = Math.max(wall.width/2, Math.min(canvas.width - wall.width/2, wall.x));
-    wall.y = Math.max(wall.height/2, Math.min(canvas.height - wall.height/2, wall.y));
   }
   
   if (isDraggingMirror) {
     mirrorDome.x = point.x - dragOffset.x;
     mirrorDome.y = point.y - dragOffset.y;
-    mirrorDome.x = Math.max(mirrorDome.radius, Math.min(canvas.width - mirrorDome.radius, mirrorDome.x));
-    mirrorDome.y = Math.max(mirrorDome.radius, Math.min(canvas.height - mirrorDome.radius, mirrorDome.y));
   }
   
   if (isDraggingRectMirror) {
     rectangularMirror.x = point.x - dragOffset.x;
     rectangularMirror.y = point.y - dragOffset.y;
-    rectangularMirror.x = Math.max(rectangularMirror.width/2, Math.min(canvas.width - rectangularMirror.width/2, rectangularMirror.x));
-    rectangularMirror.y = Math.max(rectangularMirror.height/2, Math.min(canvas.height - rectangularMirror.height/2, rectangularMirror.y));
   }
   
   if (isDraggingSegmentedWall) {
     segmentedWall.x = point.x - dragOffset.x;
     segmentedWall.y = point.y - dragOffset.y;
-    const totalHeight = segmentedWall.segmentHeight * 3 + segmentedWall.spacing * 2;
-    segmentedWall.x = Math.max(segmentedWall.segmentWidth/2, Math.min(canvas.width - segmentedWall.segmentWidth/2, segmentedWall.x));
-    segmentedWall.y = Math.max(totalHeight/2, Math.min(canvas.height - totalHeight/2, segmentedWall.y));
   }
   
   if (isDraggingTriangularMirror) {
     triangularMirror.x = point.x - dragOffset.x;
     triangularMirror.y = point.y - dragOffset.y;
-    triangularMirror.x = Math.max(triangularMirror.size/2, Math.min(canvas.width - triangularMirror.size/2, triangularMirror.x));
-    triangularMirror.y = Math.max(triangularMirror.size/2, Math.min(canvas.height - triangularMirror.size/2, triangularMirror.y));
   }
   
   if (isDraggingPrism2) {
     prism2.x = point.x - dragOffset.x;
     prism2.y = point.y - dragOffset.y;
-    prism2.x = Math.max(prism2.size, Math.min(canvas.width - prism2.size, prism2.x));
-    prism2.y = Math.max(prism2.size, Math.min(canvas.height - prism2.size, prism2.y));
   }
   
   if (isDraggingLight2) {
     lightSource2.x = point.x - dragOffset.x;
     lightSource2.y = point.y - dragOffset.y;
-    lightSource2.x = Math.max(lightSource2.radius, Math.min(canvas.width - lightSource2.radius, lightSource2.x));
-    lightSource2.y = Math.max(lightSource2.radius, Math.min(canvas.height - lightSource2.radius, lightSource2.y));
   }
   
   if (isDraggingWall2) {
     wall2.x = point.x - dragOffset.x;
     wall2.y = point.y - dragOffset.y;
-    wall2.x = Math.max(wall2.width/2, Math.min(canvas.width - wall2.width/2, wall2.x));
-    wall2.y = Math.max(wall2.height/2, Math.min(canvas.height - wall2.height/2, wall2.y));
   }
   
   if (isDraggingMirror2) {
     mirrorDome2.x = point.x - dragOffset.x;
     mirrorDome2.y = point.y - dragOffset.y;
-    mirrorDome2.x = Math.max(mirrorDome2.radius, Math.min(canvas.width - mirrorDome2.radius, mirrorDome2.x));
-    mirrorDome2.y = Math.max(mirrorDome2.radius, Math.min(canvas.height - mirrorDome2.radius, mirrorDome2.y));
   }
   
   if (isDraggingRectMirror2) {
     rectangularMirror2.x = point.x - dragOffset.x;
     rectangularMirror2.y = point.y - dragOffset.y;
-    rectangularMirror2.x = Math.max(rectangularMirror2.width/2, Math.min(canvas.width - rectangularMirror2.width/2, rectangularMirror2.x));
-    rectangularMirror2.y = Math.max(rectangularMirror2.height/2, Math.min(canvas.height - rectangularMirror2.height/2, rectangularMirror2.y));
   }
   
   if (isDraggingSegmentedWall2) {
     segmentedWall2.x = point.x - dragOffset.x;
     segmentedWall2.y = point.y - dragOffset.y;
-    const totalHeight = segmentedWall2.segmentHeight * 3 + segmentedWall2.spacing * 2;
-    segmentedWall2.x = Math.max(segmentedWall2.segmentWidth/2, Math.min(canvas.width - segmentedWall2.segmentWidth/2, segmentedWall2.x));
-    segmentedWall2.y = Math.max(totalHeight/2, Math.min(canvas.height - totalHeight/2, segmentedWall2.y));
   }
   
   if (isDraggingTriangularMirror2) {
     triangularMirror2.x = point.x - dragOffset.x;
     triangularMirror2.y = point.y - dragOffset.y;
-    triangularMirror2.x = Math.max(triangularMirror2.size/2, Math.min(canvas.width - triangularMirror2.size/2, triangularMirror2.x));
-    triangularMirror2.y = Math.max(triangularMirror2.size/2, Math.min(canvas.height - triangularMirror2.size/2, triangularMirror2.y));
   }
   
   if (isDraggingColoredWall) {
     coloredWall.x = point.x - dragOffset.x;
     coloredWall.y = point.y - dragOffset.y;
-    coloredWall.x = Math.max(coloredWall.width/2, Math.min(canvas.width - coloredWall.width/2, coloredWall.x));
-    coloredWall.y = Math.max(coloredWall.height/2, Math.min(canvas.height - coloredWall.height/2, coloredWall.y));
   }
   
   if (isDraggingColoredWall2) {
     coloredWall2.x = point.x - dragOffset.x;
     coloredWall2.y = point.y - dragOffset.y;
-    coloredWall2.x = Math.max(coloredWall2.width/2, Math.min(canvas.width - coloredWall2.width/2, coloredWall2.x));
-    coloredWall2.y = Math.max(coloredWall2.height/2, Math.min(canvas.height - coloredWall2.height/2, coloredWall2.y));
   }
   
   if (isDraggingMagnifyingGlass) {
     magnifyingGlass.x = point.x - dragOffset.x;
     magnifyingGlass.y = point.y - dragOffset.y;
-    magnifyingGlass.x = Math.max(magnifyingGlass.radius, Math.min(canvas.width - magnifyingGlass.radius, magnifyingGlass.x));
-    magnifyingGlass.y = Math.max(magnifyingGlass.radius, Math.min(canvas.height - magnifyingGlass.radius, magnifyingGlass.y));
   }
   
   if (isDraggingMagnifyingGlass2) {
     magnifyingGlass2.x = point.x - dragOffset.x;
     magnifyingGlass2.y = point.y - dragOffset.y;
-    magnifyingGlass2.x = Math.max(magnifyingGlass2.radius, Math.min(canvas.width - magnifyingGlass2.radius, magnifyingGlass2.x));
-    magnifyingGlass2.y = Math.max(magnifyingGlass2.radius, Math.min(canvas.height - magnifyingGlass2.radius, magnifyingGlass2.y));
   }
   
   updateCursor(point.x, point.y);
@@ -1200,6 +1127,41 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingMagnifyingGlass2 = false;
   canvas.style.cursor = 'default';
 });
+
+// Update the cursor function to respect visibility
+function updateCursor(x, y) {
+  const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
+  const dx = x - lightSource.x;
+  const dy = y - lightSource.y;
+  const isLightHovered = elementVisibility.lightSource && Math.sqrt(dx * dx + dy * dy) < lightSource.radius * 2;
+  const isWallHovered = elementVisibility.wall && wall.containsPoint(x, y);
+  const isMirrorHovered = elementVisibility.mirrorDome && mirrorDome.containsPoint(x, y);
+  const isRectMirrorHovered = elementVisibility.rectMirror && rectangularMirror.containsPoint(x, y);
+  const isSegmentedWallHovered = elementVisibility.segmentedWall && segmentedWall.containsPoint(x, y);
+  const isTriangularMirrorHovered = elementVisibility.triangularMirror && triangularMirror.containsPoint(x, y);
+  
+  const isPrism2Hovered = elementVisibility.prism2 && prism2.containsPoint(x, y);
+  const dx2 = x - lightSource2.x;
+  const dy2 = y - lightSource2.y;
+  const isLight2Hovered = elementVisibility.lightSource2 && Math.sqrt(dx2 * dx2 + dy2 * dy2) < lightSource2.radius * 2;
+  const isWall2Hovered = elementVisibility.wall2 && wall2.containsPoint(x, y);
+  const isMirror2Hovered = elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(x, y);
+  const isRectMirror2Hovered = elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(x, y);
+  const isSegmentedWall2Hovered = elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(x, y);
+  const isTriangularMirror2Hovered = elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(x, y);
+  const isColoredWallHovered = elementVisibility.coloredWall && coloredWall.containsPoint(x, y);
+  const isColoredWall2Hovered = elementVisibility.coloredWall2 && coloredWall2.containsPoint(x, y);
+  const isMagnifyingGlassHovered = elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(x, y);
+  const isMagnifyingGlass2Hovered = elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(x, y);
+  
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2) {
+    canvas.style.cursor = 'grabbing';
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered) {
+    canvas.style.cursor = 'grab';
+  } else {
+    canvas.style.cursor = 'default';
+  }
+}
 
 // Start simulation
 update();
