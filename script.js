@@ -18,7 +18,9 @@ engine.world.gravity.y = 0;
 // Setup canvas size
 function resizeCanvas() {
   canvas.width = canvas.parentElement.clientWidth;
-  canvas.height = canvas.parentElement.clientHeight;
+  canvas.height = controlsPanel.classList.contains('hidden') ? 
+    canvas.parentElement.clientHeight : 
+    canvas.parentElement.clientHeight - controlsPanel.offsetHeight;
   trailCanvas.width = canvas.width;
   trailCanvas.height = canvas.height;
 }
@@ -353,6 +355,14 @@ coloredWallColorPicker.addEventListener('input', (e) => {
 coloredWall2ColorPicker.addEventListener('input', (e) => {
   coloredWall2.color = e.target.value;
   coloredWall2.wavelength = coloredWall2.getWavelengthFromColor(e.target.value);
+});
+
+const controlsToggle = document.getElementById('controlsToggle');
+const controlsPanel = document.querySelector('.controls');
+
+controlsToggle.addEventListener('click', () => {
+  controlsPanel.classList.toggle('hidden');
+  controlsToggle.classList.toggle('hidden');
 });
 
 function update() {
