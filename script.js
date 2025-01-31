@@ -348,17 +348,14 @@ update = function() {
   updateControlPosition();
 };
 
-// Controls
-const intensitySlider = document.getElementById('intensitySlider');
-const angleSlider = document.getElementById('angleSlider');
+// Controls initialization
 const speedSlider = document.getElementById('speedSlider');
+const angleSlider = document.getElementById('angleSlider');
 const wallAngleSlider = document.getElementById('wallAngleSlider');
 const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
 const rectMirrorAngleSlider = document.getElementById('rectMirrorAngleSlider');
 const segmentedWallAngleSlider = document.getElementById('segmentedWallAngleSlider');
-const resetBtn = document.getElementById('resetBtn');
 const lightAngleSlider = document.getElementById('lightAngleSlider');
-const trailToggle = document.getElementById('trailToggle');
 const light2AngleSlider = document.getElementById('light2AngleSlider');
 const intensity2Slider = document.getElementById('intensity2Slider');
 const speed2Slider = document.getElementById('speed2Slider');
@@ -935,15 +932,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 }
 
 // Event listeners
-resetBtn.addEventListener('click', () => {
-  particles = [];
-  prism.x = 300;
-  prism.y = canvas.height / 2;
-  angleSlider.value = 45;
-  mirrorAngleSlider.value = 0; 
-  rectMirrorAngleSlider.value = 0;
-  trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
-});
+// Removed reset button event listener
 
 canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
