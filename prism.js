@@ -132,12 +132,11 @@ export class Prism {
     this.updateVertices();
   }
 
-  refract(angle) {
-    // Update the condition to also check for white light from magnifying glass
-    if ((this.color === 'white' && !this.isRefracted) || 
-        (this.color === '#FFFFFF' && this.touchedMagnifyingGlass)) {
-
-      this.isRefracted = true;
+  refract(angle, particle) {
+    // Fix: check particle.color instead of this.color
+    if ((particle.color === 'white' && !particle.isRefracted) || 
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
+      particle.isRefracted = true;
 
       const colors = [
         { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
@@ -151,16 +150,11 @@ export class Prism {
 
       const clonedParticles = [];
       colors.forEach((colorInfo) => {
-        const clonedParticle = new ColorParticle(
-          this.x,
-          this.y,
-          colorInfo.hex,
-          this.speed
-        );
+        const clonedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
         clonedParticle.isRefracted = true;
         clonedParticle.gravity = colorInfo.gravity;
 
-        const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
+        const incidentAngle = Math.atan2(particle.velocity.y, particle.velocity.x);
         const n1 = 1.0;  
         const n2 = colorInfo.refractionIndex;
 
@@ -169,11 +163,11 @@ export class Prism {
 
         const finalAngle = angle + theta2 + colorInfo.angle;
 
-        clonedParticle.momentum.x = this.velocity.x;
-        clonedParticle.momentum.y = this.velocity.y;
+        clonedParticle.momentum.x = particle.velocity.x;
+        clonedParticle.momentum.y = particle.velocity.y;
 
-        clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
+        clonedParticle.velocity.x = particle.speed * Math.cos(finalAngle);
+        clonedParticle.velocity.y = particle.speed * Math.sin(finalAngle);
 
         clonedParticles.push(clonedParticle);
       });
