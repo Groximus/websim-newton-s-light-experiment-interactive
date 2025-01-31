@@ -268,10 +268,29 @@ export class ColoredWall {
       }
     ];
 
+    // Handle completely black wall
+    const { r, g, b } = this.hexToRgb(this.color);
+    if (r === 0 && g === 0 && b === 0) {
+      return 'absorb';
+    }
+
+    // Calculate similarity to #FF00AE (magenta)
+    const magenta = this.hexToRgb('#FF00AE');
+    const magentaDistance = this.computeColorDistance({ r, g, b }, magenta);
+    const maxMagentaDistance = Math.sqrt(3 * 255 * 255); // Maximum possible color distance
+    const magentaSimilarity = 1 - (magentaDistance / maxMagentaDistance);
+
+    // Boost red and purple reflection based on magenta similarity
+    if (magentaSimilarity > 0.3) {
+      if (particle.color === '#FF0000' || particle.color === '#8B00FF') {
+        reflectionProb += magentaSimilarity * 0.7;
+      }
+    }
+
     for (let adj of adjustments) {
       for (let range of adj.colorRanges) {
         if (this.wavelength >= range.min && this.wavelength <= range.max) {
-          // Calculate proximity (0 to 1) to the center of the color range
+          // Calculate proximity to the center of the color range
           let rangeCenter = (range.min + range.max) / 2;
           let rangeHalfWidth = (range.max - range.min) / 2;
           let proximity = 1 - Math.abs(this.wavelength - rangeCenter) / rangeHalfWidth;
@@ -299,18 +318,19 @@ export class ColoredWall {
     const particleColorRgb = this.hexToRgb(particle.color);
     const colorDistance = this.computeColorDistance(wallColorRgb, particleColorRgb);
     const maxColorDistance = Math.sqrt(3 * 255 * 255);
-    const colorSimilarity = 1 - (colorDistance / maxColorDistance); // Between 0 and 1
+    const colorSimilarity = 1 - (colorDistance / maxColorDistance);
 
-    // Darkness factor
-    const darknessFactor = 1 - this.brightness; // Between 0 (bright) and 1 (dark)
+    // Calculate darkness based on RGB values (0 = black, 1 = bright)
+    const brightness = (wallColorRgb.r + wallColorRgb.g + wallColorRgb.b) / (3 * 255);
+    const darkness = 1 - brightness;
 
-    // Adjust reflection based on darkness and color similarity
+    // Adjust reflection based on darkness
     if (colorSimilarity >= 0.8) {
-      // For particles similar to wall's color, increase reflection when wall is darker
-      reflectionProb += darknessFactor * colorSimilarity * 0.5;
+      // For similar colors, still reduce reflection with darkness but less severely
+      reflectionProb *= 1 - (darkness * 0.7);
     } else {
-      // For non-related particles, decrease reflection when wall is darker
-      reflectionProb *= 1 - (darknessFactor * (1 - colorSimilarity));
+      // For different colors, reduce reflection more severely with darkness
+      reflectionProb *= 1 - (darkness * 0.9);
     }
 
     // Ensure reflectionProb is between 0 and 1
