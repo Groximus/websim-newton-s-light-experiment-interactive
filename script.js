@@ -479,7 +479,7 @@ function update() {
     particle.speed = newSpeed;
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'prism';
+      particle.touchedOtherElement = true;
       const clonedParticles = particle.refract(prism.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
@@ -488,7 +488,7 @@ function update() {
     }
     
     if (elementVisibility.prism2 && prism2.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'prism2';
+      particle.touchedOtherElement = true;
       const clonedParticles = particle.refract(prism2.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
@@ -497,7 +497,7 @@ function update() {
     }
     
     if (elementVisibility.mirrorDome && mirrorDome.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'mirrorDome';
+      particle.touchedOtherElement = true;
       const result = mirrorDome.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -525,7 +525,7 @@ function update() {
     }
     
     if (elementVisibility.mirrorDome2 && mirrorDome2.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'mirrorDome2';
+      particle.touchedOtherElement = true;
       const result = mirrorDome2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -553,7 +553,7 @@ function update() {
     }
     
     if (elementVisibility.rectMirror && rectangularMirror.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'rectangularMirror';
+      particle.touchedOtherElement = true;
       const result = rectangularMirror.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -581,7 +581,7 @@ function update() {
     }
     
     if (elementVisibility.rectMirror2 && rectangularMirror2.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'rectangularMirror2';
+      particle.touchedOtherElement = true;
       const result = rectangularMirror2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -609,7 +609,7 @@ function update() {
     }
     
     if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'triangularMirror';
+      particle.touchedOtherElement = true;
       const result = triangularMirror.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -637,7 +637,7 @@ function update() {
     }
     
     if (elementVisibility.triangularMirror2 && triangularMirror2.checkCollision(particle)) {
-      particle.lastMagnifyingGlassInteractionElement = 'triangularMirror2';
+      particle.touchedOtherElement = true;
       const result = triangularMirror2.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
@@ -665,6 +665,7 @@ function update() {
     }
     
     if (elementVisibility.wall && wall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -676,6 +677,7 @@ function update() {
     }
     
     if (elementVisibility.wall2 && wall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -687,6 +689,7 @@ function update() {
     }
     
     if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -698,6 +701,7 @@ function update() {
     }
     
     if (elementVisibility.segmentedWall2 && segmentedWall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       particle.velocity.x = 0;
       particle.velocity.y = 0;
       particle.speed = 0;
@@ -709,6 +713,7 @@ function update() {
     }
     
     if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       const interaction = coloredWall.handleParticleCollision(particle);
       if (interaction === 'absorb') {
         particle.velocity.x = 0;
@@ -729,6 +734,7 @@ function update() {
     }
     
     if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       const interaction = coloredWall2.handleParticleCollision(particle);
       if (interaction === 'absorb') {
         particle.velocity.x = 0;
@@ -749,6 +755,7 @@ function update() {
     }
     
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       const result = magnifyingGlass.handleParticle(particle);
 
       if (result.remove) {
@@ -770,6 +777,7 @@ function update() {
     }
     
     if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
       const result = magnifyingGlass2.handleParticle(particle);
 
       if (result.remove) {
@@ -855,10 +863,6 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
     
     particle.velocity.x = randomSpeed * Math.cos(lightAngle);
     particle.velocity.y = randomSpeed * Math.sin(lightAngle);
-    
-    if (!particle.lastMagnifyingGlassInteractionElement) {
-      particle.lastMagnifyingGlassInteractionElement = 'lightSource';
-    }
     
     particles.push(particle);
   }

@@ -31,27 +31,29 @@ export class MagnifyingGlass {
   }
 
   checkCollision(particle) {
-    // Don't check collision if particle has already interacted with magnifying glass
-    // and hasn't interacted with any other element since
-    if (particle.lastMagnifyingGlassInteractionElement === null) {
+    // Don't check collision if particle has already interacted with magnifying glass 
+    // and hasn't hit another object since then
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
       return false;
     }
 
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
+
     const distance = Math.sqrt(dx * dx + dy * dy);
+
     return distance <= this.radius;
   }
 
   handleParticle(particle) {
-    // Reset the interaction tracking since particle will interact with another element
-    particle.lastMagnifyingGlassInteractionElement = null;
-
-    // Only handle particle once
-    if (particle.touchedMagnifyingGlass) {
+    // Only handle particle if it hasn't touched a magnifying glass recently
+    // or if it has touched another element since last magnifying glass interaction
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
       return { remove: false };
     }
 
+    // Reset touchedOtherElement flag when interacting with magnifying glass
+    particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
     // Calculate direction from particle to center of magnifying glass
