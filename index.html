@@ -14,20 +14,37 @@
   </div>
 
   <!-- Element Controls -->
-  <div id="elementControls" class="element-controls hidden">
+  <div id="elementControls" class="element-controls">
     <!-- Light Source Controls -->
     <div id="lightControls" class="popup-controls light-controls hidden">
       <h3>Light Source</h3>
       <div class="slider-group">
-        <label>Direction <span class="value"></span></label>
+        <label>Direction <span class="value">0</span>°</label>
         <input type="range" class="direction-slider" min="0" max="360" value="0">
       </div>
       <div class="slider-group">
-        <label>Intensity <span class="value"></span></label>
+        <label>Intensity <span class="value">30</span></label>
         <input type="range" class="intensity-slider" min="0" max="100" value="30">
       </div>
       <div class="slider-group">
-        <label>Speed <span class="value"></span></label>
+        <label>Speed <span class="value">90</span></label>
+        <input type="range" class="speed-slider" min="10" max="275" value="90">
+      </div>
+    </div>
+
+    <!-- Light Source 2 Controls -->
+    <div id="light2Controls" class="popup-controls light-controls hidden">
+      <h3>Light Source 2</h3>
+      <div class="slider-group">
+        <label>Direction <span class="value">0</span>°</label>
+        <input type="range" class="direction-slider" min="0" max="360" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Intensity <span class="value">30</span></label>
+        <input type="range" class="intensity-slider" min="0" max="100" value="30">
+      </div>
+      <div class="slider-group">
+        <label>Speed <span class="value">90</span></label>
         <input type="range" class="speed-slider" min="10" max="275" value="90">
       </div>
     </div>
@@ -36,7 +53,16 @@
     <div id="prismControls" class="popup-controls prism-controls hidden">
       <h3>Prism</h3>
       <div class="slider-group">
-        <label>Rotation <span class="value"></span>°</label>
+        <label>Rotation <span class="value">45</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="45">
+      </div>
+    </div>
+
+    <!-- Prism 2 Controls -->
+    <div id="prism2Controls" class="popup-controls prism-controls hidden">
+      <h3>Prism 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">45</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="720" value="45">
       </div>
     </div>
@@ -45,7 +71,34 @@
     <div id="wallControls" class="popup-controls wall-controls hidden">
       <h3>Wall</h3>
       <div class="slider-group">
-        <label>Rotation <span class="value"></span>°</label>
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <!-- Wall 2 Controls -->
+    <div id="wall2Controls" class="popup-controls wall-controls hidden">
+      <h3>Wall 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <!-- Segmented Wall Controls -->
+    <div id="segmentedWallControls" class="popup-controls wall-controls hidden">
+      <h3>Segmented Wall</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <!-- Segmented Wall 2 Controls -->
+    <div id="segmentedWall2Controls" class="popup-controls wall-controls hidden">
+      <h3>Segmented Wall 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="360" value="0">
       </div>
     </div>
@@ -54,7 +107,16 @@
     <div id="mirrorDomeControls" class="popup-controls mirror-dome-controls hidden">
       <h3>Mirror Dome</h3>
       <div class="slider-group">
-        <label>Rotation <span class="value"></span>°</label>
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+    </div>
+
+    <!-- Mirror Dome 2 Controls -->
+    <div id="mirrorDome2Controls" class="popup-controls mirror-dome-controls hidden">
+      <h3>Mirror Dome 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="720" value="0">
       </div>
     </div>
@@ -63,7 +125,34 @@
     <div id="rectMirrorControls" class="popup-controls rect-mirror-controls hidden">
       <h3>Rectangular Mirror</h3>
       <div class="slider-group">
-        <label>Rotation <span class="value"></span>°</label>
+        <label>Rotation <span class="value">15</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <!-- Rectangular Mirror 2 Controls -->
+    <div id="rectMirror2Controls" class="popup-controls rect-mirror-controls hidden">
+      <h3>Rectangular Mirror 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">15</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <!-- Triangular Mirror Controls -->
+    <div id="triangularMirrorControls" class="popup-controls rect-mirror-controls hidden">
+      <h3>Triangular Mirror</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">15</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <!-- Triangular Mirror 2 Controls -->
+    <div id="triangularMirror2Controls" class="popup-controls rect-mirror-controls hidden">
+      <h3>Triangular Mirror 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">15</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="720" value="15">
       </div>
     </div>
@@ -72,7 +161,20 @@
     <div id="coloredWallControls" class="popup-controls colored-wall-controls hidden">
       <h3>Colored Wall</h3>
       <div class="slider-group">
-        <label>Rotation <span class="value"></span>°</label>
+        <label>Rotation <span class="value">90</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="90">
+      </div>
+      <div class="color-picker-group">
+        <label>Color</label>
+        <input type="color" class="color-picker" value="#FF0000">
+      </div>
+    </div>
+
+    <!-- Colored Wall 2 Controls -->
+    <div id="coloredWall2Controls" class="popup-controls colored-wall-controls hidden">
+      <h3>Colored Wall 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">90</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="360" value="90">
       </div>
       <div class="color-picker-group">
@@ -85,7 +187,16 @@
     <div id="magnifyingGlassControls" class="popup-controls magnifying-glass-controls hidden">
       <h3>Magnifying Glass</h3>
       <div class="slider-group">
-        <label>Size <span class="value"></span></label>
+        <label>Size <span class="value">50</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
+    <!-- Magnifying Glass 2 Controls -->
+    <div id="magnifyingGlass2Controls" class="popup-controls magnifying-glass-controls hidden">
+      <h3>Magnifying Glass 2</h3>
+      <div class="slider-group">
+        <label>Size <span class="value">50</span></label>
         <input type="range" class="size-slider" min="20" max="200" value="50">
       </div>
     </div>
@@ -93,7 +204,7 @@
 
   <div class="elements-container">
     <button id="elementsBtn">Elements ▼</button>
-    <div id="elementsMenu" class="elements-menu hidden">
+    <div id="elementsMenu" class="elements-menu">
       <label class="element-toggle">
         <input type="checkbox" id="trailToggle" checked>
         Show Trails

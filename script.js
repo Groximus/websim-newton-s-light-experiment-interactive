@@ -146,7 +146,7 @@ const elementVisibility = {
 // Control panels
 const elementControls = {
   light: document.querySelector('#lightControls'),
-  light2: document.querySelector('#light2Controls'),
+  light2: document.querySelector('#light2Controls'), 
   prism: document.querySelector('#prismControls'),
   prism2: document.querySelector('#prism2Controls'),
   wall: document.querySelector('#wallControls'),
@@ -161,13 +161,95 @@ const elementControls = {
   magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls')
 };
 
-// Add cloned controls to document
+// Update cloning logic
 Object.entries(elementControls).forEach(([key, control]) => {
-  if (key.endsWith('2') && control) {
-    control.id = control.id.replace('Controls', '2Controls');
-    document.querySelector('#elementControls')?.appendChild(control);
+  if (key.endsWith('2') && control && control.parentElement) {
+    const clonedControl = control.cloneNode(true);
+    clonedControl.id = control.id.replace('Controls', '2Controls');
+    document.querySelector('#elementControls')?.appendChild(clonedControl);
   }
 });
+
+// Update the controls initialization section
+function initializeControls() {
+  // Add control event listeners
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (!control) return; // Skip if control doesn't exist
+
+    // Light source controls
+    if (key.startsWith('light')) {
+      const element = key === 'light' ? lightSource : lightSource2;
+      const directionSlider = control.querySelector('.direction-slider');
+      const intensitySlider = control.querySelector('.intensity-slider');
+      const speedSlider = control.querySelector('.speed-slider');
+      
+      if (directionSlider) {
+        directionSlider.addEventListener('input', (e) => {
+          element.angle = parseInt(e.target.value);
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value + '°';
+        });
+      }
+      
+      if (intensitySlider) {
+        intensitySlider.addEventListener('input', (e) => {
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+      
+      if (speedSlider) {
+        speedSlider.addEventListener('input', (e) => {
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+    }
+    
+    // Rotation controls for various elements
+    if (key.match(/(prism|wall|mirrorDome|rectMirror|coloredWall)/)) {
+      const rotationSlider = control.querySelector('.rotation-slider');
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          const element = key.endsWith('2') ? 
+            eval(key.replace('2', '2')) : 
+            eval(key);
+          element.angle = parseInt(e.target.value);
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+    }
+    
+    // Color picker for colored walls
+    if (key.startsWith('coloredWall')) {
+      const element = key === 'coloredWall' ? coloredWall : coloredWall2;
+      const colorPicker = control.querySelector('.color-picker');
+      if (colorPicker) {
+        colorPicker.addEventListener('input', (e) => {
+          element.color = e.target.value;
+          element.wavelength = element.getWavelengthFromColor(e.target.value);
+        });
+      }
+    }
+    
+    // Size slider for magnifying glass
+    if (key.startsWith('magnifyingGlass')) {
+      const element = key === 'magnifyingGlass' ? magnifyingGlass : magnifyingGlass2;
+      const sizeSlider = control.querySelector('.size-slider');
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value);
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+    }
+  });
+}
+
+// Call initialization after DOM content is loaded
+document.addEventListener('DOMContentLoaded', initializeControls);
 
 // Element controls toggles
 const toggleVisibility = {
@@ -311,71 +393,6 @@ function updateControlPosition() {
   }
 }
 
-// Add control event listeners
-Object.entries(elementControls).forEach(([key, control]) => {
-  // Light source controls
-  if (key.startsWith('light')) {
-    const element = key === 'light' ? lightSource : lightSource2;
-    const directionSlider = control.querySelector('.direction-slider');
-    const intensitySlider = control.querySelector('.intensity-slider');
-    const speedSlider = control.querySelector('.speed-slider');
-    
-    directionSlider.addEventListener('input', (e) => {
-      element.angle = parseInt(e.target.value);
-      control.querySelector('label .value').textContent = e.target.value + '°';
-    });
-    
-    intensitySlider.addEventListener('input', (e) => {
-      // Update intensity
-      control.querySelector('label .value').textContent = e.target.value;
-    });
-    
-    speedSlider.addEventListener('input', (e) => {
-      // Update speed
-      control.querySelector('label .value').textContent = e.target.value;
-    });
-  }
-  
-  // Rotation controls for various elements
-  if (key.match(/(prism|wall|mirrorDome|rectMirror|coloredWall)/)) {
-    const rotationSlider = control.querySelector('.rotation-slider');
-    rotationSlider.addEventListener('input', (e) => {
-      const element = key.endsWith('2') ? 
-        eval(key.replace('2', '2')) : 
-        eval(key);
-      element.angle = parseInt(e.target.value);
-      control.querySelector('label .value').textContent = e.target.value;
-    });
-  }
-  
-  // Color picker for colored walls
-  if (key.startsWith('coloredWall')) {
-    const element = key === 'coloredWall' ? coloredWall : coloredWall2;
-    const colorPicker = control.querySelector('.color-picker');
-    colorPicker.addEventListener('input', (e) => {
-      element.color = e.target.value;
-      element.wavelength = element.getWavelengthFromColor(e.target.value);
-    });
-  }
-  
-  // Size slider for magnifying glass
-  if (key.startsWith('magnifyingGlass')) {
-    const element = key === 'magnifyingGlass' ? magnifyingGlass : magnifyingGlass2;
-    const sizeSlider = control.querySelector('.size-slider');
-    sizeSlider.addEventListener('input', (e) => {
-      element.radius = parseInt(e.target.value);
-      control.querySelector('label .value').textContent = e.target.value;
-    });
-  }
-});
-
-// Hide controls when clicking outside
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.popup-controls') && !e.target.closest('canvas')) {
-    hideAllControls();
-  }
-});
-
 // Update control positions during animation
 const originalUpdate = update;
 update = function() {
@@ -383,79 +400,7 @@ update = function() {
   updateControlPosition();
 };
 
-// Controls initialization
-const speedSlider = document.querySelector('#lightControls .speed-slider');
-const lightAngleSlider = document.querySelector('#lightControls .direction-slider');
-const intensitySlider = document.querySelector('#lightControls .intensity-slider');
-const speed2Slider = document.querySelector('#light2Controls .speed-slider');
-const light2AngleSlider = document.querySelector('#light2Controls .direction-slider');
-const intensity2Slider = document.querySelector('#light2Controls .intensity-slider');
-const angleSlider = document.querySelector('#prismControls .rotation-slider');
-const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
-const wallAngleSlider = document.querySelector('#wallControls .rotation-slider');
-const wall2AngleSlider = document.querySelector('#wall2Controls .rotation-slider');
-const mirrorAngleSlider = document.querySelector('#mirrorDomeControls .rotation-slider');
-const mirror2AngleSlider = document.querySelector('#mirrorDome2Controls .rotation-slider');
-const rectMirrorAngleSlider = document.querySelector('#rectMirrorControls .rotation-slider');
-const rectMirror2AngleSlider = document.querySelector('#rectMirror2Controls .rotation-slider');
-const segmentedWallAngleSlider = document.querySelector('#segmentedWallControls .rotation-slider');
-const segmentedWall2AngleSlider = document.querySelector('#segmentedWall2Controls .rotation-slider');
-const triangularMirrorAngleSlider = document.querySelector('#triangularMirrorControls .rotation-slider');
-const triangularMirror2AngleSlider = document.querySelector('#triangularMirror2Controls .rotation-slider');
-const coloredWallAngleSlider = document.querySelector('#coloredWallControls .rotation-slider');
-const coloredWall2AngleSlider = document.querySelector('#coloredWall2Controls .rotation-slider');
-const magnifyingGlassAngleSlider = document.querySelector('#magnifyingGlassControls .size-slider');
-const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
-const trailToggle = document.getElementById('trailToggle');
-
-// Elements menu toggle
-const elementsBtn = document.getElementById('elementsBtn');
-const elementsMenu = document.getElementById('elementsMenu');
-
-// Toggle elements menu
-elementsBtn.addEventListener('click', () => {
-  elementsMenu.classList.toggle('hidden');
-});
-
-// Close menu when clicking outside
-document.addEventListener('click', (e) => {
-  if (!elementsMenu.contains(e.target) && !elementsBtn.contains(e.target)) {
-    elementsMenu.classList.add('hidden');
-  }
-});
-
-let isDraggingPrism = false;
-let isDraggingPrism2 = false;
-let isDraggingLight = false;
-let isDraggingLight2 = false;
-let isDraggingWall = false;
-let isDraggingWall2 = false;
-let isDraggingMirror = false;
-let isDraggingMirror2 = false;
-let isDraggingRectMirror = false;
-let isDraggingRectMirror2 = false;
-let isDraggingSegmentedWall = false;
-let isDraggingSegmentedWall2 = false;
-let isDraggingTriangularMirror = false;
-let isDraggingTriangularMirror2 = false;
-let isDraggingColoredWall = false;
-let isDraggingColoredWall2 = false;
-let isDraggingMagnifyingGlass = false;
-let isDraggingMagnifyingGlass2 = false;
-let dragOffset = { x: 0, y: 0 };
-
-const coloredWallColorPicker = document.getElementById('coloredWallColorPicker');
-const coloredWall2ColorPicker = document.getElementById('coloredWall2ColorPicker');
-coloredWallColorPicker.addEventListener('input', (e) => {
-  coloredWall.color = e.target.value;
-  coloredWall.wavelength = coloredWall.getWavelengthFromColor(e.target.value);
-});
-
-coloredWall2ColorPicker.addEventListener('input', (e) => {
-  coloredWall2.color = e.target.value;
-  coloredWall2.wavelength = coloredWall2.getWavelengthFromColor(e.target.value);
-});
-
+// Update function
 function update() {
   Matter.Engine.update(engine);
   
