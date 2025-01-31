@@ -146,31 +146,66 @@ const elementVisibility = {
 // Control panels
 const elementControls = {
   light: document.querySelector('#lightControls'),
-  light2: document.querySelector('#lightControls').cloneNode(true),
+  light2: document.querySelector('#lightControls')?.cloneNode(true),
   prism: document.querySelector('#prismControls'),
-  prism2: document.querySelector('#prismControls').cloneNode(true),
+  prism2: document.querySelector('#prismControls')?.cloneNode(true),
   wall: document.querySelector('#wallControls'),
-  wall2: document.querySelector('#wallControls').cloneNode(true),
+  wall2: document.querySelector('#wallControls')?.cloneNode(true),
   mirrorDome: document.querySelector('#mirrorDomeControls'),
-  mirrorDome2: document.querySelector('#mirrorDomeControls').cloneNode(true),
+  mirrorDome2: document.querySelector('#mirrorDomeControls')?.cloneNode(true),
   rectMirror: document.querySelector('#rectMirrorControls'),
-  rectMirror2: document.querySelector('#rectMirrorControls').cloneNode(true),
+  rectMirror2: document.querySelector('#rectMirrorControls')?.cloneNode(true),
   coloredWall: document.querySelector('#coloredWallControls'),
-  coloredWall2: document.querySelector('#coloredWallControls').cloneNode(true),
+  coloredWall2: document.querySelector('#coloredWallControls')?.cloneNode(true),
   magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
-  magnifyingGlass2: document.querySelector('#magnifyingGlassControls').cloneNode(true)
+  magnifyingGlass2: document.querySelector('#magnifyingGlassControls')?.cloneNode(true)
 };
 
 // Add cloned controls to document
 Object.entries(elementControls).forEach(([key, control]) => {
-  if (key.endsWith('2')) {
+  if (key.endsWith('2') && control) {
     control.id = control.id.replace('Controls', '2Controls');
-    document.querySelector('#elementControls').appendChild(control);
+    document.querySelector('#elementControls')?.appendChild(control);
   }
 });
 
-let activeControls = null;
-let selectedElement = null;
+// Element controls toggles
+const toggleVisibility = {
+  lightSource: document.getElementById('lightSourceToggle'),
+  lightSource2: document.getElementById('lightSource2Toggle'),
+  prism: document.getElementById('prismToggle'),
+  prism2: document.getElementById('prism2Toggle'),
+  wall: document.getElementById('wallToggle'),
+  wall2: document.getElementById('wall2Toggle'),
+  segmentedWall: document.getElementById('segmentedWallToggle'),
+  segmentedWall2: document.getElementById('segmentedWall2Toggle'),
+  rectMirror: document.getElementById('rectMirrorToggle'),
+  rectMirror2: document.getElementById('rectMirror2Toggle'),
+  mirrorDome: document.getElementById('mirrorDomeToggle'),
+  mirrorDome2: document.getElementById('mirrorDome2Toggle'),
+  triangularMirror: document.getElementById('triangularMirrorToggle'),
+  triangularMirror2: document.getElementById('triangularMirror2Toggle'),
+  coloredWall: document.getElementById('coloredWallToggle'),
+  coloredWall2: document.getElementById('coloredWall2Toggle'),
+  magnifyingGlass: document.getElementById('magnifyingGlassToggle'),
+  magnifyingGlass2: document.getElementById('magnifyingGlass2Toggle')
+};
+
+// Add visibility toggle event listeners
+Object.entries(toggleVisibility).forEach(([key, element]) => {
+  if (element) {
+    element.addEventListener('click', () => {
+      elementVisibility[key] = element.checked;
+    });
+  }
+});
+
+// Initialize visibility state based on checkbox state
+Object.entries(toggleVisibility).forEach(([key, element]) => {
+  if (element) {
+    elementVisibility[key] = element.checked;
+  }
+});
 
 // Function to show controls for an element
 function showControls(element, controls, event) {
