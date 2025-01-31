@@ -333,11 +333,30 @@ function initializeControls() {
     if (key.startsWith('magnifyingGlass')) {
       const element = key === 'magnifyingGlass' ? magnifyingGlass : key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
       const sizeSlider = control.querySelector('.size-slider');
+      const xOffsetSlider = control.querySelector('.x-offset-slider');
+      const yOffsetSlider = control.querySelector('.y-offset-slider');
+      
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
           element.radius = parseInt(e.target.value);
-          const label = control.querySelector('label .value');
-          if (label) label.textContent = e.target.value;
+          const sizeLabel = control.querySelector('label .value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (xOffsetSlider) {
+        xOffsetSlider.addEventListener('input', (e) => {
+          element.offsetX = parseInt(e.target.value);
+          const xOffsetLabel = control.querySelector('.x-offset-value');
+          if (xOffsetLabel) xOffsetLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (yOffsetSlider) {
+        yOffsetSlider.addEventListener('input', (e) => {
+          element.offsetY = parseInt(e.target.value);
+          const yOffsetLabel = control.querySelector('.y-offset-value');
+          if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
         });
       }
     }
