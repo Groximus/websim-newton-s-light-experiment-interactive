@@ -290,8 +290,7 @@ function initializeControls() {
       const directionSlider = control.querySelector('.direction-slider');
       const intensitySlider = control.querySelector('.intensity-slider');
       const speedSlider = control.querySelector('.speed-slider');
-      const widthSlider = control.querySelector('.width-slider'); 
-
+      
       if (directionSlider) {
         directionSlider.addEventListener('input', (e) => {
           element.angle = parseInt(e.target.value);
@@ -311,14 +310,6 @@ function initializeControls() {
         speedSlider.addEventListener('input', (e) => {
           const speedLabel = control.querySelector('.speed-value');
           if (speedLabel) speedLabel.textContent = e.target.value;
-        });
-      }
-      
-      if (widthSlider) {
-        widthSlider.addEventListener('input', (e) => {
-          element.spawnerWidth = parseInt(e.target.value);
-          const widthLabel = control.querySelector('.width-value');
-          if (widthLabel) widthLabel.textContent = e.target.value;
         });
       }
     }
@@ -665,24 +656,21 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
-
+  
   for (let i = 0; i < particleCount; i++) {
     const speedVariation = baseSpeed * 0.2;
     const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
-
-    const xPos = source.x + (Math.random() * source.spawnerWidth - source.spawnerWidth / 2);
-    const yPos = source.y + (Math.random() * 45 - 23);
-
+    
     const particle = new ColorParticle(
-      xPos,
-      yPos,
+      source.x,
+      source.y + (Math.random() * 45 - 23),
       'white',
       randomSpeed
     );
-
+    
     particle.velocity.x = randomSpeed * Math.cos(lightAngle);
     particle.velocity.y = randomSpeed * Math.sin(lightAngle);
-
+    
     particles.push(particle);
   }
 }
