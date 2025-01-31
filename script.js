@@ -85,6 +85,33 @@ window.addEventListener('resize', () => {
   magnifyingGlass2.x *= widthRatio;
   magnifyingGlass2.y *= heightRatio;
   
+  lightSource3.x *= widthRatio;
+  lightSource3.y *= heightRatio;
+  
+  prism3.x *= widthRatio;
+  prism3.y *= heightRatio;
+  
+  wall3.x *= widthRatio;
+  wall3.y *= heightRatio;
+  
+  mirrorDome3.x *= widthRatio;
+  mirrorDome3.y *= heightRatio;
+  
+  rectangularMirror3.x *= widthRatio;
+  rectangularMirror3.y *= heightRatio;
+  
+  segmentedWall3.x *= widthRatio;
+  segmentedWall3.y *= heightRatio;
+  
+  triangularMirror3.x *= widthRatio;
+  triangularMirror3.y *= heightRatio;
+  
+  coloredWall3.x *= widthRatio;
+  coloredWall3.y *= heightRatio;
+  
+  magnifyingGlass3.x *= widthRatio;
+  magnifyingGlass3.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -119,6 +146,15 @@ const coloredWall = new ColoredWall(canvas.width - 150, canvas.height / 2 - 170)
 const coloredWall2 = new ColoredWall(canvas.width - 150, canvas.height / 3 - 50);
 const magnifyingGlass = new MagnifyingGlass(canvas.width - 550, canvas.height / 3 - 50);
 const magnifyingGlass2 = new MagnifyingGlass(canvas.width - 450, canvas.height / 3 - 50);
+const lightSource3 = new LightSource(90, canvas.height / 4);
+const prism3 = new Prism(250, canvas.height / 4);
+const wall3 = new Wall(canvas.width - 80, canvas.height / 4, 20, 200, 0);
+const mirrorDome3 = new MirrorDome(canvas.width / 2, canvas.height - 300);
+const rectangularMirror3 = new RectangularMirror(canvas.width - 300, canvas.height / 4+40);
+const segmentedWall3 = new SegmentedWall(canvas.width - 90, canvas.height / 4); 
+const triangularMirror3 = new TriangularMirror(canvas.width - 200, canvas.height / 4 - 150);
+const coloredWall3 = new ColoredWall(canvas.width - 150, canvas.height / 4 - 170);
+const magnifyingGlass3 = new MagnifyingGlass(canvas.width - 350, canvas.height / 4 - 50);
 let particles = [];
 
 // Initialize dragging variables
@@ -140,6 +176,15 @@ let isDraggingColoredWall = false;
 let isDraggingColoredWall2 = false;
 let isDraggingMagnifyingGlass = false;
 let isDraggingMagnifyingGlass2 = false;
+let isDraggingLight3 = false;
+let isDraggingPrism3 = false;
+let isDraggingWall3 = false;
+let isDraggingMirror3 = false;
+let isDraggingRectMirror3 = false;
+let isDraggingSegmentedWall3 = false;
+let isDraggingTriangularMirror3 = false;
+let isDraggingColoredWall3 = false;
+let isDraggingMagnifyingGlass3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -163,7 +208,16 @@ const elementVisibility = {
   coloredWall: true,
   coloredWall2: false,
   magnifyingGlass: true,
-  magnifyingGlass2: false
+  magnifyingGlass2: false,
+  lightSource3: false,
+  prism3: false,
+  wall3: false,
+  mirrorDome3: false,
+  rectMirror3: false,
+  segmentedWall3: false,
+  triangularMirror3: false,
+  coloredWall3: false,
+  magnifyingGlass3: false
 };
 
 // Initialize controls panels with null checks
@@ -185,7 +239,16 @@ const elementControls = {
   coloredWall: document.querySelector('#coloredWallControls'),
   coloredWall2: document.querySelector('#coloredWall2Controls'),
   magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
-  magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls')
+  magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls'),
+  light3: document.querySelector('#light3Controls'),
+  prism3: document.querySelector('#prism3Controls'),
+  wall3: document.querySelector('#wall3Controls'),
+  mirrorDome3: document.querySelector('#mirrorDome3Controls'),
+  rectMirror3: document.querySelector('#rectMirror3Controls'),
+  segmentedWall3: document.querySelector('#segmentedWall3Controls'),
+  triangularMirror3: document.querySelector('#triangularMirror3Controls'),
+  coloredWall3: document.querySelector('#coloredWall3Controls'),
+  magnifyingGlass3: document.querySelector('#magnifyingGlass3Controls')
 };
 
 // Initialize sliders
@@ -211,7 +274,7 @@ function initializeControls() {
 
     // Light source controls
     if (key.startsWith('light')) {
-      const element = key === 'light' ? lightSource : lightSource2;
+      const element = key === 'light' ? lightSource : key === 'light2' ? lightSource2 : lightSource3;
       const directionSlider = control.querySelector('.direction-slider');
       const intensitySlider = control.querySelector('.intensity-slider');
       const speedSlider = control.querySelector('.speed-slider');
@@ -256,7 +319,7 @@ function initializeControls() {
     
     // Color picker for colored walls
     if (key.startsWith('coloredWall')) {
-      const element = key === 'coloredWall' ? coloredWall : coloredWall2;
+      const element = key === 'coloredWall' ? coloredWall : key === 'coloredWall2' ? coloredWall2 : coloredWall3;
       const colorPicker = control.querySelector('.color-picker');
       if (colorPicker) {
         colorPicker.addEventListener('input', (e) => {
@@ -268,7 +331,7 @@ function initializeControls() {
     
     // Size slider for magnifying glass
     if (key.startsWith('magnifyingGlass')) {
-      const element = key === 'magnifyingGlass' ? magnifyingGlass : magnifyingGlass2;
+      const element = key === 'magnifyingGlass' ? magnifyingGlass : key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
       const sizeSlider = control.querySelector('.size-slider');
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -303,7 +366,16 @@ const toggleVisibility = {
   coloredWall: document.getElementById('coloredWallToggle'),
   coloredWall2: document.getElementById('coloredWall2Toggle'),
   magnifyingGlass: document.getElementById('magnifyingGlassToggle'),
-  magnifyingGlass2: document.getElementById('magnifyingGlass2Toggle')
+  magnifyingGlass2: document.getElementById('magnifyingGlass2Toggle'),
+  lightSource3: document.getElementById('lightSource3Toggle'),
+  prism3: document.getElementById('prism3Toggle'),
+  wall3: document.getElementById('wall3Toggle'),
+  mirrorDome3: document.getElementById('mirrorDome3Toggle'),
+  rectMirror3: document.getElementById('rectMirror3Toggle'),
+  segmentedWall3: document.getElementById('segmentedWall3Toggle'),
+  triangularMirror3: document.getElementById('triangularMirror3Toggle'),
+  coloredWall3: document.getElementById('coloredWall3Toggle'),
+  magnifyingGlass3: document.getElementById('magnifyingGlass3Toggle')
 };
 
 // Add visibility toggle event listeners
@@ -369,38 +441,56 @@ canvas.addEventListener('click', (e) => {
     showControls(lightSource, elementControls.light, e);
   } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
     showControls(lightSource2, elementControls.light2, e);
+  } else if (elementVisibility.lightSource3 && isNearLight(point, lightSource3)) {
+    showControls(lightSource3, elementControls.light3, e);
   } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
     showControls(prism, elementControls.prism, e);
   } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
     showControls(prism2, elementControls.prism2, e);
+  } else if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
+    showControls(prism3, elementControls.prism3, e);
   } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
     showControls(wall, elementControls.wall, e);
   } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
     showControls(wall2, elementControls.wall2, e);
+  } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
+    showControls(wall3, elementControls.wall3, e);
   } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
     showControls(mirrorDome, elementControls.mirrorDome, e);
   } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
     showControls(mirrorDome2, elementControls.mirrorDome2, e);
+  } else if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
+    showControls(mirrorDome3, elementControls.mirrorDome3, e);
   } else if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
     showControls(rectangularMirror, elementControls.rectMirror, e);
   } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
     showControls(rectangularMirror2, elementControls.rectMirror2, e);
+  } else if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
+    showControls(rectangularMirror3, elementControls.rectMirror3, e);
   } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
     showControls(segmentedWall, elementControls.segmentedWall, e);
   } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
     showControls(segmentedWall2, elementControls.segmentedWall2, e);
+  } else if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
+    showControls(segmentedWall3, elementControls.segmentedWall3, e);
   } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
     showControls(triangularMirror, elementControls.triangularMirror, e);
   } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
     showControls(triangularMirror2, elementControls.triangularMirror2, e);
+  } else if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
+    showControls(triangularMirror3, elementControls.triangularMirror3, e);
   } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
     showControls(coloredWall, elementControls.coloredWall, e);
   } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
     showControls(coloredWall2, elementControls.coloredWall2, e);
+  } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
+    showControls(coloredWall3, elementControls.coloredWall3, e);
   } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
     showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
   } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
     showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
+  } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
+    showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
   } else {
     hideAllControls();
   }
@@ -493,20 +583,28 @@ function update() {
   // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
   const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
+  const angle3Slider = document.querySelector('#prism3Controls .rotation-slider');
   const wallAngleSlider = document.querySelector('#wallControls .rotation-slider');
   const wall2AngleSlider = document.querySelector('#wall2Controls .rotation-slider');
+  const wall3AngleSlider = document.querySelector('#wall3Controls .rotation-slider');
   const mirrorAngleSlider = document.querySelector('#mirrorDomeControls .rotation-slider');
   const mirror2AngleSlider = document.querySelector('#mirrorDome2Controls .rotation-slider');
+  const mirror3AngleSlider = document.querySelector('#mirrorDome3Controls .rotation-slider');
   const rectMirrorAngleSlider = document.querySelector('#rectMirrorControls .rotation-slider');
   const rectMirror2AngleSlider = document.querySelector('#rectMirror2Controls .rotation-slider');
+  const rectMirror3AngleSlider = document.querySelector('#rectMirror3Controls .rotation-slider');
   const segmentedWallAngleSlider = document.querySelector('#segmentedWallControls .rotation-slider');
   const segmentedWall2AngleSlider = document.querySelector('#segmentedWall2Controls .rotation-slider');
+  const segmentedWall3AngleSlider = document.querySelector('#segmentedWall3Controls .rotation-slider');
   const triangularMirrorAngleSlider = document.querySelector('#triangularMirrorControls .rotation-slider');
   const triangularMirror2AngleSlider = document.querySelector('#triangularMirror2Controls .rotation-slider');
+  const triangularMirror3AngleSlider = document.querySelector('#triangularMirror3Controls .rotation-slider');
   const coloredWallAngleSlider = document.querySelector('#coloredWallControls .rotation-slider');
   const coloredWall2AngleSlider = document.querySelector('#coloredWall2Controls .rotation-slider');
+  const coloredWall3AngleSlider = document.querySelector('#coloredWall3Controls .rotation-slider');
   const magnifyingGlassAngleSlider = document.querySelector('#magnifyingGlassControls .size-slider');
   const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
+  const magnifyingGlassAngleSlider3 = document.querySelector('#magnifyingGlass3Controls .size-slider');
   
   // Draw first set of objects based on visibility with null checks for sliders
   if (elementVisibility.lightSource) {
@@ -515,6 +613,10 @@ function update() {
   
   if (elementVisibility.lightSource2) {
     lightSource2.draw(ctx);
+  }
+  
+  if (elementVisibility.lightSource3) {
+    lightSource3.draw(ctx);
   }
   
   if (elementVisibility.prism) {
@@ -527,6 +629,11 @@ function update() {
     prism2.draw(ctx);
   }
   
+  if (elementVisibility.prism3) {
+    prism3.angle = angle3Slider ? angle3Slider.value * Math.PI / 180 : Math.PI / 4;
+    prism3.draw(ctx);
+  }
+  
   if (elementVisibility.wall) {
     wall.angle = wallAngleSlider ? wallAngleSlider.value : 0;
     wall.draw(ctx);
@@ -535,6 +642,11 @@ function update() {
   if (elementVisibility.wall2) {
     wall2.angle = wall2AngleSlider ? wall2AngleSlider.value : 0;
     wall2.draw(ctx);
+  }
+  
+  if (elementVisibility.wall3) {
+    wall3.angle = wall3AngleSlider ? wall3AngleSlider.value : 0;
+    wall3.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome) {
@@ -547,6 +659,11 @@ function update() {
     mirrorDome2.draw(ctx);
   }
   
+  if (elementVisibility.mirrorDome3) {
+    mirrorDome3.angle = mirror3AngleSlider ? mirror3AngleSlider.value : 0;
+    mirrorDome3.draw(ctx);
+  }
+  
   if (elementVisibility.rectMirror) {
     rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 15;
     rectangularMirror.draw(ctx);
@@ -555,6 +672,11 @@ function update() {
   if (elementVisibility.rectMirror2) {
     rectangularMirror2.angle = rectMirror2AngleSlider ? rectMirror2AngleSlider.value : 15;
     rectangularMirror2.draw(ctx);
+  }
+  
+  if (elementVisibility.rectMirror3) {
+    rectangularMirror3.angle = rectMirror3AngleSlider ? rectMirror3AngleSlider.value : 15;
+    rectangularMirror3.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall) {
@@ -567,6 +689,11 @@ function update() {
     segmentedWall2.draw(ctx);
   }
   
+  if (elementVisibility.segmentedWall3) {
+    segmentedWall3.angle = segmentedWall3AngleSlider ? segmentedWall3AngleSlider.value : 0;
+    segmentedWall3.draw(ctx);
+  }
+  
   if (elementVisibility.triangularMirror) {
     triangularMirror.angle = triangularMirrorAngleSlider ? triangularMirrorAngleSlider.value : 15;
     triangularMirror.draw(ctx);
@@ -575,6 +702,11 @@ function update() {
   if (elementVisibility.triangularMirror2) {
     triangularMirror2.angle = triangularMirror2AngleSlider ? triangularMirror2AngleSlider.value : 15;
     triangularMirror2.draw(ctx);
+  }
+  
+  if (elementVisibility.triangularMirror3) {
+    triangularMirror3.angle = triangularMirror3AngleSlider ? triangularMirror3AngleSlider.value : 15;
+    triangularMirror3.draw(ctx);
   }
   
   if (elementVisibility.coloredWall) {
@@ -587,6 +719,11 @@ function update() {
     coloredWall2.draw(ctx);
   }
   
+  if (elementVisibility.coloredWall3) {
+    coloredWall3.angle = coloredWall3AngleSlider ? coloredWall3AngleSlider.value : 90;
+    coloredWall3.draw(ctx);
+  }
+  
   if (elementVisibility.magnifyingGlass) {
     magnifyingGlass.radius = magnifyingGlassAngleSlider ? parseInt(magnifyingGlassAngleSlider.value) : 50;
     magnifyingGlass.draw(ctx);
@@ -595,6 +732,11 @@ function update() {
   if (elementVisibility.magnifyingGlass2) {
     magnifyingGlass2.radius = magnifyingGlassAngleSlider2 ? parseInt(magnifyingGlassAngleSlider2.value) : 50;
     magnifyingGlass2.draw(ctx);
+  }
+  
+  if (elementVisibility.magnifyingGlass3) {
+    magnifyingGlass3.radius = magnifyingGlassAngleSlider3 ? parseInt(magnifyingGlassAngleSlider3.value) : 50;
+    magnifyingGlass3.draw(ctx);
   }
 
   // Update particles speed from slider
@@ -621,6 +763,15 @@ function update() {
     if (elementVisibility.prism2 && prism2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const clonedParticles = particle.refract(prism2.angle);
+      if (clonedParticles) {
+        newParticles.push(...clonedParticles);
+        return false;
+      }
+    }
+    
+    if (elementVisibility.prism3 && prism3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const clonedParticles = particle.refract(prism3.angle);
       if (clonedParticles) {
         newParticles.push(...clonedParticles);
         return false;
@@ -658,6 +809,34 @@ function update() {
     if (elementVisibility.mirrorDome2 && mirrorDome2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = mirrorDome2.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        // Removed updateColorInfo call here
+        return false;
+      }
+    }
+    
+    if (elementVisibility.mirrorDome3 && mirrorDome3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = mirrorDome3.reflect(particle);
       if (result.decompose) {
         result.colors.forEach((colorInfo) => {
           const clonedParticle = new ColorParticle(
@@ -739,6 +918,34 @@ function update() {
       }
     }
     
+    if (elementVisibility.rectMirror3 && rectangularMirror3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = rectangularMirror3.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        // Removed updateColorInfo call here
+        return false;
+      }
+    }
+    
     if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = triangularMirror.reflect(particle);
@@ -795,6 +1002,34 @@ function update() {
       }
     }
     
+    if (elementVisibility.triangularMirror3 && triangularMirror3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = triangularMirror3.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        // Removed updateColorInfo call here
+        return false;
+      }
+    }
+    
     if (elementVisibility.wall && wall.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       particle.velocity.x = 0;
@@ -819,6 +1054,18 @@ function update() {
       }
     }
     
+    if (elementVisibility.wall3 && wall3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
     if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       particle.velocity.x = 0;
@@ -832,6 +1079,18 @@ function update() {
     }
     
     if (elementVisibility.segmentedWall2 && segmentedWall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.segmentedWall3 && segmentedWall3.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       particle.velocity.x = 0;
       particle.velocity.y = 0;
@@ -885,6 +1144,27 @@ function update() {
       }
     }
     
+    if (elementVisibility.coloredWall3 && coloredWall3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const interaction = coloredWall3.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall3.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = magnifyingGlass.handleParticle(particle);
@@ -910,6 +1190,28 @@ function update() {
     if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = magnifyingGlass2.handleParticle(particle);
+
+      if (result.remove) {
+        return false;
+      }
+
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
+    }
+    
+    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = magnifyingGlass3.handleParticle(particle);
 
       if (result.remove) {
         return false;
@@ -968,6 +1270,10 @@ function update() {
   
   if (elementVisibility.lightSource2 && Math.random() < 0.95) {
     createParticles(lightSource2, document.querySelector('#light2Controls .intensity-slider'), document.querySelector('#light2Controls .speed-slider'), document.querySelector('#light2Controls .direction-slider'));
+  }
+  
+  if (elementVisibility.lightSource3 && Math.random() < 0.95) {
+    createParticles(lightSource3, document.querySelector('#light3Controls .intensity-slider'), document.querySelector('#light3Controls .speed-slider'), document.querySelector('#light3Controls .direction-slider'));
   }
 
   requestAnimationFrame(update);
@@ -1071,6 +1377,53 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - triangularMirror2.y;
   }
   
+  if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
+    isDraggingPrism3 = true;
+    dragOffset.x = point.x - prism3.x;
+    dragOffset.y = point.y - prism3.y;
+  }
+  
+  if (elementVisibility.lightSource3) {
+    const dx = point.x - lightSource3.x;
+    const dy = point.y - lightSource3.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance < lightSource3.radius * 2) {
+      isDraggingLight3 = true;
+      dragOffset.x = point.x - lightSource3.x;
+      dragOffset.y = point.y - lightSource3.y;
+    }
+  }
+  
+  if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
+    isDraggingWall3 = true;
+    dragOffset.x = point.x - wall3.x;
+    dragOffset.y = point.y - wall3.y;
+  }
+  
+  if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
+    isDraggingMirror3 = true;
+    dragOffset.x = point.x - mirrorDome3.x;
+    dragOffset.y = point.y - mirrorDome3.y;
+  }
+  
+  if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
+    isDraggingRectMirror3 = true;
+    dragOffset.x = point.x - rectangularMirror3.x;
+    dragOffset.y = point.y - rectangularMirror3.y;
+  }
+  
+  if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
+    isDraggingSegmentedWall3 = true;
+    dragOffset.x = point.x - segmentedWall3.x;
+    dragOffset.y = point.y - segmentedWall3.y;
+  }
+  
+  if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
+    isDraggingTriangularMirror3 = true;
+    dragOffset.x = point.x - triangularMirror3.x;
+    dragOffset.y = point.y - triangularMirror3.y;
+  }
+  
   if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
     isDraggingColoredWall = true;
     dragOffset.x = point.x - coloredWall.x;
@@ -1083,6 +1436,12 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - coloredWall2.y;
   }
   
+  if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
+    isDraggingColoredWall3 = true;
+    dragOffset.x = point.x - coloredWall3.x;
+    dragOffset.y = point.y - coloredWall3.y;
+  }
+  
   if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
     isDraggingMagnifyingGlass = true;
     dragOffset.x = point.x - magnifyingGlass.x;
@@ -1093,6 +1452,12 @@ canvas.addEventListener('mousedown', (e) => {
     isDraggingMagnifyingGlass2 = true;
     dragOffset.x = point.x - magnifyingGlass2.x;
     dragOffset.y = point.y - magnifyingGlass2.y;
+  }
+  
+  if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
+    isDraggingMagnifyingGlass3 = true;
+    dragOffset.x = point.x - magnifyingGlass3.x;
+    dragOffset.y = point.y - magnifyingGlass3.y;
   }
   
   updateCursor(point.x, point.y);
@@ -1171,6 +1536,41 @@ canvas.addEventListener('mousemove', (e) => {
     triangularMirror2.y = point.y - dragOffset.y;
   }
   
+  if (isDraggingPrism3) {
+    prism3.x = point.x - dragOffset.x;
+    prism3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingLight3) {
+    lightSource3.x = point.x - dragOffset.x;
+    lightSource3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingWall3) {
+    wall3.x = point.x - dragOffset.x;
+    wall3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingMirror3) {
+    mirrorDome3.x = point.x - dragOffset.x;
+    mirrorDome3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingRectMirror3) {
+    rectangularMirror3.x = point.x - dragOffset.x;
+    rectangularMirror3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingSegmentedWall3) {
+    segmentedWall3.x = point.x - dragOffset.x;
+    segmentedWall3.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingTriangularMirror3) {
+    triangularMirror3.x = point.x - dragOffset.x;
+    triangularMirror3.y = point.y - dragOffset.y;
+  }
+  
   if (isDraggingColoredWall) {
     coloredWall.x = point.x - dragOffset.x;
     coloredWall.y = point.y - dragOffset.y;
@@ -1181,6 +1581,11 @@ canvas.addEventListener('mousemove', (e) => {
     coloredWall2.y = point.y - dragOffset.y;
   }
   
+  if (isDraggingColoredWall3) {
+    coloredWall3.x = point.x - dragOffset.x;
+    coloredWall3.y = point.y - dragOffset.y;
+  }
+  
   if (isDraggingMagnifyingGlass) {
     magnifyingGlass.x = point.x - dragOffset.x;
     magnifyingGlass.y = point.y - dragOffset.y;
@@ -1189,6 +1594,11 @@ canvas.addEventListener('mousemove', (e) => {
   if (isDraggingMagnifyingGlass2) {
     magnifyingGlass2.x = point.x - dragOffset.x;
     magnifyingGlass2.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingMagnifyingGlass3) {
+    magnifyingGlass3.x = point.x - dragOffset.x;
+    magnifyingGlass3.y = point.y - dragOffset.y;
   }
   
   updateCursor(point.x, point.y);
@@ -1209,10 +1619,19 @@ canvas.addEventListener('mouseup', () => {
   isDraggingSegmentedWall2 = false;
   isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
+  isDraggingPrism3 = false;
+  isDraggingLight3 = false;
+  isDraggingWall3 = false;
+  isDraggingMirror3 = false;
+  isDraggingRectMirror3 = false;
+  isDraggingSegmentedWall3 = false;
+  isDraggingTriangularMirror3 = false;
   isDraggingColoredWall = false;
   isDraggingColoredWall2 = false;
+  isDraggingColoredWall3 = false;
   isDraggingMagnifyingGlass = false;
   isDraggingMagnifyingGlass2 = false;
+  isDraggingMagnifyingGlass3 = false;
   updateCursor(0, 0);
 });
 
@@ -1232,10 +1651,19 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingSegmentedWall2 = false;
   isDraggingTriangularMirror = false;
   isDraggingTriangularMirror2 = false;
+  isDraggingPrism3 = false;
+  isDraggingLight3 = false;
+  isDraggingWall3 = false;
+  isDraggingMirror3 = false;
+  isDraggingRectMirror3 = false;
+  isDraggingSegmentedWall3 = false;
+  isDraggingTriangularMirror3 = false;
   isDraggingColoredWall = false;
   isDraggingColoredWall2 = false;
+  isDraggingColoredWall3 = false;
   isDraggingMagnifyingGlass = false;
   isDraggingMagnifyingGlass2 = false;
+  isDraggingMagnifyingGlass3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -1265,9 +1693,21 @@ function updateCursor(x, y) {
   const isMagnifyingGlassHovered = elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(x, y);
   const isMagnifyingGlass2Hovered = elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2) {
+  const isPrism3Hovered = elementVisibility.prism3 && prism3.containsPoint(x, y);
+  const dx3 = x - lightSource3.x;
+  const dy3 = y - lightSource3.y;
+  const isLight3Hovered = elementVisibility.lightSource3 && Math.sqrt(dx3 * dx3 + dy3 * dy3) < lightSource3.radius * 2;
+  const isWall3Hovered = elementVisibility.wall3 && wall3.containsPoint(x, y);
+  const isMirror3Hovered = elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(x, y);
+  const isRectMirror3Hovered = elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(x, y);
+  const isSegmentedWall3Hovered = elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(x, y);
+  const isTriangularMirror3Hovered = elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(x, y);
+  const isColoredWall3Hovered = elementVisibility.coloredWall3 && coloredWall3.containsPoint(x, y);
+  const isMagnifyingGlass3Hovered = elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(x, y);
+  
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingPrism3 || isDraggingLight3 || isDraggingWall3 || isDraggingMirror3 || isDraggingRectMirror3 || isDraggingSegmentedWall3 || isDraggingTriangularMirror3 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';

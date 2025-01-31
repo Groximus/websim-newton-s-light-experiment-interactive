@@ -200,6 +200,91 @@
         <input type="range" class="size-slider" min="20" max="200" value="50">
       </div>
     </div>
+
+    <div id="light3Controls" class="popup-controls light-controls hidden">
+      <h3>Light Source 3</h3>
+      <div class="slider-group">
+        <label>Direction <span class="value direction-value">0</span>°</label>
+        <input type="range" class="direction-slider" min="0" max="360" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Intensity <span class="value intensity-value">30</span></label>
+        <input type="range" class="intensity-slider" min="0" max="100" value="30">
+      </div>
+      <div class="slider-group">
+        <label>Speed <span class="value speed-value">90</span></label>
+        <input type="range" class="speed-slider" min="10" max="275" value="90">
+      </div>
+    </div>
+
+    <div id="prism3Controls" class="popup-controls prism-controls hidden">
+      <h3>Prism 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">45</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="45">
+      </div>
+    </div>
+
+    <div id="wall3Controls" class="popup-controls wall-controls hidden">
+      <h3>Wall 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <div id="mirrorDome3Controls" class="popup-controls mirror-dome-controls hidden">
+      <h3>Mirror Dome 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+    </div>
+
+    <div id="rectMirror3Controls" class="popup-controls rect-mirror-controls hidden">
+      <h3>Rectangular Mirror 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">15</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <div id="segmentedWall3Controls" class="popup-controls segmented-wall-controls hidden">
+      <h3>Segmented Wall 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="0">
+      </div>
+    </div>
+
+    <div id="triangularMirror3Controls" class="popup-controls triangular-mirror-controls hidden">
+      <h3>Triangular Mirror 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">15</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="15">
+      </div>
+    </div>
+
+    <div id="coloredWall3Controls" class="popup-controls colored-wall-controls hidden">
+      <h3>Colored Wall 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">90</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="360" value="90">
+      </div>
+      <div class="color-picker-group">
+        <label>Color</label>
+        <input type="color" class="color-picker" value="#FF0000">
+      </div>
+    </div>
+
+    <div id="magnifyingGlass3Controls" class="popup-controls magnifying-glass-controls hidden">
+      <h3>Magnifying Glass 3</h3>
+      <div class="slider-group">
+        <label>Size <span class="value">50</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
   </div>
 
   <div class="elements-container">
@@ -214,12 +299,20 @@
         <label for="lightSource2Toggle">Light Source 2</label>
       </div>
       <div class="element-toggle">
+        <input type="checkbox" id="lightSource3Toggle">
+        <label for="lightSource3Toggle">Light Source 3</label>
+      </div>
+      <div class="element-toggle">
         <input type="checkbox" id="prismToggle" checked>
         <label for="prismToggle">Prism</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="prism2Toggle">
         <label for="prism2Toggle">Prism 2</label>
+      </div>
+      <div class="element-toggle">
+        <input type="checkbox" id="prism3Toggle">
+        <label for="prism3Toggle">Prism 3</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="wallToggle" checked>
@@ -230,12 +323,20 @@
         <label for="wall2Toggle">Wall 2</label>
       </div>
       <div class="element-toggle">
+        <input type="checkbox" id="wall3Toggle">
+        <label for="wall3Toggle">Wall 3</label>
+      </div>
+      <div class="element-toggle">
         <input type="checkbox" id="mirrorDomeToggle" checked>
         <label for="mirrorDomeToggle">Mirror Dome</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="mirrorDome2Toggle">
         <label for="mirrorDome2Toggle">Mirror Dome 2</label>
+      </div>
+      <div class="element-toggle">
+        <input type="checkbox" id="mirrorDome3Toggle">
+        <label for="mirrorDome3Toggle">Mirror Dome 3</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="rectMirrorToggle" checked>
@@ -246,12 +347,20 @@
         <label for="rectMirror2Toggle">Rectangular Mirror 2</label>
       </div>
       <div class="element-toggle">
+        <input type="checkbox" id="rectMirror3Toggle">
+        <label for="rectMirror3Toggle">Rectangular Mirror 3</label>
+      </div>
+      <div class="element-toggle">
         <input type="checkbox" id="segmentedWallToggle" checked>
         <label for="segmentedWallToggle">Segmented Wall</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="segmentedWall2Toggle">
         <label for="segmentedWall2Toggle">Segmented Wall 2</label>
+      </div>
+      <div class="element-toggle">
+        <input type="checkbox" id="segmentedWall3Toggle">
+        <label for="segmentedWall3Toggle">Segmented Wall 3</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="triangularMirrorToggle" checked>
@@ -262,6 +371,10 @@
         <label for="triangularMirror2Toggle">Triangular Mirror 2</label>
       </div>
       <div class="element-toggle">
+        <input type="checkbox" id="triangularMirror3Toggle">
+        <label for="triangularMirror3Toggle">Triangular Mirror 3</label>
+      </div>
+      <div class="element-toggle">
         <input type="checkbox" id="coloredWallToggle" checked>
         <label for="coloredWallToggle">Colored Wall</label>
       </div>
@@ -270,12 +383,20 @@
         <label for="coloredWall2Toggle">Colored Wall 2</label>
       </div>
       <div class="element-toggle">
+        <input type="checkbox" id="coloredWall3Toggle">
+        <label for="coloredWall3Toggle">Colored Wall 3</label>
+      </div>
+      <div class="element-toggle">
         <input type="checkbox" id="magnifyingGlassToggle" checked>
         <label for="magnifyingGlassToggle">Magnifying Glass</label>
       </div>
       <div class="element-toggle">
         <input type="checkbox" id="magnifyingGlass2Toggle">
         <label for="magnifyingGlass2Toggle">Magnifying Glass 2</label>
+      </div>
+      <div class="element-toggle">
+        <input type="checkbox" id="magnifyingGlass3Toggle">
+        <label for="magnifyingGlass3Toggle">Magnifying Glass 3</label>
       </div>
     </div>
   </div>
