@@ -1316,5 +1316,22 @@ if (toggleControlsBtn && controlsPanel && experimentArea) {
   });
 }
 
+// Elements menu toggle
+const elementsBtn = document.getElementById('elementsBtn');
+const elementsMenu = document.querySelector('.elements-menu');
+
+if (elementsBtn) {
+  elementsBtn.addEventListener('click', () => {
+    elementsMenu.classList.toggle('hidden');
+  });
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+  if (!elementsMenu.contains(e.target) && e.target !== elementsBtn) {
+    elementsMenu.classList.add('hidden');
+  }
+});
+
 // Start simulation
 update();
