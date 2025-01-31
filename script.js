@@ -17,19 +17,12 @@ engine.world.gravity.y = 0;
 
 // Setup canvas size
 function resizeCanvas() {
-  const controlsPanel = document.querySelector('.controls');
   canvas.width = canvas.parentElement.clientWidth;
-  canvas.height = controlsPanel.classList.contains('hidden') ? 
-    canvas.parentElement.clientHeight : 
-    canvas.parentElement.clientHeight - controlsPanel.offsetHeight;
+  canvas.height = canvas.parentElement.clientHeight;
   trailCanvas.width = canvas.width;
   trailCanvas.height = canvas.height;
 }
-
-// Wait for DOM to be loaded before initial resize
-document.addEventListener('DOMContentLoaded', () => {
-  resizeCanvas();
-});
+resizeCanvas();
 
 // Add resize handling for drag and drop
 let previousWidth = canvas.width;
@@ -360,14 +353,6 @@ coloredWallColorPicker.addEventListener('input', (e) => {
 coloredWall2ColorPicker.addEventListener('input', (e) => {
   coloredWall2.color = e.target.value;
   coloredWall2.wavelength = coloredWall2.getWavelengthFromColor(e.target.value);
-});
-
-const controlsToggle = document.getElementById('controlsToggle');
-const controlsPanel = document.querySelector('.controls');
-
-controlsToggle.addEventListener('click', () => {
-  controlsPanel.classList.toggle('hidden');
-  controlsToggle.classList.toggle('hidden');
 });
 
 function update() {
@@ -1194,6 +1179,27 @@ fullscreenBtn.addEventListener('click', () => {
 // Update canvas size when entering/exiting fullscreen
 document.addEventListener('fullscreenchange', () => {
   resizeCanvas();
+});
+
+// Add controls toggle functionality
+const toggleControlsBtn = document.getElementById('toggleControlsBtn');
+const controlsPanel = document.querySelector('.controls');
+const experimentArea = document.querySelector('.experiment-area');
+
+toggleControlsBtn.addEventListener('click', () => {
+  controlsPanel.classList.toggle('hidden');
+  experimentArea.classList.toggle('expanded');
+  
+  if (controlsPanel.classList.contains('hidden')) {
+    toggleControlsBtn.textContent = '▼';
+    toggleControlsBtn.classList.add('controls-hidden');
+  } else {
+    toggleControlsBtn.textContent = '▲';
+    toggleControlsBtn.classList.remove('controls-hidden');
+  }
+  
+  // Trigger a resize event to update canvas size
+  window.dispatchEvent(new Event('resize'));
 });
 
 // Start simulation
