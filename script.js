@@ -157,6 +157,14 @@ const coloredWall3 = new ColoredWall(canvas.width - 150, canvas.height / 4 - 170
 const magnifyingGlass3 = new MagnifyingGlass(canvas.width - 350, canvas.height / 4 - 50);
 let particles = [];
 
+// Helper function to check if a point is near a light source
+function isNearLight(point, lightSource) {
+  const dx = point.x - lightSource.x;
+  const dy = point.y - lightSource.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  return distance < lightSource.radius * 2;
+}
+
 // Initialize dragging variables
 let isDraggingPrism = false;
 let isDraggingPrism2 = false;
