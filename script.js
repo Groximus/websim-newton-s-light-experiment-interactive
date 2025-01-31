@@ -178,6 +178,10 @@ const elementControls = {
   mirrorDome2: document.querySelector('#mirrorDome2Controls'),
   rectMirror: document.querySelector('#rectMirrorControls'),
   rectMirror2: document.querySelector('#rectMirror2Controls'),
+  segmentedWall: document.querySelector('#segmentedWallControls'),
+  segmentedWall2: document.querySelector('#segmentedWall2Controls'),
+  triangularMirror: document.querySelector('#triangularMirrorControls'),
+  triangularMirror2: document.querySelector('#triangularMirror2Controls'),
   coloredWall: document.querySelector('#coloredWallControls'),
   coloredWall2: document.querySelector('#coloredWall2Controls'),
   magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
@@ -381,6 +385,14 @@ canvas.addEventListener('click', (e) => {
     showControls(rectangularMirror, elementControls.rectMirror, e);
   } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
     showControls(rectangularMirror2, elementControls.rectMirror2, e);
+  } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
+    showControls(segmentedWall, elementControls.segmentedWall, e);
+  } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
+    showControls(segmentedWall2, elementControls.segmentedWall2, e);
+  } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
+    showControls(triangularMirror, elementControls.triangularMirror, e);
+  } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
+    showControls(triangularMirror2, elementControls.triangularMirror2, e);
   } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
     showControls(coloredWall, elementControls.coloredWall, e);
   } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {

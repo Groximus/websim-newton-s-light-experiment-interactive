@@ -343,3 +343,17 @@ label {
 .popup-controls {
   pointer-events: auto;
 }
+
+.triangular-mirror-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.segmented-wall-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
