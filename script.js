@@ -219,22 +219,22 @@ function initializeControls() {
       if (directionSlider) {
         directionSlider.addEventListener('input', (e) => {
           element.angle = parseInt(e.target.value);
-          const label = control.querySelector('label .value');
-          if (label) label.textContent = e.target.value + '°';
+          const directionLabel = control.querySelector('.direction-value');
+          if (directionLabel) directionLabel.textContent = e.target.value + '°';
         });
       }
       
       if (intensitySlider) {
         intensitySlider.addEventListener('input', (e) => {
-          const label = control.querySelector('label .value');
-          if (label) label.textContent = e.target.value;
+          const intensityLabel = control.querySelector('.intensity-value');
+          if (intensityLabel) intensityLabel.textContent = e.target.value;
         });
       }
       
       if (speedSlider) {
         speedSlider.addEventListener('input', (e) => {
-          const label = control.querySelector('label .value');
-          if (label) label.textContent = e.target.value;
+          const speedLabel = control.querySelector('.speed-value');
+          if (speedLabel) speedLabel.textContent = e.target.value;
         });
       }
     }
