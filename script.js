@@ -1974,5 +1974,483 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Add touch event handlers for mobile
+function isMobile() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+if (isMobile()) {
+  let touchStartTime = 0;
+  let initialTouchX = 0;
+  let initialTouchY = 0;
+  const TOUCH_MOVE_THRESHOLD = 10; // pixels
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault(); // Prevent scrolling when touching the canvas
+    const touch = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    const point = {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+    
+    touchStartTime = performance.now();
+    initialTouchX = point.x;
+    initialTouchY = point.y;
+    mouseDownTime = performance.now();
+    isDragging = false;
+
+    // Same checks as in mousedown event
+    if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
+      isDraggingPrism = true;
+      dragOffset.x = point.x - prism.x;
+      dragOffset.y = point.y - prism.y;
+    }
+    
+    if (elementVisibility.lightSource) {
+      const dx = point.x - lightSource.x;
+      const dy = point.y - lightSource.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < lightSource.radius * 2) {
+        isDraggingLight = true;
+        dragOffset.x = point.x - lightSource.x;
+        dragOffset.y = point.y - lightSource.y;
+      }
+    }
+    
+    if (elementVisibility.lightSource2) {
+      const dx = point.x - lightSource2.x;
+      const dy = point.y - lightSource2.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < lightSource2.radius * 2) {
+        isDraggingLight2 = true;
+        dragOffset.x = point.x - lightSource2.x;
+        dragOffset.y = point.y - lightSource2.y;
+      }
+    }
+    
+    if (elementVisibility.lightSource3) {
+      const dx = point.x - lightSource3.x;
+      const dy = point.y - lightSource3.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < lightSource3.radius * 2) {
+        isDraggingLight3 = true;
+        dragOffset.x = point.x - lightSource3.x;
+        dragOffset.y = point.y - lightSource3.y;
+      }
+    }
+    
+    if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
+      isDraggingWall = true;
+      dragOffset.x = point.x - wall.x;
+      dragOffset.y = point.y - wall.y;
+    }
+    
+    if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
+      isDraggingWall2 = true;
+      dragOffset.x = point.x - wall2.x;
+      dragOffset.y = point.y - wall2.y;
+    }
+    
+    if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
+      isDraggingWall3 = true;
+      dragOffset.x = point.x - wall3.x;
+      dragOffset.y = point.y - wall3.y;
+    }
+    
+    if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
+      isDraggingMirror = true;
+      dragOffset.x = point.x - mirrorDome.x;
+      dragOffset.y = point.y - mirrorDome.y;
+    }
+    
+    if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
+      isDraggingMirror2 = true;
+      dragOffset.x = point.x - mirrorDome2.x;
+      dragOffset.y = point.y - mirrorDome2.y;
+    }
+    
+    if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
+      isDraggingMirror3 = true;
+      dragOffset.x = point.x - mirrorDome3.x;
+      dragOffset.y = point.y - mirrorDome3.y;
+    }
+    
+    if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
+      isDraggingRectMirror = true;
+      dragOffset.x = point.x - rectangularMirror.x;
+      dragOffset.y = point.y - rectangularMirror.y;
+    }
+    
+    if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
+      isDraggingRectMirror2 = true;
+      dragOffset.x = point.x - rectangularMirror2.x;
+      dragOffset.y = point.y - rectangularMirror2.y;
+    }
+    
+    if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
+      isDraggingRectMirror3 = true;
+      dragOffset.x = point.x - rectangularMirror3.x;
+      dragOffset.y = point.y - rectangularMirror3.y;
+    }
+    
+    if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
+      isDraggingSegmentedWall = true;
+      dragOffset.x = point.x - segmentedWall.x;
+      dragOffset.y = point.y - segmentedWall.y;
+    }
+    
+    if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
+      isDraggingSegmentedWall2 = true;
+      dragOffset.x = point.x - segmentedWall2.x;
+      dragOffset.y = point.y - segmentedWall2.y;
+    }
+    
+    if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
+      isDraggingSegmentedWall3 = true;
+      dragOffset.x = point.x - segmentedWall3.x;
+      dragOffset.y = point.y - segmentedWall3.y;
+    }
+    
+    if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
+      isDraggingTriangularMirror = true;
+      dragOffset.x = point.x - triangularMirror.x;
+      dragOffset.y = point.y - triangularMirror.y;
+    }
+    
+    if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
+      isDraggingTriangularMirror2 = true;
+      dragOffset.x = point.x - triangularMirror2.x;
+      dragOffset.y = point.y - triangularMirror2.y;
+    }
+    
+    if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
+      isDraggingTriangularMirror3 = true;
+      dragOffset.x = point.x - triangularMirror3.x;
+      dragOffset.y = point.y - triangularMirror3.y;
+    }
+    
+    if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
+      isDraggingPrism = true;
+      dragOffset.x = point.x - prism.x;
+      dragOffset.y = point.y - prism.y;
+    }
+    
+    if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
+      isDraggingPrism2 = true;
+      dragOffset.x = point.x - prism2.x;
+      dragOffset.y = point.y - prism2.y;
+    }
+    
+    if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
+      isDraggingPrism3 = true;
+      dragOffset.x = point.x - prism3.x;
+      dragOffset.y = point.y - prism3.y;
+    }
+    
+    if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
+      isDraggingColoredWall = true;
+      dragOffset.x = point.x - coloredWall.x;
+      dragOffset.y = point.y - coloredWall.y;
+    }
+    
+    if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
+      isDraggingColoredWall2 = true;
+      dragOffset.x = point.x - coloredWall2.x;
+      dragOffset.y = point.y - coloredWall2.y;
+    }
+    
+    if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
+      isDraggingColoredWall3 = true;
+      dragOffset.x = point.x - coloredWall3.x;
+      dragOffset.y = point.y - coloredWall3.y;
+    }
+    
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+      isDraggingMagnifyingGlass = true;
+      dragOffset.x = point.x - magnifyingGlass.x;
+      dragOffset.y = point.y - magnifyingGlass.y;
+    }
+    
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
+      isDraggingMagnifyingGlass2 = true;
+      dragOffset.x = point.x - magnifyingGlass2.x;
+      dragOffset.y = point.y - magnifyingGlass2.y;
+    }
+    
+    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
+      isDraggingMagnifyingGlass3 = true;
+      dragOffset.x = point.x - magnifyingGlass3.x;
+      dragOffset.y = point.y - magnifyingGlass3.y;
+    }
+    
+    updateCursor(point.x, point.y);
+  });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    const point = {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+
+    // Check if touch has moved beyond threshold
+    const dx = point.x - initialTouchX;
+    const dy = point.y - initialTouchY;
+    if (Math.sqrt(dx * dx + dy * dy) > TOUCH_MOVE_THRESHOLD) {
+      isDragging = true;
+    }
+
+    // Update positions of dragged elements
+    if (isDraggingPrism) {
+      prism.x = point.x - dragOffset.x;
+      prism.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingLight) {
+      lightSource.x = point.x - dragOffset.x;
+      lightSource.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingLight2) {
+      lightSource2.x = point.x - dragOffset.x;
+      lightSource2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingLight3) {
+      lightSource3.x = point.x - dragOffset.x;
+      lightSource3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWall) {
+      wall.x = point.x - dragOffset.x;
+      wall.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWall2) {
+      wall2.x = point.x - dragOffset.x;
+      wall2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWall3) {
+      wall3.x = point.x - dragOffset.x;
+      wall3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMirror) {
+      mirrorDome.x = point.x - dragOffset.x;
+      mirrorDome.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMirror2) {
+      mirrorDome2.x = point.x - dragOffset.x;
+      mirrorDome2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMirror3) {
+      mirrorDome3.x = point.x - dragOffset.x;
+      mirrorDome3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingRectMirror) {
+      rectangularMirror.x = point.x - dragOffset.x;
+      rectangularMirror.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingRectMirror2) {
+      rectangularMirror2.x = point.x - dragOffset.x;
+      rectangularMirror2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingRectMirror3) {
+      rectangularMirror3.x = point.x - dragOffset.x;
+      rectangularMirror3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingSegmentedWall) {
+      segmentedWall.x = point.x - dragOffset.x;
+      segmentedWall.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingSegmentedWall2) {
+      segmentedWall2.x = point.x - dragOffset.x;
+      segmentedWall2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingSegmentedWall3) {
+      segmentedWall3.x = point.x - dragOffset.x;
+      segmentedWall3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingTriangularMirror) {
+      triangularMirror.x = point.x - dragOffset.x;
+      triangularMirror.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingTriangularMirror2) {
+      triangularMirror2.x = point.x - dragOffset.x;
+      triangularMirror2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingTriangularMirror3) {
+      triangularMirror3.x = point.x - dragOffset.x;
+      triangularMirror3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingPrism) {
+      prism.x = point.x - dragOffset.x;
+      prism.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingPrism2) {
+      prism2.x = point.x - dragOffset.x;
+      prism2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingPrism3) {
+      prism3.x = point.x - dragOffset.x;
+      prism3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingColoredWall) {
+      coloredWall.x = point.x - dragOffset.x;
+      coloredWall.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingColoredWall2) {
+      coloredWall2.x = point.x - dragOffset.x;
+      coloredWall2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingColoredWall3) {
+      coloredWall3.x = point.x - dragOffset.x;
+      coloredWall3.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMagnifyingGlass) {
+      magnifyingGlass.x = point.x - dragOffset.x;
+      magnifyingGlass.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMagnifyingGlass2) {
+      magnifyingGlass2.x = point.x - dragOffset.x;
+      magnifyingGlass2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingMagnifyingGlass3) {
+      magnifyingGlass3.x = point.x - dragOffset.x;
+      magnifyingGlass3.y = point.y - dragOffset.y;
+    }
+    
+    updateCursor(point.x, point.y);
+  });
+
+  canvas.addEventListener('touchend', (e) => {
+    const touch = e.changedTouches[0];
+    const rect = canvas.getBoundingClientRect();
+    const point = {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+
+    const timeSinceTouch = performance.now() - touchStartTime;
+
+    // Only handle tap (show controls) if it wasn't a drag and was a short press
+    if (!isDragging && timeSinceTouch < CLICK_THRESHOLD) {
+      // Check each element for taps
+      if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
+        showControls(lightSource, elementControls.light, e);
+      } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
+        showControls(lightSource2, elementControls.light2, e);
+      } else if (elementVisibility.lightSource3 && isNearLight(point, lightSource3)) {
+        showControls(lightSource3, elementControls.light3, e);
+      } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
+        showControls(prism, elementControls.prism, e);
+      } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
+        showControls(prism2, elementControls.prism2, e);
+      } else if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
+        showControls(prism3, elementControls.prism3, e);
+      } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
+        showControls(wall, elementControls.wall, e);
+      } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
+        showControls(wall2, elementControls.wall2, e);
+      } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
+        showControls(wall3, elementControls.wall3, e);
+      } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
+        showControls(mirrorDome, elementControls.mirrorDome, e);
+      } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
+        showControls(mirrorDome2, elementControls.mirrorDome2, e);
+      } else if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
+        showControls(mirrorDome3, elementControls.mirrorDome3, e);
+      } else if (elementVisibility.rectMirror && rectangularMirror.containsPoint(point.x, point.y)) {
+        showControls(rectangularMirror, elementControls.rectMirror, e);
+      } else if (elementVisibility.rectMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
+        showControls(rectangularMirror2, elementControls.rectMirror2, e);
+      } else if (elementVisibility.rectMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
+        showControls(rectangularMirror3, elementControls.rectMirror3, e);
+      } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
+        showControls(segmentedWall, elementControls.segmentedWall, e);
+      } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
+        showControls(segmentedWall2, elementControls.segmentedWall2, e);
+      } else if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
+        showControls(segmentedWall3, elementControls.segmentedWall3, e);
+      } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
+        showControls(triangularMirror, elementControls.triangularMirror, e);
+      } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
+        showControls(triangularMirror2, elementControls.triangularMirror2, e);
+      } else if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
+        showControls(triangularMirror3, elementControls.triangularMirror3, e);
+      } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
+        showControls(coloredWall, elementControls.coloredWall, e);
+      } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
+        showControls(coloredWall2, elementControls.coloredWall2, e);
+      } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
+        showControls(coloredWall3, elementControls.coloredWall3, e);
+      } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+        showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
+      } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
+        showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
+      } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
+        showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
+      } else {
+        hideAllControls();
+      }
+    }
+
+    // Reset all dragging states
+    isDraggingPrism = false;
+    isDraggingLight = false;
+    isDraggingLight2 = false;
+    isDraggingLight3 = false;
+    isDraggingWall = false;
+    isDraggingWall2 = false;
+    isDraggingWall3 = false;
+    isDraggingMirror = false;
+    isDraggingMirror2 = false;
+    isDraggingMirror3 = false;
+    isDraggingRectMirror = false;
+    isDraggingRectMirror2 = false;
+    isDraggingRectMirror3 = false;
+    isDraggingSegmentedWall = false;
+    isDraggingSegmentedWall2 = false;
+    isDraggingSegmentedWall3 = false;
+    isDraggingTriangularMirror = false;
+    isDraggingTriangularMirror2 = false;
+    isDraggingTriangularMirror3 = false;
+    isDraggingPrism2 = false;
+    isDraggingPrism3 = false;
+    isDraggingColoredWall = false;
+    isDraggingColoredWall2 = false;
+    isDraggingColoredWall3 = false;
+    isDraggingMagnifyingGlass = false;
+    isDraggingMagnifyingGlass2 = false;
+    isDraggingMagnifyingGlass3 = false;
+    
+    updateCursor(point.x, point.y);
+  });
+}
+
 // Start simulation
 update();
