@@ -371,6 +371,7 @@ const coloredWall2AngleSlider = document.getElementById('coloredWall2AngleSlider
 const coloredWall2ColorPicker = document.getElementById('coloredWall2ColorPicker');
 const magnifyingGlassAngleSlider = document.getElementById('magnifyingGlassAngleSlider');
 const magnifyingGlassAngleSlider2 = document.getElementById('magnifyingGlassAngleSlider2');
+const trailToggle = document.getElementById('trailToggle');
 
 // Elements menu toggle
 const elementsBtn = document.getElementById('elementsBtn');
