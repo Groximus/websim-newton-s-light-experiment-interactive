@@ -34,17 +34,7 @@ export class ColorParticle {
   }
 
   update() {
-    if (this.isRefracted) {
-      this.velocity.y += this.gravity;
-    }
-
-    const currentAngle = Math.atan2(this.velocity.y, this.velocity.x);
-    this.velocity.x = this.speed * Math.cos(currentAngle);
-    this.velocity.y = this.speed * Math.sin(currentAngle);
-
-    if (this.isRefracted) {
-      this.velocity.y += this.gravity;
-    }
+    this.velocity.y += this.gravity;
 
     this.x += this.velocity.x;
     this.y += this.velocity.y;
