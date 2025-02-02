@@ -115,10 +115,6 @@ window.addEventListener('resize', () => {
   
   waterTube.x *= widthRatio;
   waterTube.y *= heightRatio;
-  waterTube2.x *= widthRatio;
-  waterTube2.y *= heightRatio;
-  waterTube3.x *= widthRatio;
-  waterTube3.y *= heightRatio;
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -163,9 +159,7 @@ const segmentedWall3 = new SegmentedWall(canvas.width - 90, canvas.height / 4);
 const triangularMirror3 = new TriangularMirror(canvas.width - 200, canvas.height / 4 - 150);
 const coloredWall3 = new ColoredWall(canvas.width - 150, canvas.height / 4 - 170);
 const magnifyingGlass3 = new MagnifyingGlass(canvas.width - 350, canvas.height / 4 - 50);
-const waterTube = new WaterTube(canvas.width - 300, canvas.height / 2);
-const waterTube2 = new WaterTube(canvas.width - 350, canvas.height / 3);
-const waterTube3 = new WaterTube(canvas.width - 400, canvas.height / 4);
+const waterTube = new WaterTube(canvas.width / 2, canvas.height / 2, 100, 200);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -205,8 +199,6 @@ let isDraggingTriangularMirror3 = false;
 let isDraggingColoredWall3 = false;
 let isDraggingMagnifyingGlass3 = false;
 let isDraggingWaterTube = false;
-let isDraggingWaterTube2 = false;
-let isDraggingWaterTube3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -244,9 +236,7 @@ const elementVisibility = {
   triangularMirror3: false,
   coloredWall3: false,
   magnifyingGlass3: false,
-  waterTube: true,
-  waterTube2: false,
-  waterTube3: false
+  waterTube: false,
 };
 
 // Initialize controls panels with null checks
@@ -279,8 +269,6 @@ const elementControls = {
   coloredWall3: document.querySelector('#coloredWall3Controls'),
   magnifyingGlass3: document.querySelector('#magnifyingGlass3Controls'),
   waterTube: document.querySelector('#waterTubeControls'),
-  waterTube2: document.querySelector('#waterTube2Controls'),
-  waterTube3: document.querySelector('#waterTube3Controls')
 };
 
 // Initialize sliders
@@ -563,40 +551,37 @@ function initializeControls() {
     }
   });
 
-  // For water tubes
-  Object.entries(elementControls).forEach(([key, control]) => {
-    if (key.startsWith('waterTube')) {
-      const element = key === 'waterTube' ? waterTube : 
-                     key === 'waterTube2' ? waterTube2 : waterTube3;
-      const rotationSlider = control.querySelector('.rotation-slider');
-      const widthSlider = control.querySelector('.width-slider');
-      const heightSlider = control.querySelector('.height-slider');
-      
-      if (rotationSlider) {
-        rotationSlider.addEventListener('input', (e) => {
-          element.angle = parseInt(e.target.value);
-          const rotationLabel = control.querySelector('.value');
-          if (rotationLabel) rotationLabel.textContent = e.target.value;
-        });
-      }
-      
-      if (widthSlider) {
-        widthSlider.addEventListener('input', (e) => {
-          element.width = parseInt(e.target.value);
-          const widthLabel = control.querySelector('.size-value');
-          if (widthLabel) widthLabel.textContent = e.target.value;
-        });
-      }
-      
-      if (heightSlider) {
-        heightSlider.addEventListener('input', (e) => {
-          element.height = parseInt(e.target.value);
-          const heightLabel = control.querySelector('.height-value');
-          if (heightLabel) heightLabel.textContent = e.target.value;
-        });
-      }
+  // Water Tube controls
+  if (elementControls.waterTube) {
+    const element = waterTube;
+    const rotationSlider = elementControls.waterTube.querySelector('.rotation-slider');
+    const widthSlider = elementControls.waterTube.querySelector('.width-slider');
+    const heightSlider = elementControls.waterTube.querySelector('.height-slider');
+
+    if (rotationSlider) {
+      rotationSlider.addEventListener('input', (e) => {
+        element.angle = parseInt(e.target.value);
+        const label = elementControls.waterTube.querySelector('label .value');
+        if (label) label.textContent = e.target.value;
+      });
     }
-  });
+
+    if (widthSlider) {
+      widthSlider.addEventListener('input', (e) => {
+        element.width = parseInt(e.target.value);
+        const widthLabel = elementControls.waterTube.querySelector('.size-value');
+        if (widthLabel) widthLabel.textContent = e.target.value;
+      });
+    }
+
+    if (heightSlider) {
+      heightSlider.addEventListener('input', (e) => {
+        element.height = parseInt(e.target.value);
+        const heightLabel = elementControls.waterTube.querySelector('.height-value');
+        if (heightLabel) heightLabel.textContent = e.target.value;
+      });
+    }
+  }
 }
 
 // Call initialization after DOM content is loaded
@@ -632,8 +617,6 @@ const toggleVisibility = {
   coloredWall3: document.getElementById('coloredWall3Toggle'),
   magnifyingGlass3: document.getElementById('magnifyingGlass3Toggle'),
   waterTube: document.getElementById('waterTubeToggle'),
-  waterTube2: document.getElementById('waterTube2Toggle'),
-  waterTube3: document.getElementById('waterTube3Toggle')
 };
 
 // Add visibility toggle event listeners
@@ -796,9 +779,6 @@ function update() {
   const magnifyingGlassAngleSlider = document.querySelector('#magnifyingGlassControls .size-slider');
   const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
   const magnifyingGlassAngleSlider3 = document.querySelector('#magnifyingGlass3Controls .size-slider');
-  const waterTubeAngleSlider = document.querySelector('#waterTubeControls .rotation-slider');
-  const waterTubeAngleSlider2 = document.querySelector('#waterTube2Controls .rotation-slider');
-  const waterTubeAngleSlider3 = document.querySelector('#waterTube3Controls .rotation-slider');
   
   // Draw first set of objects based on visibility with null checks for sliders
   if (elementVisibility.lightSource) {
@@ -932,20 +912,10 @@ function update() {
     magnifyingGlass3.radius = magnifyingGlassAngleSlider3 ? parseInt(magnifyingGlassAngleSlider3.value) : 50;
     magnifyingGlass3.draw(ctx);
   }
-  
+
   if (elementVisibility.waterTube) {
-    waterTube.angle = waterTubeAngleSlider ? waterTubeAngleSlider.value : 0;
+    waterTube.angle = waterTube.angle || 0;
     waterTube.draw(ctx);
-  }
-  
-  if (elementVisibility.waterTube2) {
-    waterTube2.angle = waterTubeAngleSlider2 ? waterTubeAngleSlider2.value : 0;
-    waterTube2.draw(ctx);
-  }
-  
-  if (elementVisibility.waterTube3) {
-    waterTube3.angle = waterTubeAngleSlider3 ? waterTubeAngleSlider3.value : 0;
-    waterTube3.draw(ctx);
   }
 
   // Update particles speed from slider
@@ -1441,18 +1411,14 @@ function update() {
     }
 
     if (elementVisibility.waterTube && waterTube.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      waterTube.handleParticle(particle);
-    }
-
-    if (elementVisibility.waterTube2 && waterTube2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      waterTube2.handleParticle(particle);
-    }
-
-    if (elementVisibility.waterTube3 && waterTube3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      waterTube3.handleParticle(particle);
+      if (!particle.inWaterTube) {
+        particle.inWaterTube = true;
+        particle.originalSpeed = particle.speed;
+        particle.speed *= 0.67;  // Slow down in water (adjust the factor as needed)
+      }
+    } else if (particle.inWaterTube) {
+      particle.speed = particle.originalSpeed;
+      particle.inWaterTube = false;
     }
 
     // Handle fading out
@@ -1692,18 +1658,6 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - waterTube.y;
   }
   
-  if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
-    isDraggingWaterTube2 = true;
-    dragOffset.x = point.x - waterTube2.x;
-    dragOffset.y = point.y - waterTube2.y;
-  }
-  
-  if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
-    isDraggingWaterTube3 = true;
-    dragOffset.x = point.x - waterTube3.x;
-    dragOffset.y = point.y - waterTube3.y;
-  }
-  
   updateCursor(point.x, point.y);
 });
 
@@ -1850,16 +1804,6 @@ canvas.addEventListener('mousemove', (e) => {
     waterTube.y = point.y - dragOffset.y;
   }
   
-  if (isDraggingWaterTube2) {
-    waterTube2.x = point.x - dragOffset.x;
-    waterTube2.y = point.y - dragOffset.y;
-  }
-  
-  if (isDraggingWaterTube3) {
-    waterTube3.x = point.x - dragOffset.x;
-    waterTube3.y = point.y - dragOffset.y;
-  }
-  
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -1870,7 +1814,7 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingTriangularMirror3 ||
       isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
-      isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3) {
+      isDraggingWaterTube) {
     isDragging = true;
   }
   
@@ -1940,10 +1884,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
     } else if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
       showControls(waterTube, elementControls.waterTube, e);
-    } else if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
-      showControls(waterTube2, elementControls.waterTube2, e);
-    } else if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
-      showControls(waterTube3, elementControls.waterTube3, e);
     } else {
       hideAllControls();
     }
@@ -1978,8 +1918,6 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingMagnifyingGlass2 = false;
   isDraggingMagnifyingGlass3 = false;
   isDraggingWaterTube = false;
-  isDraggingWaterTube2 = false;
-  isDraggingWaterTube3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -2014,8 +1952,6 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingMagnifyingGlass2 = false;
   isDraggingMagnifyingGlass3 = false;
   isDraggingWaterTube = false;
-  isDraggingWaterTube2 = false;
-  isDraggingWaterTube3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -2057,12 +1993,10 @@ function updateCursor(x, y) {
   const isColoredWall3Hovered = elementVisibility.coloredWall3 && coloredWall3.containsPoint(x, y);
   const isMagnifyingGlass3Hovered = elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(x, y);
   const isWaterTubeHovered = elementVisibility.waterTube && waterTube.containsPoint(x, y);
-  const isWaterTube2Hovered = elementVisibility.waterTube2 && waterTube2.containsPoint(x, y);
-  const isWaterTube3Hovered = elementVisibility.waterTube3 && waterTube3.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingPrism3 || isDraggingLight3 || isDraggingWall3 || isDraggingMirror3 || isDraggingRectMirror3 || isDraggingSegmentedWall3 || isDraggingTriangularMirror3 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 || isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3) {
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingPrism3 || isDraggingLight3 || isDraggingWall3 || isDraggingMirror3 || isDraggingRectMirror3 || isDraggingSegmentedWall3 || isDraggingTriangularMirror3 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 || isDraggingWaterTube) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -2344,18 +2278,6 @@ if (isMobile()) {
       dragOffset.y = point.y - waterTube.y;
     }
     
-    if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
-      isDraggingWaterTube2 = true;
-      dragOffset.x = point.x - waterTube2.x;
-      dragOffset.y = point.y - waterTube2.y;
-    }
-    
-    if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
-      isDraggingWaterTube3 = true;
-      dragOffset.x = point.x - waterTube3.x;
-      dragOffset.y = point.y - waterTube3.y;
-    }
-    
     updateCursor(point.x, point.y);
   });
 
@@ -2521,16 +2443,6 @@ if (isMobile()) {
       waterTube.y = point.y - dragOffset.y;
     }
     
-    if (isDraggingWaterTube2) {
-      waterTube2.x = point.x - dragOffset.x;
-      waterTube2.y = point.y - dragOffset.y;
-    }
-    
-    if (isDraggingWaterTube3) {
-      waterTube3.x = point.x - dragOffset.x;
-      waterTube3.y = point.y - dragOffset.y;
-    }
-    
     updateCursor(point.x, point.y);
   });
 
@@ -2603,10 +2515,6 @@ if (isMobile()) {
         showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
       } else if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
         showControls(waterTube, elementControls.waterTube, e);
-      } else if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
-        showControls(waterTube2, elementControls.waterTube2, e);
-      } else if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
-        showControls(waterTube3, elementControls.waterTube3, e);
       } else {
         hideAllControls();
       }
@@ -2641,8 +2549,6 @@ if (isMobile()) {
     isDraggingMagnifyingGlass2 = false;
     isDraggingMagnifyingGlass3 = false;
     isDraggingWaterTube = false;
-    isDraggingWaterTube2 = false;
-    isDraggingWaterTube3 = false;
     
     updateCursor(point.x, point.y);
   });

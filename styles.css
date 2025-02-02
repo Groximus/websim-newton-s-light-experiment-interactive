@@ -380,6 +380,10 @@ label {
   white-space: nowrap;
 }
 
+.water-tube-controls {
+  /* Add any specific styles for Water Tube controls here */
+}
+
 .instructions {
   position: fixed;
   top: 20px;
