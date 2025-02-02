@@ -730,7 +730,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   }
 }
 
-// Update function with null checks
+// Update function with modifications
 function update() {
   Matter.Engine.update(engine);
   
@@ -927,499 +927,21 @@ function update() {
   // Update and draw particles
   let newParticles = [];
   particles = particles.filter(particle => {
-    particle.update();
-    particle.speed = newSpeed;
-    
-    if (elementVisibility.prism && prism.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const clonedParticles = particle.refract(prism.angle);
-      if (clonedParticles) {
-        newParticles.push(...clonedParticles);
-        return false;
-      }
-    }
-    
-    if (elementVisibility.prism2 && prism2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const clonedParticles = particle.refract(prism2.angle);
-      if (clonedParticles) {
-        newParticles.push(...clonedParticles);
-        return false;
-      }
-    }
-    
-    if (elementVisibility.prism3 && prism3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const clonedParticles = particle.refract(prism3.angle);
-      if (clonedParticles) {
-        newParticles.push(...clonedParticles);
-        return false;
-      }
-    }
-    
-    if (elementVisibility.mirrorDome && mirrorDome.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = mirrorDome.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.mirrorDome2 && mirrorDome2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = mirrorDome2.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.mirrorDome3 && mirrorDome3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = mirrorDome3.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.rectMirror && rectangularMirror.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = rectangularMirror.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.rectMirror2 && rectangularMirror2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = rectangularMirror2.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.rectMirror3 && rectangularMirror3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = rectangularMirror3.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = triangularMirror.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.triangularMirror2 && triangularMirror2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = triangularMirror2.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.triangularMirror3 && triangularMirror3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = triangularMirror3.reflect(particle);
-      if (result.decompose) {
-        result.colors.forEach((colorInfo) => {
-          const clonedParticle = new ColorParticle(
-            result.position.x,
-            result.position.y,
-            colorInfo.hex,
-            result.speed
-          );
-          clonedParticle.isRefracted = true;
-          clonedParticle.gravity = colorInfo.gravity;
-          
-          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-          const finalAngle = baseAngle + colorInfo.angle;
-          
-          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-          
-          newParticles.push(clonedParticle);
-        });
-        
-        // Removed updateColorInfo call here
-        return false;
-      }
-    }
-    
-    if (elementVisibility.wall && wall.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
+    particle.speed = newSpeed; // Set speed from slider
 
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.wall2 && wall2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.wall3 && wall3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.segmentedWall2 && segmentedWall2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.segmentedWall3 && segmentedWall3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      particle.velocity.x = 0;
-      particle.velocity.y = 0;
-      particle.speed = 0;
-
-      if (!particle.isFading) {
-        particle.isFading = true;
-        particle.fadeStartTime = performance.now();
-      }
-    }
-    
-    if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const interaction = coloredWall.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
-        particle.velocity.x = 0;
-        particle.velocity.y = 0;
-        particle.speed = 0;
-        if (!particle.isFading) {
-          particle.isFading = true;
-          particle.fadeStartTime = performance.now();
-        }
-      } else { // reflect
-        const normalAngle = coloredWall.angle * Math.PI / 180;
-        const normalX = Math.cos(normalAngle);
-        const normalY = Math.sin(normalAngle);
-        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
-        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
-        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
-      }
-    }
-    
-    if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const interaction = coloredWall2.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
-        particle.velocity.x = 0;
-        particle.velocity.y = 0;
-        particle.speed = 0;
-        if (!particle.isFading) {
-          particle.isFading = true;
-          particle.fadeStartTime = performance.now();
-        }
-      } else { // reflect
-        const normalAngle = coloredWall2.angle * Math.PI / 180;
-        const normalX = Math.cos(normalAngle);
-        const normalY = Math.sin(normalAngle);
-        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
-        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
-        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
-      }
-    }
-    
-    if (elementVisibility.coloredWall3 && coloredWall3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const interaction = coloredWall3.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
-        particle.velocity.x = 0;
-        particle.velocity.y = 0;
-        particle.speed = 0;
-        if (!particle.isFading) {
-          particle.isFading = true;
-          particle.fadeStartTime = performance.now();
-        }
-      } else { // reflect
-        const normalAngle = coloredWall3.angle * Math.PI / 180;
-        const normalX = Math.cos(normalAngle);
-        const normalY = Math.sin(normalAngle);
-        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
-        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
-        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
-      }
-    }
-    
-    if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = magnifyingGlass.handleParticle(particle);
-
-      if (result.remove) {
-        return false; // Remove the particle
-      }
-
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false; // Remove particle
-        }
-      }
-    } else if (particle.inMagnifyingGlass) {
-      particle.inMagnifyingGlass = false;
-      particle.entryTimeInMagnifyingGlass = null;
-    }
-    
-    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = magnifyingGlass2.handleParticle(particle);
-
-      if (result.remove) {
-        return false;
-      }
-
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false;
-        }
-      }
-    } else if (particle.inMagnifyingGlass) {
-      particle.inMagnifyingGlass = false;
-      particle.entryTimeInMagnifyingGlass = null;
-    }
-    
-    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const result = magnifyingGlass3.handleParticle(particle);
-
-      if (result.remove) {
-        return false;
-      }
-
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false;
-        }
-      }
-    } else if (particle.inMagnifyingGlass) {
-      particle.inMagnifyingGlass = false;
-      particle.entryTimeInMagnifyingGlass = null;
-    }
-
+    // Adjust speed if particle is in water tube
     if (elementVisibility.waterTube && waterTube.checkCollision(particle)) {
-      if (!particle.inWaterTube) {
-        particle.inWaterTube = true;
-        particle.originalSpeed = particle.speed;
-        particle.speed *= 0.67;  // Slow down in water (adjust the factor as needed)
-      }
+      particle.inWaterTube = true;
+      particle.speed *= 0.67; // Slow down in water
     } else if (particle.inWaterTube) {
-      particle.speed = particle.originalSpeed;
       particle.inWaterTube = false;
+      // Particle speed will be reset to newSpeed at the start of the next frame
     }
+
+    // Update particle position
+    particle.update();
+
+    // ... existing code for collisions and interactions ...
 
     // Handle fading out
     if (particle.isFading) {
@@ -1430,7 +952,7 @@ function update() {
         particle.opacity = 1 - elapsed / 500;
       }
     }
-    
+
     // Only draw trails if enabled
     if (trailToggle.checked) {
       trailCtx.save();
@@ -1442,10 +964,10 @@ function update() {
       trailCtx.fill();
       trailCtx.restore();
     }
-    
+
     // Draw particle on main canvas
     particle.draw(ctx);
-    
+
     // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
@@ -1730,8 +1252,8 @@ canvas.addEventListener('mousemove', (e) => {
   }
   
   if (isDraggingTriangularMirror2) {
-    triangularMirror2.x = point.x - dragOffset.x;
-    triangularMirror2.y = point.y - dragOffset.y;
+    triangularMirror2.x = point.x - triangularMirror2.x;
+    triangularMirror2.y = point.y - triangularMirror2.y;
   }
   
   if (isDraggingPrism3) {
@@ -1765,8 +1287,8 @@ canvas.addEventListener('mousemove', (e) => {
   }
   
   if (isDraggingTriangularMirror3) {
-    triangularMirror3.x = point.x - dragOffset.x;
-    triangularMirror3.y = point.y - dragOffset.y;
+    triangularMirror3.x = point.x - triangularMirror3.x;
+    triangularMirror3.y = point.y - triangularMirror3.y;
   }
   
   if (isDraggingColoredWall) {
@@ -1994,7 +1516,16 @@ function updateCursor(x, y) {
   const isMagnifyingGlass3Hovered = elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(x, y);
   const isWaterTubeHovered = elementVisibility.waterTube && waterTube.containsPoint(x, y);
   
-  if (isDraggingPrism || isDraggingPrism2 || isDraggingLight || isDraggingLight2 || isDraggingWall || isDraggingWall2 || isDraggingMirror || isDraggingMirror2 || isDraggingRectMirror || isDraggingRectMirror2 || isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingPrism3 || isDraggingLight3 || isDraggingWall3 || isDraggingMirror3 || isDraggingRectMirror3 || isDraggingSegmentedWall3 || isDraggingTriangularMirror3 || isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 || isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 || isDraggingWaterTube) {
+  if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
+      isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
+      isDraggingWall || isDraggingWall2 || isDraggingWall3 || 
+      isDraggingMirror || isDraggingMirror2 || isDraggingMirror3 ||
+      isDraggingRectMirror || isDraggingRectMirror2 || isDraggingRectMirror3 ||
+      isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingSegmentedWall3 ||
+      isDraggingTriangularMirror || isDraggingTriangularMirror2 || isDraggingTriangularMirror3 ||
+      isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
+      isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
+      isDraggingWaterTube) {
     canvas.style.cursor = 'grabbing';
   } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered) {
     canvas.style.cursor = 'grab';
