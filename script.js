@@ -575,6 +575,7 @@ function initializeControls() {
       const rotationSlider = control.querySelector('.rotation-slider');
       const widthSlider = control.querySelector('.width-slider');
       const heightSlider = control.querySelector('.height-slider');
+      const densitySlider = control.querySelector('.density-slider');
 
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
@@ -597,6 +598,14 @@ function initializeControls() {
           element.height = parseInt(e.target.value);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
+        });
+      }
+
+      if (densitySlider) {
+        densitySlider.addEventListener('input', (e) => {
+          element.density = parseFloat(e.target.value);
+          const densityLabel = control.querySelector('.density-value');
+          if (densityLabel) densityLabel.textContent = e.target.value;
         });
       }
     }
