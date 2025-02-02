@@ -380,13 +380,6 @@ label {
   white-space: nowrap;
 }
 
-.water-tube-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
 .instructions {
   position: fixed;
   top: 20px;
