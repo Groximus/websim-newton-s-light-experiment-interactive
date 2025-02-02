@@ -312,6 +312,16 @@ function initializeControls() {
           if (speedLabel) speedLabel.textContent = e.target.value;
         });
       }
+      // Add height slider event listener
+      const heightSlider = control.querySelector('.height-slider');
+      if (heightSlider) {
+        heightSlider.addEventListener('input', (e) => {
+          const heightLabel = control.querySelector('.height-value');
+          if (heightLabel) {
+            heightLabel.textContent = e.target.value;
+          }
+        });
+      }
     }
     
     // Rotation controls for various elements
