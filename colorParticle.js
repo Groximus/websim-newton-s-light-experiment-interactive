@@ -1,5 +1,8 @@
 export class ColorParticle {
+  static nextId = 0;
+
   constructor(x, y, color, speed = 5) {
+    this.id = ColorParticle.nextId++;
     this.x = x;
     this.y = y;
     this.color = color;
