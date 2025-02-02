@@ -717,8 +717,8 @@ function updateControlPosition() {
 
 // Update control positions during animation
 const originalUpdate = update;
-update = function() {
-  originalUpdate();
+update = function(currentTime) {
+  originalUpdate(currentTime);
   updateControlPosition();
 };
 
@@ -752,7 +752,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 }
 
 // Update function with null checks
-function update() {
+function update(currentTime) {
   Matter.Engine.update(engine);
   
   // Clear main canvas
@@ -1469,13 +1469,13 @@ function update() {
   
   // Update particles with water tube effects
   if (elementVisibility.waterTube) {
-    waterTube.updateParticles(particles);
+    waterTube.updateParticles(particles, currentTime);
   }
   if (elementVisibility.waterTube2) {
-    waterTube2.updateParticles(particles);
+    waterTube2.updateParticles(particles, currentTime);
   }
   if (elementVisibility.waterTube3) {
-    waterTube3.updateParticles(particles);
+    waterTube3.updateParticles(particles, currentTime);
   }
   
   // Add the new colored particles
@@ -2652,4 +2652,4 @@ if (isMobile()) {
 }
 
 // Start simulation
-update();
+update(performance.now());

@@ -43,19 +43,30 @@ export class WaterTube {
     );
   }
 
-  updateParticles(particles) {
+  updateParticles(particles, currentTime) {
     for (let particle of particles) {
       if (this.checkCollision(particle)) {
         if (!this.particlesInside.has(particle)) {
-          // Store the original gravity of the particle
-          this.particlesInside.set(particle, particle.gravity);
-          // Double the gravity
-          particle.gravity *= 2;
+          // Particle just entered
+          this.particlesInside.set(particle, {
+            originalGravity: particle.gravity,
+            lastIncrementTime: currentTime
+          });
+        } else {
+          // Particle is already inside
+          const data = this.particlesInside.get(particle);
+          if (currentTime - data.lastIncrementTime >= 100) {
+            // Increase gravity by 0.1 every 100ms
+            particle.gravity += 0.1;
+            data.lastIncrementTime += 100;
+          }
         }
       } else {
         if (this.particlesInside.has(particle)) {
-          // Restore the original gravity
-          particle.gravity = this.particlesInside.get(particle);
+          // Particle just exited
+          const data = this.particlesInside.get(particle);
+          // Restore original gravity
+          particle.gravity = data.originalGravity;
           this.particlesInside.delete(particle);
         }
       }
