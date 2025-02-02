@@ -44,20 +44,18 @@ export class WaterTube {
   }
 
   updateParticles(particles) {
-    const currentTime = performance.now();
     for (let particle of particles) {
       if (this.checkCollision(particle)) {
         if (!this.particlesInside.has(particle)) {
-          this.particlesInside.set(particle, currentTime);
-        } else {
-          const lastUpdateTime = this.particlesInside.get(particle);
-          if (currentTime - lastUpdateTime >= 100) {
-            particle.gravity *= 3;
-            this.particlesInside.set(particle, currentTime);
-          }
+          // Store the original gravity of the particle
+          this.particlesInside.set(particle, particle.gravity);
+          // Double the gravity
+          particle.gravity *= 2;
         }
       } else {
         if (this.particlesInside.has(particle)) {
+          // Restore the original gravity
+          particle.gravity = this.particlesInside.get(particle);
           this.particlesInside.delete(particle);
         }
       }
