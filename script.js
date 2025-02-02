@@ -932,7 +932,7 @@ function update() {
     // Adjust speed if particle is in water tube
     if (elementVisibility.waterTube && waterTube.checkCollision(particle)) {
       particle.inWaterTube = true;
-      particle.speed *= 0.67; // Slow down in water
+      particle.speed *= 0.33; // Changed from 0.67 to 0.33 for 3x slower speed
     } else if (particle.inWaterTube) {
       particle.inWaterTube = false;
       // Particle speed will be reset to newSpeed at the start of the next frame
@@ -1444,7 +1444,6 @@ canvas.addEventListener('mouseup', (e) => {
   updateCursor(point.x, point.y);
 });
 
-// Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingPrism2 = false;
