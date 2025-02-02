@@ -665,25 +665,31 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
-  const spawnAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
+  const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
   
-  // Get height slider value
+  // Get height and angle sliders
   const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
+  const spawnAngleSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .angle-slider`);
   const height = heightSlider ? heightSlider.value : 45;
+  const spawnAngle = spawnAngleSlider ? (spawnAngleSlider.value * Math.PI) / 180 : 0;
   
   for (let i = 0; i < particleCount; i++) {
     const speedVariation = baseSpeed * 0.2;
     const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
     
+    // Calculate spawn position using both height and angle
+    const offsetX = Math.cos(spawnAngle) * (Math.random() * height - height/2);
+    const offsetY = Math.sin(spawnAngle) * (Math.random() * height - height/2);
+    
     const particle = new ColorParticle(
-      source.x,
-      source.y + (Math.random() * height - height/2), // Use height value here
+      source.x + offsetX,
+      source.y + offsetY,
       'white',
       randomSpeed
     );
     
-    particle.velocity.x = randomSpeed * Math.cos(spawnAngle);
-    particle.velocity.y = randomSpeed * Math.sin(spawnAngle);
+    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
+    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
     
     particles.push(particle);
   }
