@@ -665,7 +665,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
-  const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
+  const spawnAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
   
   // Get height slider value
   const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
@@ -682,8 +682,8 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
       randomSpeed
     );
     
-    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
-    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+    particle.velocity.x = randomSpeed * Math.cos(spawnAngle);
+    particle.velocity.y = randomSpeed * Math.sin(spawnAngle);
     
     particles.push(particle);
   }
