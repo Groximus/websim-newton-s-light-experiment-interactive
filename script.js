@@ -657,13 +657,17 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
   
+  // Get height slider value
+  const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
+  const height = heightSlider ? heightSlider.value : 45;
+  
   for (let i = 0; i < particleCount; i++) {
     const speedVariation = baseSpeed * 0.2;
     const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
     
     const particle = new ColorParticle(
       source.x,
-      source.y + (Math.random() * 45 - 23),
+      source.y + (Math.random() * height - height/2), // Use height value here
       'white',
       randomSpeed
     );
