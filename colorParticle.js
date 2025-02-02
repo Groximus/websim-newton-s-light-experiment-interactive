@@ -16,9 +16,7 @@ export class ColorParticle {
     this.inMagnifyingGlass = false;
     this.entryTimeInMagnifyingGlass = null;
     this.touchedMagnifyingGlass = false;
-    this.touchedOtherElement = false;
-    this.inWaterTube = false;  
-    this.originalSpeed = speed; 
+    this.touchedOtherElement = false; 
   }
 
   setZIndex(color) {

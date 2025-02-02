@@ -381,7 +381,10 @@ label {
 }
 
 .water-tube-controls {
-  /* Add any specific styles for Water Tube controls here */
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .instructions {
