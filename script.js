@@ -638,8 +638,77 @@ function initializeControls() {
   });
 }
 
-// Call initialization after DOM content is loaded
-document.addEventListener('DOMContentLoaded', initializeControls);
+function makeValuesEditable() {
+  const popupControls = document.querySelectorAll('.popup-controls');
+  
+  popupControls.forEach(control => {
+    const sliderGroups = control.querySelectorAll('.slider-group');
+    
+    sliderGroups.forEach(group => {
+      const label = group.querySelector('label');
+      const valueSpan = label.querySelector('.value');
+      const slider = group.querySelector('input[type="range"]');
+      
+      if (valueSpan) {
+        // Create input element
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'value-input';
+        input.value = valueSpan.textContent.replace(/[^\d.-]/g, '');
+        input.size = 4;
+        
+        // Replace value span with input
+        valueSpan.replaceWith(input);
+        
+        // Add units text if it exists
+        const units = valueSpan.textContent.replace(/[\d.-]/g, '').trim();
+        if (units) {
+          const unitsText = document.createTextNode(` ${units}`);
+          input.insertAdjacentText('afterend', units);
+        }
+        
+        // Handle input changes
+        input.addEventListener('change', (e) => {
+          let newValue = parseFloat(e.target.value);
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+          const step = parseFloat(slider.step) || 1;
+          
+          // Validate and constrain input
+          if (isNaN(newValue)) {
+            newValue = parseFloat(slider.value);
+          } else {
+            newValue = Math.max(min, Math.min(max, newValue));
+            // Round to nearest step
+            newValue = Math.round(newValue / step) * step;
+          }
+          
+          // Update input and slider
+          e.target.value = newValue;
+          slider.value = newValue;
+          
+          // Trigger change event on slider to update visualization
+          slider.dispatchEvent(new Event('input'));
+        });
+        
+        // Update input when slider changes
+        slider.addEventListener('input', (e) => {
+          input.value = e.target.value;
+        });
+        
+        // Prevent slider movement when typing in input
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+        });
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initializeControls();
+  makeValuesEditable();
+});
 
 // Element controls toggles
 const toggleVisibility = {
