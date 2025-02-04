@@ -321,69 +321,9 @@ label {
 }
 
 .popup-controls h3 {
-  display: inline-block;
-  margin-right: 10px;
-}
-
-.popup-controls {
-  pointer-events: auto;
-}
-
-.duplicate-btn {
-  background: #357abd;
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-bottom: 10px;
-  font-size: 12px;
-}
-
-.duplicate-btn:hover {
-  background: #2868a3;
-}
-
-.triangular-mirror-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.segmented-wall-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.water-tube-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.instructions {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  font-family: Arial, sans-serif;
-  pointer-events: none;
-  z-index: 1000;
-  line-height: 1.5;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.element-controls {
-  position: fixed;
-  pointer-events: none;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #fff;
 }
 
 .value-input {
@@ -444,4 +384,50 @@ label {
 .slider-group .value {
   float: right;
   opacity: 0.8;
+}
+
+.element-controls {
+  position: fixed;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.popup-controls {
+  pointer-events: auto;
+}
+
+.triangular-mirror-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.segmented-wall-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.water-tube-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instructions {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  pointer-events: none;
+  z-index: 1000;
+  line-height: 1.5;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
