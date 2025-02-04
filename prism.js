@@ -9,6 +9,7 @@ export class Prism {
     this.isRefracted = false;
     this.speed = 1.0;
     this.velocity = { x: 0, y: 0 };
+    this.attachedTo = null;
     // Store vertices for collision detection
     this.updateVertices();
   }
@@ -70,6 +71,12 @@ export class Prism {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Draw 'place for socket'
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+    ctx.fill();
     
     ctx.restore();
     
@@ -123,6 +130,10 @@ export class Prism {
     const t = 1 / (2 * area) * (p1.x * p2.y - p1.y * p2.x + (p1.y - p2.y) * px + (p2.x - p1.x) * py);
     
     return s >= 0 && t >= 0 && (1 - s - t) >= 0;
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   reset() {

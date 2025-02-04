@@ -4,6 +4,7 @@ export class MirrorDome {
     this.y = y;
     this.radius = radius;
     this.angle = 0; 
+    this.attachedTo = null; 
   }
 
   draw(ctx) {
@@ -29,7 +30,16 @@ export class MirrorDome {
     ctx.lineWidth = 2;
     ctx.stroke();
     
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+    
     ctx.restore();
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {
@@ -113,6 +123,7 @@ export class RectangularMirror {
     this.width = width;
     this.height = height;
     this.angle = 0;
+    this.attachedTo = null; 
   }
 
   draw(ctx) {
@@ -139,7 +150,16 @@ export class RectangularMirror {
     ctx.lineWidth = 2;
     ctx.stroke();
     
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+    
     ctx.restore();
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {
@@ -235,6 +255,7 @@ export class TriangularMirror {
     this.y = y;
     this.size = size;
     this.angle = 0;
+    this.attachedTo = null; 
     // Calculate vertices for an equilateral triangle
     this.updateVertices();
   }
@@ -289,8 +310,17 @@ export class TriangularMirror {
     ctx.lineWidth = 2;
     ctx.stroke();
     
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+    
     ctx.restore();
     this.updateVertices();
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {

@@ -9,6 +9,7 @@ export class MagnifyingGlass {
     this.offsetX = 0;  
     this.offsetY = 0;
     this.controlsVisible = false; 
+    this.attachedTo = null; 
   }
 
   draw(ctx) {
@@ -47,7 +48,17 @@ export class MagnifyingGlass {
       ctx.restore();
     }
 
+    // Draw 'place for socket'
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+
     ctx.restore();
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {
