@@ -1,5 +1,3 @@
-// Updated script.js with spinningCircle controls added in elementControls object.
-
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
@@ -116,11 +114,13 @@ window.addEventListener('resize', () => {
   
   waterTube.x *= widthRatio;
   waterTube.y *= heightRatio;
+
   waterTube2.x *= widthRatio;
   waterTube2.y *= heightRatio;
+
   waterTube3.x *= widthRatio;
   waterTube3.y *= heightRatio;
-
+  
   spinningCircle.x *= widthRatio;
   spinningCircle.y *= heightRatio;
   spinningCircle2.x *= widthRatio;
@@ -306,6 +306,9 @@ const elementControls = {
   spinningCircle3: document.querySelector('#spinningCircle3Controls')
 };
 
+// Initialize sliders
+const speedSlider = document.querySelector('#lightControls .speed-slider') || { value: 90 };
+
 // Add cloning logic with null checks
 Object.entries(elementControls).forEach(([key, control]) => {
   if (key.endsWith('2') && control && control.parentElement) {
@@ -318,11 +321,13 @@ Object.entries(elementControls).forEach(([key, control]) => {
   }
 });
 
-// Initialize controls
+// Update the controls initialization section
 function initializeControls() {
+  // Add control event listeners
   Object.entries(elementControls).forEach(([key, control]) => {
-    if (!control) return; 
+    if (!control) return; // Skip if control doesn't exist
 
+    // Light source controls
     if (key.startsWith('light')) {
       const element = key === 'light' ? lightSource : key === 'light2' ? lightSource2 : lightSource3;
       const directionSlider = control.querySelector('.direction-slider');
@@ -350,6 +355,7 @@ function initializeControls() {
           if (speedLabel) speedLabel.textContent = e.target.value;
         });
       }
+      // Add height slider event listener
       const heightSlider = control.querySelector('.height-slider');
       if (heightSlider) {
         heightSlider.addEventListener('input', (e) => {
@@ -360,8 +366,10 @@ function initializeControls() {
         });
       }
 
+      // Add color select event listener
       const colorSelect = control.querySelector('.color-select');
       if (colorSelect) {
+        // Set initial color
         element.color = colorSelect.value;
         colorSelect.addEventListener('change', (e) => {
           element.color = e.target.value;
@@ -369,6 +377,7 @@ function initializeControls() {
       }
     }
     
+    // Rotation controls for various elements
     if (key.match(/(prism|wall|mirrorDome|rectangularMirror|coloredWall)/)) {
       const rotationSlider = control.querySelector('.rotation-slider');
       if (rotationSlider) {
@@ -383,6 +392,7 @@ function initializeControls() {
       }
     }
     
+    // Color picker for colored walls
     if (key.startsWith('coloredWall')) {
       const element = key === 'coloredWall' ? coloredWall : 
                      key === 'coloredWall2' ? coloredWall2 : coloredWall3;
@@ -395,6 +405,7 @@ function initializeControls() {
       }
     }
     
+    // Size slider for magnifying glass
     if (key.startsWith('magnifyingGlass')) {
       const element = key === 'magnifyingGlass' ? magnifyingGlass : 
                      key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
@@ -428,6 +439,7 @@ function initializeControls() {
     }
   });
 
+  // For prisms
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('prism')) {
       const element = key === 'prism' ? prism : 
@@ -443,6 +455,7 @@ function initializeControls() {
     }
   });
 
+  // For walls
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.match(/^wall[123]?$/)) {
       const element = key === 'wall' ? wall : 
@@ -468,6 +481,7 @@ function initializeControls() {
     }
   });
 
+  // For mirror domes
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('mirrorDome')) {
       const element = key === 'mirrorDome' ? mirrorDome : 
@@ -483,6 +497,7 @@ function initializeControls() {
     }
   });
 
+  // For rectangular mirrors
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('rectangularMirror')) {
       const element = key === 'rectangularMirror' ? rectangularMirror : 
@@ -517,6 +532,7 @@ function initializeControls() {
     }
   });
 
+  // For segmented walls
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('segmentedWall')) {
       const element = key === 'segmentedWall' ? segmentedWall :
@@ -551,6 +567,7 @@ function initializeControls() {
     }
   });
 
+  // For triangular mirrors
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('triangularMirror')) {
       const element = key === 'triangularMirror' ? triangularMirror :
@@ -574,6 +591,7 @@ function initializeControls() {
     }
   });
 
+  // For colored walls
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('coloredWall')) {
       const element = key === 'coloredWall' ? coloredWall :
@@ -609,6 +627,7 @@ function initializeControls() {
       }
 
       if (colorSelect) {
+        // Set initial color
         element.color = colorSelect.value;
         element.wavelength = element.getWavelengthFromColor(colorSelect.value);
         colorSelect.addEventListener('change', (e) => {
@@ -628,6 +647,7 @@ function initializeControls() {
     }
   });
 
+  // For water tubes
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('waterTube')) {
       const element = key === 'waterTube' ? waterTube :
@@ -671,20 +691,21 @@ function initializeControls() {
     }
   });
 
+  // For spinning circles
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('spinningCircle')) {
-      const element = key === 'spinningCircle' ? spinningCircle :
+      const element = key === 'spinningCircle' ? spinningCircle : 
                      key === 'spinningCircle2' ? spinningCircle2 : spinningCircle3;
-      
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
       
       if (spinToggle) {
+        spinToggle.checked = element.isSpinning;
         spinToggle.addEventListener('change', (e) => {
           element.isSpinning = e.target.checked;
         });
       }
-      
+
       if (speedSlider) {
         speedSlider.addEventListener('input', (e) => {
           element.spinSpeed = parseFloat(e.target.value);
@@ -696,8 +717,76 @@ function initializeControls() {
   });
 }
 
+function makeValuesEditable() {
+  const popupControls = document.querySelectorAll('.popup-controls');
+  
+  popupControls.forEach(control => {
+    const sliderGroups = control.querySelectorAll('.slider-group');
+    
+    sliderGroups.forEach(group => {
+      const label = group.querySelector('label');
+      const valueSpan = label.querySelector('.value');
+      const slider = group.querySelector('input[type="range"]');
+      
+      if (valueSpan) {
+        // Create input element
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'value-input';
+        input.value = valueSpan.textContent.replace(/[^\d.-]/g, '');
+        input.size = 4;
+        
+        // Replace value span with input
+        valueSpan.replaceWith(input);
+        
+        // Add units text if it exists
+        const units = valueSpan.textContent.replace(/[\d.-]/g, '').trim();
+        if (units) {
+          const unitsText = document.createTextNode(` ${units}`);
+          input.insertAdjacentText('afterend', units);
+        }
+        
+        // Handle input changes
+        input.addEventListener('change', (e) => {
+          let newValue = parseFloat(e.target.value);
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+          const step = parseFloat(slider.step) || 1;
+          
+          // Validate and constrain input
+          if (isNaN(newValue)) {
+            newValue = parseFloat(slider.value);
+          } else {
+            newValue = Math.max(min, Math.min(max, newValue));
+            // Round to nearest step
+            newValue = Math.round(newValue / step) * step;
+          }
+          
+          // Update input and slider
+          e.target.value = newValue;
+          slider.value = newValue;
+          
+          // Trigger change event on slider to update visualization
+          slider.dispatchEvent(new Event('input'));
+        });
+        
+        // Update input when slider changes
+        slider.addEventListener('input', (e) => {
+          input.value = e.target.value;
+        });
+        
+        // Prevent slider movement when typing in input
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+        });
+      }
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initializeControls();
+  makeValuesEditable();
 });
 
 // Element controls toggles
@@ -737,6 +826,7 @@ const toggleVisibility = {
   spinningCircle3: document.getElementById('spinningCircle3Toggle')
 };
 
+// Add visibility toggle event listeners
 Object.entries(toggleVisibility).forEach(([key, element]) => {
   if (element) {
     element.addEventListener('click', () => {
@@ -745,18 +835,22 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
   }
 });
 
+// Initialize visibility state based on checkbox state
 Object.entries(toggleVisibility).forEach(([key, element]) => {
   if (element) {
     elementVisibility[key] = element.checked;
   }
 });
 
+// Function to show controls for an element
 function showControls(element, controls, event) {
+  // Hide any active controls first
   if (selectedElement && selectedElement !== element) {
     selectedElement.controlsVisible = false;
   }
   hideAllControls();
   
+  // Position controls next to the element
   const rect = canvas.getBoundingClientRect();
   const elementX = element.x * (rect.width / canvas.width);
   const elementY = element.y * (rect.height / canvas.height);
@@ -765,6 +859,7 @@ function showControls(element, controls, event) {
   controls.style.left = `${rect.left + elementX + 20}px`;
   controls.style.top = `${rect.top + elementY}px`;
   
+  // Prevent controls from going off-screen
   const controlsRect = controls.getBoundingClientRect();
   if (controlsRect.right > window.innerWidth) {
     controls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
@@ -773,10 +868,11 @@ function showControls(element, controls, event) {
     controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
   }
   
-  element.controlsVisible = true; 
+  element.controlsVisible = true; // Set controlsVisible to true
   activeControls = controls;
   selectedElement = element;
   
+  // Stop event propagation
   event.stopPropagation();
 }
 
@@ -785,12 +881,13 @@ function hideAllControls() {
     control.style.display = 'none';
   });
   if (selectedElement) {
-    selectedElement.controlsVisible = false; 
+    selectedElement.controlsVisible = false; // Set controlsVisible to false
   }
   activeControls = null;
   selectedElement = null;
 }
 
+// Update control positions when dragging elements
 function updateControlPosition() {
   if (activeControls && selectedElement) {
     const rect = canvas.getBoundingClientRect();
@@ -800,6 +897,7 @@ function updateControlPosition() {
     activeControls.style.left = `${rect.left + elementX + 20}px`;
     activeControls.style.top = `${rect.top + elementY}px`;
     
+    // Prevent controls from going off-screen
     const controlsRect = activeControls.getBoundingClientRect();
     if (controlsRect.right > window.innerWidth) {
       activeControls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
@@ -810,18 +908,21 @@ function updateControlPosition() {
   }
 }
 
-let originalUpdate = update;
+// Update control positions during animation
+const originalUpdate = update;
 update = function(currentTime) {
   originalUpdate(currentTime);
   updateControlPosition();
 };
 
+// Function to emit particles with null checks for sliders
 function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
 
+  // Get height slider value
   const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
   const height = heightSlider ? heightSlider.value : 45;
 
@@ -845,6 +946,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
     particle.velocity.x = randomSpeed * Math.cos(lightAngle);
     particle.velocity.y = randomSpeed * Math.sin(lightAngle);
 
+    // Set isRefracted to true if the color is not white
     if (particleColor.toLowerCase() !== 'white') {
       particle.isRefracted = true;
     }
@@ -853,13 +955,17 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   }
 }
 
+// Update function with null checks
 function update(currentTime) {
   Matter.Engine.update(engine);
   
+  // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
+  // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
+  // Fade trails
   function fadeTrails() {
     if (!trailToggle.checked) {
       trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
@@ -870,8 +976,10 @@ function update(currentTime) {
   }
   fadeTrails();
   
+  // Draw trails canvas onto main canvas
   ctx.drawImage(trailCanvas, 0, 0);
 
+  // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
   const angle2Slider = document.querySelector('#prism2Controls .rotation-slider');
   const angle3Slider = document.querySelector('#prism3Controls .rotation-slider');
@@ -897,6 +1005,7 @@ function update(currentTime) {
   const magnifyingGlassAngleSlider2 = document.querySelector('#magnifyingGlass2Controls .size-slider');
   const magnifyingGlassAngleSlider3 = document.querySelector('#magnifyingGlass3Controls .size-slider');
   
+  // Draw first set of objects based on visibility with null checks for sliders
   if (elementVisibility.lightSource) {
     lightSource.draw(ctx);
   }
@@ -1053,10 +1162,13 @@ function update(currentTime) {
     spinningCircle3.draw(ctx);
   }
 
-  const newSpeed = document.querySelector('#lightControls .speed-slider').value / 20;
+  // Update particles speed from slider
+  const newSpeed = speedSlider.value / 20;
   
+  // Sort particles by z-index before drawing
   particles.sort((a, b) => a.zIndex - b.zIndex);
   
+  // Update and draw particles
   let newParticles = [];
   particles = particles.filter(particle => {
     particle.update();
@@ -1415,7 +1527,7 @@ function update(currentTime) {
           particle.isFading = true;
           particle.fadeStartTime = performance.now();
         }
-      } else { 
+      } else { // reflect
         const normalAngle = coloredWall.angle * Math.PI / 180;
         const normalX = Math.cos(normalAngle);
         const normalY = Math.sin(normalAngle);
@@ -1436,7 +1548,7 @@ function update(currentTime) {
           particle.isFading = true;
           particle.fadeStartTime = performance.now();
         }
-      } else { 
+      } else { // reflect
         const normalAngle = coloredWall2.angle * Math.PI / 180;
         const normalX = Math.cos(normalAngle);
         const normalY = Math.sin(normalAngle);
@@ -1457,7 +1569,7 @@ function update(currentTime) {
           particle.isFading = true;
           particle.fadeStartTime = performance.now();
         }
-      } else { 
+      } else { // reflect
         const normalAngle = coloredWall3.angle * Math.PI / 180;
         const normalX = Math.cos(normalAngle);
         const normalY = Math.sin(normalAngle);
@@ -1472,7 +1584,7 @@ function update(currentTime) {
       const result = magnifyingGlass.handleParticle(particle);
 
       if (result.remove) {
-        return false; 
+        return false; // Remove the particle
       }
 
       if (!particle.inMagnifyingGlass) {
@@ -1481,7 +1593,7 @@ function update(currentTime) {
       } else {
         const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
         if (timeInMagnifyingGlass >= 1000) {
-          return false; 
+          return false; // Remove particle
         }
       }
     } else if (particle.inMagnifyingGlass) {
@@ -1533,15 +1645,17 @@ function update(currentTime) {
       particle.entryTimeInMagnifyingGlass = null;
     }
 
+    // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
       if (elapsed >= 500) {
-        return false; 
+        return false; // Remove particle
       } else {
         particle.opacity = 1 - elapsed / 500;
       }
     }
     
+    // Only draw trails if enabled
     if (trailToggle.checked) {
       trailCtx.save();
       trailCtx.globalAlpha = 0.3; 
@@ -1553,11 +1667,14 @@ function update(currentTime) {
       trailCtx.restore();
     }
     
+    // Draw particle on main canvas
     particle.draw(ctx);
     
+    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
   
+  // Update particles with water tube effects
   if (elementVisibility.waterTube) {
     waterTube.updateParticles(particles, currentTime);
   }
@@ -1568,8 +1685,10 @@ function update(currentTime) {
     waterTube3.updateParticles(particles, currentTime);
   }
   
+  // Add the new colored particles
   particles.push(...newParticles);
   
+  // Update particles for both light sources
   if (elementVisibility.lightSource && Math.random() < 0.95) {
     createParticles(lightSource, document.querySelector('#lightControls .intensity-slider'), document.querySelector('#lightControls .speed-slider'), document.querySelector('#lightControls .direction-slider'));
   }
@@ -1585,10 +1704,11 @@ function update(currentTime) {
   requestAnimationFrame(update);
 }
 
+// Event listeners
 canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
   mouseDownTime = performance.now();
-  isDragging = false; 
+  isDragging = false;  // Reset drag state
   
   if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
     isDraggingPrism = true;
@@ -1974,6 +2094,7 @@ canvas.addEventListener('mousemove', (e) => {
     spinningCircle3.y = point.y - dragOffset.y;
   }
   
+  // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
       isDraggingWall || isDraggingWall2 || isDraggingWall3 || 
@@ -1995,7 +2116,9 @@ canvas.addEventListener('mouseup', (e) => {
   const timeSinceMouseDown = performance.now() - mouseDownTime;
   const point = getCanvasPoint(e);
 
+  // Only handle click (show controls) if it wasn't a drag and was a short press
   if (!isDragging && timeSinceMouseDown < CLICK_THRESHOLD) {
+    // Check each element for clicks
     if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
       showControls(lightSource, elementControls.light, e);
     } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
@@ -2067,6 +2190,7 @@ canvas.addEventListener('mouseup', (e) => {
     }
   }
 
+  // Reset all dragging states
   isDraggingPrism = false;
   isDraggingPrism2 = false;
   isDraggingPrism3 = false;
@@ -2104,6 +2228,7 @@ canvas.addEventListener('mouseup', (e) => {
   updateCursor(point.x, point.y);
 });
 
+// Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingPrism2 = false;
@@ -2141,6 +2266,7 @@ canvas.addEventListener('mouseleave', () => {
   canvas.style.cursor = 'default';
 });
 
+// Update the cursor function to respect visibility
 function updateCursor(x, y) {
   const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
   const dx = x - lightSource.x;
@@ -2203,6 +2329,7 @@ function updateCursor(x, y) {
   }
 }
 
+// Add fullscreen functionality with null check
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 if (fullscreenBtn) {
   fullscreenBtn.addEventListener('click', () => {
@@ -2216,10 +2343,12 @@ if (fullscreenBtn) {
   });
 }
 
+// Update canvas size when entering/exiting fullscreen
 document.addEventListener('fullscreenchange', () => {
   resizeCanvas();
 });
 
+// Add controls toggle functionality with null checks
 const toggleControlsBtn = document.getElementById('toggleControlsBtn');
 const controlsPanel = document.querySelector('.controls');
 const experimentArea = document.querySelector('.experiment-area');
@@ -2237,10 +2366,12 @@ if (toggleControlsBtn && controlsPanel && experimentArea) {
       toggleControlsBtn.classList.remove('controls-hidden');
     }
     
+    // Trigger a resize event to update canvas size
     window.dispatchEvent(new Event('resize'));
   });
 }
 
+// Elements menu toggle
 const elementsBtn = document.getElementById('elementsBtn');
 const elementsMenu = document.querySelector('.elements-menu');
 
@@ -2250,20 +2381,26 @@ if (elementsBtn) {
   });
 }
 
+// Close menu when clicking outside
 document.addEventListener('click', (e) => {
   if (!elementsMenu.contains(e.target) && e.target !== elementsBtn) {
     elementsMenu.classList.add('hidden');
   }
 });
 
+// Add touch event handlers for mobile
+function isMobile() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
 if (isMobile()) {
   let touchStartTime = 0;
   let initialTouchX = 0;
   let initialTouchY = 0;
-  const TOUCH_MOVE_THRESHOLD = 10; 
+  const TOUCH_MOVE_THRESHOLD = 10; // pixels
 
   canvas.addEventListener('touchstart', (e) => {
-    e.preventDefault(); 
+    e.preventDefault(); // Prevent scrolling when touching the canvas
     const touch = e.touches[0];
     const rect = canvas.getBoundingClientRect();
     const point = {
@@ -2277,6 +2414,7 @@ if (isMobile()) {
     mouseDownTime = performance.now();
     isDragging = false;
 
+    // Same checks as in mousedown event
     if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
       isDraggingPrism = true;
       dragOffset.x = point.x - prism.x;
@@ -2508,12 +2646,14 @@ if (isMobile()) {
       y: (touch.clientY - rect.top) * (canvas.height / rect.height)
     };
 
+    // Check if touch has moved beyond threshold
     const dx = point.x - initialTouchX;
     const dy = point.y - initialTouchY;
     if (Math.sqrt(dx * dx + dy * dy) > TOUCH_MOVE_THRESHOLD) {
       isDragging = true;
     }
 
+    // Update positions of dragged elements
     if (isDraggingPrism) {
       prism.x = point.x - dragOffset.x;
       prism.y = point.y - dragOffset.y;
@@ -2692,7 +2832,9 @@ if (isMobile()) {
 
     const timeSinceTouch = performance.now() - touchStartTime;
 
+    // Only handle tap (show controls) if it wasn't a drag and was a short press
     if (!isDragging && timeSinceTouch < CLICK_THRESHOLD) {
+      // Check each element for taps
       if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
         showControls(lightSource, elementControls.light, e);
       } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
@@ -2764,6 +2906,7 @@ if (isMobile()) {
       }
     }
 
+    // Reset all dragging states
     isDraggingPrism = false;
     isDraggingLight = false;
     isDraggingLight2 = false;
@@ -2802,4 +2945,5 @@ if (isMobile()) {
   });
 }
 
+// Start simulation
 update(performance.now());
