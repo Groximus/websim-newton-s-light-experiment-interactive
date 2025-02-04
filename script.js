@@ -2135,7 +2135,7 @@ canvas.addEventListener('mousemove', (e) => {
 canvas.addEventListener('mouseup', (e) => {
   const timeSinceMouseDown = performance.now() - mouseDownTime;
   const point = getCanvasPoint(e);
-
+  
   // Only handle click (show controls) if it wasn't a drag and was a short press
   if (!isDragging && timeSinceMouseDown < CLICK_THRESHOLD) {
     // Check each element for clicks
@@ -2208,6 +2208,127 @@ canvas.addEventListener('mouseup', (e) => {
     } else {
       hideAllControls();
     }
+  }
+
+  if (isDraggingPrism) { 
+    checkAttachment(prism); 
+    isDraggingPrism = false;
+  }
+  if (isDraggingPrism2) { 
+    checkAttachment(prism2); 
+    isDraggingPrism2 = false;
+  }
+  if (isDraggingPrism3) { 
+    checkAttachment(prism3); 
+    isDraggingPrism3 = false;
+  }
+  if (isDraggingLight) { 
+    checkAttachment(lightSource); 
+    isDraggingLight = false;
+  }
+  if (isDraggingLight2) { 
+    checkAttachment(lightSource2); 
+    isDraggingLight2 = false;
+  }
+  if (isDraggingLight3) { 
+    checkAttachment(lightSource3); 
+    isDraggingLight3 = false; 
+  } 
+  if (isDraggingWall) { 
+    checkAttachment(wall); 
+    isDraggingWall = false;
+  }
+  if (isDraggingWall2) { 
+    checkAttachment(wall2); 
+    isDraggingWall2 = false;
+  }
+  if (isDraggingWall3) { 
+    checkAttachment(wall3); 
+    isDraggingWall3 = false;
+  }
+  if (isDraggingMirror) { 
+    checkAttachment(mirrorDome); 
+    isDraggingMirror = false;
+  }
+  if (isDraggingMirror2) { 
+    checkAttachment(mirrorDome2); 
+    isDraggingMirror2 = false;
+  }
+  if (isDraggingMirror3) { 
+    checkAttachment(mirrorDome3); 
+    isDraggingMirror3 = false;
+  }
+  if (isDraggingRectangularMirror) { 
+    checkAttachment(rectangularMirror); 
+    isDraggingRectangularMirror = false;
+  }
+  if (isDraggingRectangularMirror2) { 
+    checkAttachment(rectangularMirror2); 
+    isDraggingRectangularMirror2 = false;
+  }
+  if (isDraggingRectangularMirror3) { 
+    checkAttachment(rectangularMirror3); 
+    isDraggingRectangularMirror3 = false;
+  }
+  if (isDraggingSegmentedWall) { 
+    checkAttachment(segmentedWall); 
+    isDraggingSegmentedWall = false;
+  }
+  if (isDraggingSegmentedWall2) { 
+    checkAttachment(segmentedWall2); 
+    isDraggingSegmentedWall2 = false;
+  }
+  if (isDraggingSegmentedWall3) { 
+    checkAttachment(segmentedWall3); 
+    isDraggingSegmentedWall3 = false;
+  }
+  if (isDraggingTriangularMirror) { 
+    checkAttachment(triangularMirror); 
+    isDraggingTriangularMirror = false;
+  }
+  if (isDraggingTriangularMirror2) { 
+    checkAttachment(triangularMirror2); 
+    isDraggingTriangularMirror2 = false;
+  }
+  if (isDraggingTriangularMirror3) { 
+    checkAttachment(triangularMirror3); 
+    isDraggingTriangularMirror3 = false;
+  }
+  if (isDraggingColoredWall) { 
+    checkAttachment(coloredWall); 
+    isDraggingColoredWall = false;
+  }
+  if (isDraggingColoredWall2) { 
+    checkAttachment(coloredWall2); 
+    isDraggingColoredWall2 = false;
+  }
+  if (isDraggingColoredWall3) { 
+    checkAttachment(coloredWall3); 
+    isDraggingColoredWall3 = false;
+  }
+  if (isDraggingMagnifyingGlass) { 
+    checkAttachment(magnifyingGlass); 
+    isDraggingMagnifyingGlass = false;
+  }
+  if (isDraggingMagnifyingGlass2) { 
+    checkAttachment(magnifyingGlass2); 
+    isDraggingMagnifyingGlass2 = false;
+  }
+  if (isDraggingMagnifyingGlass3) { 
+    checkAttachment(magnifyingGlass3); 
+    isDraggingMagnifyingGlass3 = false;
+  }
+  if (isDraggingWaterTube) { 
+    checkAttachment(waterTube); 
+    isDraggingWaterTube = false;
+  }
+  if (isDraggingWaterTube2) { 
+    checkAttachment(waterTube2); 
+    isDraggingWaterTube2 = false;
+  }
+  if (isDraggingWaterTube3) { 
+    checkAttachment(waterTube3); 
+    isDraggingWaterTube3 = false;
   }
 
   // Reset all dragging states
@@ -2968,12 +3089,22 @@ if (isMobile()) {
 
 const spinningCircles = [spinningCircle, spinningCircle2, spinningCircle3];
 
+function isCircleCollision(x1, y1, r1, x2, y2, r2) {
+  const dx = x1 - x2;
+  const dy = y1 - y2;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  return distance <= (r1 + r2);
+}
+
 function checkAttachment(element) {
   const placePos = element.getPlaceForSocketPosition();
   const socketRadius = 10;
 
   for (let scIndex = 0; scIndex < spinningCircles.length; scIndex++) {
     const spinningCircle = spinningCircles[scIndex];
+    if (!elementVisibility[`spinningCircle${scIndex > 0 ? scIndex + 1 : ''}`]) {
+      continue;
+    }
     const socketPositions = spinningCircle.getSocketPositions();
     for (let socketIndex = 0; socketIndex < socketPositions.length; socketIndex++) {
       const socketPos = socketPositions[socketIndex];
@@ -2983,8 +3114,6 @@ function checkAttachment(element) {
           spinningCircle: spinningCircle,
           socketIndex: socketIndex
         };
-        // Update element's position and rotation to match spinning circle
-        element.angle = spinningCircle.angle;
         return;
       }
     }
@@ -2993,227 +3122,18 @@ function checkAttachment(element) {
   element.attachedTo = null;
 }
 
-function isCircleCollision(x1, y1, r1, x2, y2, r2) {
-  const dx = x1 - x2;
-  const dy = y1 - y2;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-  return distance <= (r1 + r2);
-}
-
 function updateAttachedElement(element) {
   if (element.attachedTo) {
     const spinningCircle = element.attachedTo.spinningCircle;
     const socketIndex = element.attachedTo.socketIndex;
     const socketPositions = spinningCircle.getSocketPositions();
     const socketPos = socketPositions[socketIndex];
-
+    
     element.x = socketPos.x;
     element.y = socketPos.y;
     element.angle = spinningCircle.angle;
   }
 }
-
-canvas.addEventListener('mouseup', (e) => {
-  const timeSinceMouseDown = performance.now() - mouseDownTime;
-  const point = getCanvasPoint(e);
-
-  // Only handle click (show controls) if it wasn't a drag and was a short press
-  if (!isDragging && timeSinceMouseDown < CLICK_THRESHOLD) {
-    // Check each element for clicks
-    if (elementVisibility.lightSource && isNearLight(point, lightSource)) {
-      showControls(lightSource, elementControls.light, e);
-    } else if (elementVisibility.lightSource2 && isNearLight(point, lightSource2)) {
-      showControls(lightSource2, elementControls.light2, e);
-    } else if (elementVisibility.lightSource3 && isNearLight(point, lightSource3)) {
-      showControls(lightSource3, elementControls.light3, e);
-    } else if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
-      showControls(prism, elementControls.prism, e);
-    } else if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
-      showControls(prism2, elementControls.prism2, e);
-    } else if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
-      showControls(prism3, elementControls.prism3, e);
-    } else if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
-      showControls(wall, elementControls.wall, e);
-    } else if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
-      showControls(wall2, elementControls.wall2, e);
-    } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
-      showControls(wall3, elementControls.wall3, e);
-    } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
-      showControls(mirrorDome, elementControls.mirrorDome, e);
-    } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
-      showControls(mirrorDome2, elementControls.mirrorDome2, e);
-    } else if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
-      showControls(mirrorDome3, elementControls.mirrorDome3, e);
-    } else if (elementVisibility.rectangularMirror && rectangularMirror.containsPoint(point.x, point.y)) {
-      showControls(rectangularMirror, elementControls.rectangularMirror, e);
-    } else if (elementVisibility.rectangularMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
-      showControls(rectangularMirror2, elementControls.rectangularMirror2, e);
-    } else if (elementVisibility.rectangularMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
-      showControls(rectangularMirror3, elementControls.rectangularMirror3, e);
-    } else if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
-      showControls(segmentedWall, elementControls.segmentedWall, e);
-    } else if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
-      showControls(segmentedWall2, elementControls.segmentedWall2, e);
-    } else if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
-      showControls(segmentedWall3, elementControls.segmentedWall3, e);
-    } else if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
-      showControls(triangularMirror, elementControls.triangularMirror, e);
-    } else if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
-      showControls(triangularMirror2, elementControls.triangularMirror2, e);
-    } else if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
-      showControls(triangularMirror3, elementControls.triangularMirror3, e);
-    } else if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
-      showControls(coloredWall, elementControls.coloredWall, e);
-    } else if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
-      showControls(coloredWall2, elementControls.coloredWall2, e);
-    } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
-      showControls(coloredWall3, elementControls.coloredWall3, e);
-    } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
-      showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
-    } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
-      showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
-    } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
-      showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
-    } else if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
-      showControls(waterTube, elementControls.waterTube, e);
-    } else if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
-      showControls(waterTube2, elementControls.waterTube2, e);
-    } else if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
-      showControls(waterTube3, elementControls.waterTube3, e);
-    } else if (elementVisibility.spinningCircle && spinningCircle.containsPoint(point.x, point.y)) {
-      showControls(spinningCircle, elementControls.spinningCircle, e);
-    } else if (elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(point.x, point.y)) {
-      showControls(spinningCircle2, elementControls.spinningCircle2, e);
-    } else if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
-      showControls(spinningCircle3, elementControls.spinningCircle3, e);
-    } else {
-      hideAllControls();
-    }
-  }
-
-  if (isDraggingPrism) {
-    checkAttachment(prism);
-    isDraggingPrism = false;
-  }
-  if (isDraggingPrism2) {
-    checkAttachment(prism2);
-    isDraggingPrism2 = false;
-  }
-  if (isDraggingPrism3) {
-    checkAttachment(prism3);
-    isDraggingPrism3 = false;
-  }
-  if (isDraggingWall) {
-    checkAttachment(wall);
-    isDraggingWall = false;
-  }
-  if (isDraggingWall2) {
-    checkAttachment(wall2);
-    isDraggingWall2 = false;
-  }
-  if (isDraggingWall3) {
-    checkAttachment(wall3);
-    isDraggingWall3 = false;
-  }
-  if (isDraggingMirror) {
-    checkAttachment(mirrorDome);
-    isDraggingMirror = false;
-  }
-  if (isDraggingMirror2) {
-    checkAttachment(mirrorDome2);
-    isDraggingMirror2 = false;
-  }
-  if (isDraggingMirror3) {
-    checkAttachment(mirrorDome3);
-    isDraggingMirror3 = false;
-  }
-  if (isDraggingRectangularMirror) {
-    checkAttachment(rectangularMirror);
-    isDraggingRectangularMirror = false;
-  }
-  if (isDraggingRectangularMirror2) {
-    checkAttachment(rectangularMirror2);
-    isDraggingRectangularMirror2 = false;
-  }
-  if (isDraggingRectangularMirror3) {
-    checkAttachment(rectangularMirror3);
-    isDraggingRectangularMirror3 = false;
-  }
-  if (isDraggingSegmentedWall) {
-    checkAttachment(segmentedWall);
-    isDraggingSegmentedWall = false;
-  }
-  if (isDraggingSegmentedWall2) {
-    checkAttachment(segmentedWall2);
-    isDraggingSegmentedWall2 = false;
-  }
-  if (isDraggingSegmentedWall3) {
-    checkAttachment(segmentedWall3);
-    isDraggingSegmentedWall3 = false;
-  }
-  if (isDraggingTriangularMirror) {
-    checkAttachment(triangularMirror);
-    isDraggingTriangularMirror = false;
-  }
-  if (isDraggingTriangularMirror2) {
-    checkAttachment(triangularMirror2);
-    isDraggingTriangularMirror2 = false;
-  }
-  if (isDraggingTriangularMirror3) {
-    checkAttachment(triangularMirror3);
-    isDraggingTriangularMirror3 = false;
-  }
-  if (isDraggingColoredWall) {
-    checkAttachment(coloredWall);
-    isDraggingColoredWall = false;
-  }
-  if (isDraggingColoredWall2) {
-    checkAttachment(coloredWall2);
-    isDraggingColoredWall2 = false;
-  }
-  if (isDraggingColoredWall3) {
-    checkAttachment(coloredWall3);
-    isDraggingColoredWall3 = false;
-  }
-  if (isDraggingMagnifyingGlass) {
-    checkAttachment(magnifyingGlass);
-    isDraggingMagnifyingGlass = false;
-  }
-  if (isDraggingMagnifyingGlass2) {
-    checkAttachment(magnifyingGlass2);
-    isDraggingMagnifyingGlass2 = false;
-  }
-  if (isDraggingMagnifyingGlass3) {
-    checkAttachment(magnifyingGlass3);
-    isDraggingMagnifyingGlass3 = false;
-  }
-  if (isDraggingWaterTube) {
-    checkAttachment(waterTube);
-    isDraggingWaterTube = false;
-  }
-  if (isDraggingWaterTube2) {
-    checkAttachment(waterTube2);
-    isDraggingWaterTube2 = false;
-  }
-  if (isDraggingWaterTube3) {
-    checkAttachment(waterTube3);
-    isDraggingWaterTube3 = false;
-  }
-  if (isDraggingSpinningCircle) {
-    checkAttachment(spinningCircle);
-    isDraggingSpinningCircle = false;
-  }
-  if (isDraggingSpinningCircle2) {
-    checkAttachment(spinningCircle2);
-    isDraggingSpinningCircle2 = false;
-  }
-  if (isDraggingSpinningCircle3) {
-    checkAttachment(spinningCircle3);
-    isDraggingSpinningCircle3 = false;
-  }
-  
-  updateCursor(point.x, point.y);
-});
 
 // Start simulation
 update(performance.now());
