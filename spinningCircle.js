@@ -6,6 +6,7 @@ export class SpinningCircle {
     this.angle = 0;
     this.isSpinning = true;
     this.spinSpeed = 1;
+    this.rotateAttachments = false;
   }
 
   draw(ctx) {

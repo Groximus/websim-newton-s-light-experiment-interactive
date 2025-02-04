@@ -178,8 +178,11 @@ const waterTube = new WaterTube(400, canvas.height / 2);
 const waterTube2 = new WaterTube(600, canvas.height / 2);
 const waterTube3 = new WaterTube(800, canvas.height / 2);
 const spinningCircle = new SpinningCircle(canvas.width - 300, canvas.height / 2);
+spinningCircle.rotateAttachments = false;
 const spinningCircle2 = new SpinningCircle(canvas.width - 450, canvas.height / 3);
+spinningCircle2.rotateAttachments = false;
 const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4);
+spinningCircle3.rotateAttachments = false;
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -698,6 +701,7 @@ function initializeControls() {
                      key === 'spinningCircle2' ? spinningCircle2 : spinningCircle3;
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
+      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -711,6 +715,13 @@ function initializeControls() {
           element.spinSpeed = parseFloat(e.target.value);
           const speedLabel = control.querySelector('label .value');
           if (speedLabel) speedLabel.textContent = e.target.value;
+        });
+      }
+
+      if (rotateAttachmentsToggle) {
+        rotateAttachmentsToggle.checked = element.rotateAttachments;
+        rotateAttachmentsToggle.addEventListener('change', (e) => {
+          element.rotateAttachments = e.target.checked;
         });
       }
     }
@@ -3191,7 +3202,8 @@ function checkAttachment(element) {
         // Attach the element
         element.attachedTo = {
           spinningCircle: spinningCircle,
-          socketIndex: socketIndex
+          socketIndex: socketIndex,
+          angleOffset: element.angle - spinningCircle.angle
         };
         return;
       }
@@ -3210,7 +3222,11 @@ function updateAttachedElement(element) {
     
     element.x = socketPos.x;
     element.y = socketPos.y;
-    element.angle = spinningCircle.angle;
+
+    if (spinningCircle.rotateAttachments) {
+      const angleOffset = element.attachedTo.angleOffset || 0;
+      element.angle = spinningCircle.angle + angleOffset;
+    }
   }
 }
 
