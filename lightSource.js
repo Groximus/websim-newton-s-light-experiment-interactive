@@ -3,21 +3,19 @@ export class LightSource {
     this.x = x;
     this.y = y;
     this.radius = 20;
-    this.angle = 0;  
+    this.angle = 0;  // Now used for full element rotation
   }
   
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);  // Convert angle to radians
+    ctx.rotate(this.angle);  // Rotate the entire light source
     
-    // Draw central light sphere
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
     ctx.fillStyle = '#FFD700';
     ctx.fill();
     
-    // Draw directional indicator
     ctx.beginPath();
     ctx.moveTo(this.radius, 0);
     ctx.lineTo(this.radius * 2, 0);
@@ -25,7 +23,6 @@ export class LightSource {
     ctx.lineWidth = 3;
     ctx.stroke();
     
-    // Draw glow effect
     const gradient = ctx.createRadialGradient(
       0, 0, this.radius,
       0, 0, this.radius * 2
