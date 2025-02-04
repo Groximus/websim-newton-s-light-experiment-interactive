@@ -797,6 +797,9 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
 // Function to show controls for an element
 function showControls(element, controls, event) {
   // Hide any active controls first
+  if (selectedElement && selectedElement !== element) {
+    selectedElement.controlsVisible = false;
+  }
   hideAllControls();
   
   // Position controls next to the element
@@ -817,6 +820,7 @@ function showControls(element, controls, event) {
     controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
   }
   
+  element.controlsVisible = true; // Set controlsVisible to true
   activeControls = controls;
   selectedElement = element;
   
@@ -828,6 +832,9 @@ function hideAllControls() {
   Object.values(elementControls).forEach(control => {
     control.style.display = 'none';
   });
+  if (selectedElement) {
+    selectedElement.controlsVisible = false; // Set controlsVisible to false
+  }
   activeControls = null;
   selectedElement = null;
 }

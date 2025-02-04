@@ -8,6 +8,7 @@ export class MagnifyingGlass {
     this.particleCounter = 0; 
     this.offsetX = 0;  
     this.offsetY = 0;
+    this.controlsVisible = false; 
   }
 
   draw(ctx) {
@@ -28,6 +29,23 @@ export class MagnifyingGlass {
     gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = gradient;
     ctx.fill();
+
+    // Draw focal point if controls are visible
+    if (this.controlsVisible) {
+      const sizeRatio = this.radius / 50;
+      const scaledOffsetX = this.offsetX * sizeRatio;
+      const scaledOffsetY = -this.offsetY * sizeRatio; 
+
+      ctx.save();
+      ctx.translate(scaledOffsetX, scaledOffsetY);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.fill();
+
+      ctx.restore();
+    }
 
     ctx.restore();
   }
