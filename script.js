@@ -687,6 +687,31 @@ function initializeControls() {
       }
     }
   });
+
+  // For spinning circles
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (key.startsWith('spinningCircle')) {
+      const element = key === 'spinningCircle' ? spinningCircle :
+                     key === 'spinningCircle2' ? spinningCircle2 : spinningCircle3;
+      
+      const spinToggle = control.querySelector('.spin-toggle');
+      const speedSlider = control.querySelector('.speed-slider');
+      
+      if (spinToggle) {
+        spinToggle.addEventListener('change', (e) => {
+          element.isSpinning = e.target.checked;
+        });
+      }
+      
+      if (speedSlider) {
+        speedSlider.addEventListener('input', (e) => {
+          element.spinSpeed = parseFloat(e.target.value);
+          const speedLabel = control.querySelector('label .value');
+          if (speedLabel) speedLabel.textContent = e.target.value;
+        });
+      }
+    }
+  });
 }
 
 function makeValuesEditable() {
