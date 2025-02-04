@@ -819,21 +819,12 @@ function showControls(element, controls, event) {
   
   activeControls = controls;
   selectedElement = element;
-
-  // Add highlight circle if this is a magnifying glass
-  if (element instanceof MagnifyingGlass) {
-    element.showHighlight = true;
-  }
   
+  // Stop event propagation
   event.stopPropagation();
 }
 
 function hideAllControls() {
-  // Remove highlight from previously selected magnifying glass if it exists
-  if (selectedElement instanceof MagnifyingGlass) {
-    selectedElement.showHighlight = false;
-  }
-  
   Object.values(elementControls).forEach(control => {
     control.style.display = 'none';
   });
