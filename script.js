@@ -2993,8 +2993,8 @@ if (isMobile()) {
     }
     
     if (isDraggingMagnifyingGlass3) {
-      magnifyingGlass3.x = point.x - dragOffset.x;
-      magnifyingGlass3.y = point.y - dragOffset.y;
+      magnifyingGlass3.x = point.x - magnifyingGlass3.x;
+      magnifyingGlass3.y = point.y - magnifyingGlass3.y;
     }
     
     if (isDraggingWaterTube) {
