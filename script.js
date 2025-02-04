@@ -3181,7 +3181,7 @@ function updateAttachedElement(element) {
     element.y = socketPos.y;
 
     if (spinningCircle.rotateAttachments) {
-      const deltaAngle = spinningCircle.angle - element.attachedTo.initialSpinningCircleAngle;
+      const deltaAngle = ((spinningCircle.angle - element.attachedTo.initialSpinningCircleAngle) + 2 * Math.PI) % (2 * Math.PI);
       element.angle = (element.attachedTo.initialElementAngle || 0) + deltaAngle;
     }
   }
