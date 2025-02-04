@@ -10,7 +10,7 @@ export class MirrorDome {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate(this.angle * Math.PI / 180);
     
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, Math.PI, 0);
@@ -46,7 +46,7 @@ export class MirrorDome {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -81,7 +81,7 @@ export class MirrorDome {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -107,7 +107,7 @@ export class MirrorDome {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -122,14 +122,14 @@ export class RectangularMirror {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = 0; // Now in radians
+    this.angle = 0;
     this.attachedTo = null; 
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate(this.angle * Math.PI / 180);
     
     // Draw mirror
     ctx.beginPath();
@@ -167,7 +167,7 @@ export class RectangularMirror {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -203,7 +203,7 @@ export class RectangularMirror {
     }
 
     // Calculate mirror normal in world space
-    const mirrorAngleRad = this.angle;
+    const mirrorAngleRad = this.angle * Math.PI / 180;
     const normalX = Math.cos(mirrorAngleRad);
     const normalY = Math.sin(mirrorAngleRad);
 
@@ -236,7 +236,7 @@ export class RectangularMirror {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -254,7 +254,7 @@ export class TriangularMirror {
     this.x = x;
     this.y = y;
     this.size = size;
-    this.angle = 0; // Now in radians
+    this.angle = 0;
     this.attachedTo = null; 
     // Calculate vertices for an equilateral triangle
     this.updateVertices();
@@ -263,7 +263,7 @@ export class TriangularMirror {
   updateVertices() {
     const halfSize = this.size / 2;
     const height = this.size * Math.sqrt(3) / 2;
-    const angleRad = this.angle;
+    const angleRad = this.angle * Math.PI / 180;
     const cos = Math.cos(angleRad);
     const sin = Math.sin(angleRad);
 
@@ -284,7 +284,7 @@ export class TriangularMirror {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate(this.angle * Math.PI / 180);
     
     const height = this.size * Math.sqrt(3) / 2;
     
@@ -363,7 +363,7 @@ export class TriangularMirror {
     }
 
     // Calculate mirror normal in world space
-    const mirrorAngleRad = this.angle;
+    const mirrorAngleRad = this.angle * Math.PI / 180;
     const normalX = Math.cos(mirrorAngleRad);
     const normalY = Math.sin(mirrorAngleRad);
 
@@ -397,7 +397,7 @@ export class TriangularMirror {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     

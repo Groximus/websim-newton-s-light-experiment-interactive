@@ -4,14 +4,14 @@ export class Wall {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = angle; 
+    this.angle = angle;
     this.attachedTo = null; 
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate((this.angle * Math.PI) / 180);
     ctx.fillStyle = 'darkgrey';
     ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
     ctx.beginPath();
@@ -29,8 +29,8 @@ export class Wall {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
 
-    const cos = Math.cos((-this.angle));
-    const sin = Math.sin((-this.angle));
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
 
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
@@ -47,8 +47,8 @@ export class Wall {
     const dx = x - this.x;
     const dy = y - this.y;
 
-    const cos = Math.cos((-this.angle));
-    const sin = Math.sin((-this.angle));
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
 
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
@@ -69,14 +69,14 @@ export class SegmentedWall {
     this.segmentWidth = segmentWidth;
     this.segmentHeight = segmentHeight;
     this.spacing = spacing;
-    this.angle = 0; 
+    this.angle = 0;
     this.attachedTo = null; 
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate((this.angle * Math.PI) / 180);
 
     for (let i = -1; i <= 1; i++) {
       const yOffset = i * (this.segmentHeight + this.spacing);
@@ -105,8 +105,8 @@ export class SegmentedWall {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
 
-    const cos = Math.cos((-this.angle));
-    const sin = Math.sin((-this.angle));
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
 
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
@@ -129,8 +129,8 @@ export class SegmentedWall {
     const dx = x - this.x;
     const dy = y - this.y;
 
-    const cos = Math.cos((-this.angle));
-    const sin = Math.sin((-this.angle));
+    const cos = Math.cos((-this.angle * Math.PI) / 180);
+    const sin = Math.sin((-this.angle * Math.PI) / 180);
 
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
@@ -156,7 +156,7 @@ export class ColoredWall {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = 0; 
+    this.angle = 0;
     this.color = '#FF0000'; 
     this.brightness = 1; 
     this.wavelength = this.getWavelengthFromColor(this.color);
@@ -202,7 +202,7 @@ export class ColoredWall {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate(this.angle * Math.PI / 180);
     
     const { r, g, b } = this.hexToRgb(this.color);
     const adjustedR = Math.round(r * this.brightness);
@@ -390,7 +390,7 @@ export class ColoredWall {
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
@@ -406,7 +406,7 @@ export class ColoredWall {
     const dx = x - this.x;
     const dy = y - this.y;
     
-    const angle = -this.angle;
+    const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     

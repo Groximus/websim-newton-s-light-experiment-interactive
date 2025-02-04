@@ -178,11 +178,8 @@ const waterTube = new WaterTube(400, canvas.height / 2);
 const waterTube2 = new WaterTube(600, canvas.height / 2);
 const waterTube3 = new WaterTube(800, canvas.height / 2);
 const spinningCircle = new SpinningCircle(canvas.width - 300, canvas.height / 2);
-spinningCircle.rotateAttachments = false;
 const spinningCircle2 = new SpinningCircle(canvas.width - 450, canvas.height / 3);
-spinningCircle2.rotateAttachments = false;
 const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4);
-spinningCircle3.rotateAttachments = false;
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -339,7 +336,7 @@ function initializeControls() {
       
       if (directionSlider) {
         directionSlider.addEventListener('input', (e) => {
-          element.angle = parseInt(e.target.value) * Math.PI / 180; // Convert degrees to radians
+          element.angle = parseInt(e.target.value);
           const directionLabel = control.querySelector('.direction-value');
           if (directionLabel) directionLabel.textContent = e.target.value + '°';
         });
@@ -381,21 +378,65 @@ function initializeControls() {
     }
     
     // Rotation controls for various elements
-    if (key.match(/(prism|wall|mirrorDome|rectangularMirror|coloredWall|triangularMirror|waterTube)/)) {
+    if (key.match(/(prism|wall|mirrorDome|rectangularMirror|coloredWall)/)) {
       const rotationSlider = control.querySelector('.rotation-slider');
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
-          const angleInRadians = parseInt(e.target.value) * Math.PI / 180; // Convert degrees to radians
-          const element = eval(key);
-          element.angle = angleInRadians;
+          const element = key.endsWith('2') ? 
+            eval(key.replace('2', '2')) : 
+            eval(key);
+          element.angle = parseInt(e.target.value);
           const label = control.querySelector('label .value');
           if (label) label.textContent = e.target.value;
         });
       }
     }
-
-    //... existing code for other controls...
-
+    
+    // Color picker for colored walls
+    if (key.startsWith('coloredWall')) {
+      const element = key === 'coloredWall' ? coloredWall : 
+                     key === 'coloredWall2' ? coloredWall2 : coloredWall3;
+      const colorPicker = control.querySelector('.color-picker');
+      if (colorPicker) {
+        colorPicker.addEventListener('input', (e) => {
+          element.color = e.target.value;
+          element.wavelength = element.getWavelengthFromColor(e.target.value);
+        });
+      }
+    }
+    
+    // Size slider for magnifying glass
+    if (key.startsWith('magnifyingGlass')) {
+      const element = key === 'magnifyingGlass' ? magnifyingGlass : 
+                     key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
+      const sizeSlider = control.querySelector('.size-slider');
+      const xOffsetSlider = control.querySelector('.x-offset-slider');
+      const yOffsetSlider = control.querySelector('.y-offset-slider');
+      
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value);
+          const sizeLabel = control.querySelector('label .value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (xOffsetSlider) {
+        xOffsetSlider.addEventListener('input', (e) => {
+          element.offsetX = parseInt(e.target.value);
+          const xOffsetLabel = control.querySelector('.x-offset-value');
+          if (xOffsetLabel) xOffsetLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (yOffsetSlider) {
+        yOffsetSlider.addEventListener('input', (e) => {
+          element.offsetY = parseInt(e.target.value);
+          const yOffsetLabel = control.querySelector('.y-offset-value');
+          if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
+        });
+      }
+    }
   });
 
   // For prisms
@@ -657,7 +698,6 @@ function initializeControls() {
                      key === 'spinningCircle2' ? spinningCircle2 : spinningCircle3;
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
-      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -671,13 +711,6 @@ function initializeControls() {
           element.spinSpeed = parseFloat(e.target.value);
           const speedLabel = control.querySelector('label .value');
           if (speedLabel) speedLabel.textContent = e.target.value;
-        });
-      }
-
-      if (rotateAttachmentsToggle) {
-        rotateAttachmentsToggle.checked = element.rotateAttachments;
-        rotateAttachmentsToggle.addEventListener('change', (e) => {
-          element.rotateAttachments = e.target.checked;
         });
       }
     }
@@ -809,7 +842,58 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
   }
 });
 
-// Function to show controls for an element
+function duplicateElement(element) {
+  let duplicate;
+  let newX = element.x + 50; // Offset the duplicate position
+  let newY = element.y + 50;
+
+  // Create appropriate duplicate based on element type
+  if (element === lightSource || element === lightSource2 || element === lightSource3) {
+    duplicate = new LightSource(newX, newY);
+    duplicate.angle = element.angle;
+    duplicate.color = element.color;
+  } else if (element === prism || element === prism2 || element === prism3) {
+    duplicate = new Prism(newX, newY);
+    duplicate.angle = element.angle;
+    duplicate.size = element.size;
+  } else if (element === wall || element === wall2 || element === wall3) {
+    duplicate = new Wall(newX, newY, element.width, element.height);
+    duplicate.angle = element.angle;
+  } else if (element === mirrorDome || element === mirrorDome2 || element === mirrorDome3) {
+    duplicate = new MirrorDome(newX, newY, element.radius);
+    duplicate.angle = element.angle;
+  } else if (element === rectangularMirror || element === rectangularMirror2 || element === rectangularMirror3) {
+    duplicate = new RectangularMirror(newX, newY, element.width, element.height);
+    duplicate.angle = element.angle;
+  } else if (element === segmentedWall || element === segmentedWall2 || element === segmentedWall3) {
+    duplicate = new SegmentedWall(newX, newY, element.segmentWidth, element.segmentHeight, element.spacing);
+    duplicate.angle = element.angle;
+  } else if (element === triangularMirror || element === triangularMirror2 || element === triangularMirror3) {
+    duplicate = new TriangularMirror(newX, newY, element.size);
+    duplicate.angle = element.angle;
+  } else if (element === coloredWall || element === coloredWall2 || element === coloredWall3) {
+    duplicate = new ColoredWall(newX, newY, element.width, element.height);
+    duplicate.angle = element.angle;
+    duplicate.color = element.color;
+    duplicate.brightness = element.brightness;
+  } else if (element === magnifyingGlass || element === magnifyingGlass2 || element === magnifyingGlass3) {
+    duplicate = new MagnifyingGlass(newX, newY, element.radius);
+    duplicate.angle = element.angle;
+    duplicate.offsetX = element.offsetX;
+    duplicate.offsetY = element.offsetY;
+  } else if (element === waterTube || element === waterTube2 || element === waterTube3) {
+    duplicate = new WaterTube(newX, newY, element.width, element.height);
+    duplicate.angle = element.angle;
+    duplicate.density = element.density;
+  } else if (element === spinningCircle || element === spinningCircle2 || element === spinningCircle3) {
+    duplicate = new SpinningCircle(newX, newY, element.radius);
+    duplicate.isSpinning = element.isSpinning;
+    duplicate.spinSpeed = element.spinSpeed;
+  }
+
+  return duplicate;
+}
+
 function showControls(element, controls, event) {
   // Hide any active controls first
   if (selectedElement && selectedElement !== element) {
@@ -841,6 +925,47 @@ function showControls(element, controls, event) {
   
   // Stop event propagation
   event.stopPropagation();
+  
+  // Add duplicate button if it doesn't exist
+  if (!controls.querySelector('.duplicate-btn')) {
+    const duplicateBtn = document.createElement('button');
+    duplicateBtn.className = 'duplicate-btn';
+    duplicateBtn.textContent = 'Duplicate';
+    duplicateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      
+      const duplicate = duplicateElement(element);
+      if (!duplicate) return;
+
+      // Find available number for the new element
+      let elementType = duplicate.constructor.name.toLowerCase();
+      let number = 2;
+      while (window[elementType + number]) {
+        number++;
+      }
+
+      // Assign the duplicate to a global variable
+      window[elementType + number] = duplicate;
+
+      // Make the duplicate visible
+      elementVisibility[elementType + number] = true;
+
+      // Update visibility checkboxes
+      const toggle = document.getElementById(elementType + number + 'Toggle');
+      if (toggle) {
+        toggle.checked = true;
+      }
+
+      // Hide controls after duplication
+      hideAllControls();
+    });
+
+    // Insert button after h3
+    const h3 = controls.querySelector('h3');
+    if (h3) {
+      h3.parentNode.insertBefore(duplicateBtn, h3.nextSibling);
+    }
+  }
 }
 
 function hideAllControls() {
@@ -2413,9 +2538,6 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingWaterTube = false;
   isDraggingWaterTube2 = false;
   isDraggingWaterTube3 = false;
-  isDraggingSpinningCircle = false;
-  isDraggingSpinningCircle2 = false;
-  isDraggingSpinningCircle3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -3158,9 +3280,7 @@ function checkAttachment(element) {
         // Attach the element
         element.attachedTo = {
           spinningCircle: spinningCircle,
-          socketIndex: socketIndex,
-          initialSpinningCircleAngle: spinningCircle.angle,
-          initialElementAngle: element.angle || 0
+          socketIndex: socketIndex
         };
         return;
       }
@@ -3176,14 +3296,10 @@ function updateAttachedElement(element) {
     const socketIndex = element.attachedTo.socketIndex;
     const socketPositions = spinningCircle.getSocketPositions();
     const socketPos = socketPositions[socketIndex];
-
+    
     element.x = socketPos.x;
     element.y = socketPos.y;
-
-    if (spinningCircle.rotateAttachments) {
-      const deltaAngle = ((spinningCircle.angle - element.attachedTo.initialSpinningCircleAngle) + 2 * Math.PI) % (2 * Math.PI);
-      element.angle = (element.attachedTo.initialElementAngle || 0) + deltaAngle;
-    }
+    element.angle = spinningCircle.angle;
   }
 }
 

@@ -3,7 +3,7 @@ export class MagnifyingGlass {
     this.x = x;
     this.y = y;
     this.radius = radius;
-    this.angle = 0; 
+    this.angle = 0;
     this.touchedColors = []; 
     this.particleCounter = 0; 
     this.offsetX = 0;  
@@ -15,20 +15,23 @@ export class MagnifyingGlass {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    ctx.rotate((this.angle * Math.PI) / 180);
 
+    // Draw outer circle
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    // Draw glass effect
     const gradient = ctx.createRadialGradient(0, 0, this.radius * 0.3, 0, 0, this.radius);
     gradient.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
     gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = gradient;
     ctx.fill();
 
+    // Draw focal point if controls are visible
     if (this.controlsVisible) {
       const sizeRatio = this.radius / 50;
       const scaledOffsetX = this.offsetX * sizeRatio;
@@ -45,6 +48,7 @@ export class MagnifyingGlass {
       ctx.restore();
     }
 
+    // Draw 'place for socket'
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
@@ -128,6 +132,7 @@ export class MagnifyingGlass {
 
     particle.color = combinedColor;
     
+    // Set isRefracted to false if the particle becomes white
     if (this.isWhiteLight(combinedColor)) {
       particle.isRefracted = false;
     }
