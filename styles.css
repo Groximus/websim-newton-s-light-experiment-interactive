@@ -419,6 +419,12 @@ label {
   gap: 10px;
 }
 
+.spinning-circle-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .instructions {
   position: fixed;
   top: 20px;

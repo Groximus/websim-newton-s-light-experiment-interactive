@@ -4,106 +4,86 @@ export class SpinningCircle {
     this.y = y;
     this.radius = radius;
     this.angle = 0;
-    this.isSpinning = false;
-    this.spinSpeed = 1;
-    
-    // Define 4 slots at each corner
-    this.slots = [
-      { angle: 0, element: null },
-      { angle: Math.PI/2, element: null },
-      { angle: Math.PI, element: null },
-      { angle: 3*Math.PI/2, element: null }
-    ];
+    this.speed = 0.01;    // Spinning speed in radians per update
+    this.spinning = true; // Whether the circle is spinning
+    this.slots = [];      // Array of slots
+
+    // Initialize slots (assuming three slots at 120 degrees apart)
+    const slotAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+    this.slots = slotAngles.map(angle => ({
+      angle: angle,
+      attachedElement: null
+    }));
+  }
+
+  update() {
+    if (this.spinning) {
+      this.angle += this.speed;
+      this.angle %= Math.PI * 2;
+    }
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    
-    // Draw main circle
+
+    // Draw the circle
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.strokeStyle = 'white';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Draw slots
+    // Draw the slots
     this.slots.forEach(slot => {
-      const slotX = Math.cos(slot.angle) * this.radius;
-      const slotY = Math.sin(slot.angle) * this.radius;
-      
-      ctx.beginPath();
-      ctx.arc(slotX, slotY, 10, 0, Math.PI * 2);
-      ctx.fillStyle = slot.element ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.2)';
-      ctx.fill();
+      ctx.save();
+      ctx.rotate(slot.angle);
+
+      // Small rectangle to represent the slot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.fillRect(this.radius - 10, -10, 20, 20);
+
+      ctx.restore();
+
+      // Draw attached elements
+      if (slot.attachedElement) {
+        const globalAngle = this.angle + slot.angle;
+        const elementX = this.x + Math.cos(globalAngle) * this.radius;
+        const elementY = this.y + Math.sin(globalAngle) * this.radius;
+
+        slot.attachedElement.x = elementX;
+        slot.attachedElement.y = elementY;
+        slot.attachedElement.angle = (slot.attachedElement.angle || 0) + this.speed;
+
+        slot.attachedElement.draw(ctx);
+      }
     });
 
     ctx.restore();
+  }
 
-    // Draw attached elements
-    this.slots.forEach(slot => {
-      if (slot.element) {
-        const slotX = this.x + Math.cos(this.angle + slot.angle) * this.radius;
-        const slotY = this.y + Math.sin(this.angle + slot.angle) * this.radius;
-        
-        slot.element.x = slotX;
-        slot.element.y = slotY;
-        slot.element.angle = (this.angle + slot.angle) * 180/Math.PI;
+  // Check if a point is near a slot
+  slotAtPoint(x, y) {
+    for (const slot of this.slots) {
+      const globalAngle = this.angle + slot.angle;
+      const slotX = this.x + Math.cos(globalAngle) * this.radius;
+      const slotY = this.y + Math.sin(globalAngle) * this.radius;
+      const dx = x - slotX;
+      const dy = y - slotY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < 20) { // Assuming slot size is ~20
+        return slot;
       }
-    });
-  }
-
-  update() {
-    if (this.isSpinning) {
-      this.angle += this.spinSpeed * 0.02;
     }
+    return null;
   }
 
+  // Check if a point is inside the circle for dragging
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    return distance <= this.radius + 10;
-  }
-
-  findNearestEmptySlot(x, y) {
-    let nearestSlot = null;
-    let minDistance = Infinity;
-
-    this.slots.forEach(slot => {
-      if (slot.element) return;
-      
-      const slotX = this.x + Math.cos(this.angle + slot.angle) * this.radius;
-      const slotY = this.y + Math.sin(this.angle + slot.angle) * this.radius;
-      
-      const dx = x - slotX;
-      const dy = y - slotY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-
-      if (distance < minDistance && distance < 50) { // 50px snap distance
-        minDistance = distance;
-        nearestSlot = slot;
-      }
-    });
-
-    return nearestSlot;
-  }
-
-  attachElement(element, x, y) {
-    const slot = this.findNearestEmptySlot(x, y);
-    if (slot) {
-      slot.element = element;
-      return true;
-    }
-    return false;
-  }
-
-  detachElement(element) {
-    this.slots.forEach(slot => {
-      if (slot.element === element) {
-        slot.element = null;
-      }
-    });
+    return distance <= this.radius;
   }
 }
