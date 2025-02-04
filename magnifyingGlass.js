@@ -8,12 +8,21 @@ export class MagnifyingGlass {
     this.particleCounter = 0; 
     this.offsetX = 0;  
     this.offsetY = 0;
+    this.showHighlight = false;
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
+
+    // Draw highlight circle if controls are open
+    if (this.showHighlight) {
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.fill();
+    }
 
     // Draw outer circle
     ctx.beginPath();
