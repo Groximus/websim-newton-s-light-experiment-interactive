@@ -978,6 +978,18 @@ function update(currentTime) {
   updateAttachedElement(magnifyingGlass);
   updateAttachedElement(magnifyingGlass2);
   updateAttachedElement(magnifyingGlass3);
+  updateAttachedElement(lightSource);
+  updateAttachedElement(lightSource2);
+  updateAttachedElement(lightSource3);
+  updateAttachedElement(segmentedWall);
+  updateAttachedElement(segmentedWall2);
+  updateAttachedElement(segmentedWall3);
+  updateAttachedElement(coloredWall);
+  updateAttachedElement(coloredWall2);
+  updateAttachedElement(coloredWall3);
+  updateAttachedElement(waterTube);
+  updateAttachedElement(waterTube2);
+  updateAttachedElement(waterTube3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -3154,34 +3166,6 @@ if (isMobile()) {
 
 }
 
-class ColoredWall {
-  // Add after checkCollision method
-  getPlaceForSocketPosition() {
-    return { x: this.x, y: this.y };
-  }
-}
-
-class SegmentedWall {
-  // Add after containsPoint method
-  getPlaceForSocketPosition() {
-    return { x: this.x, y: this.y };
-  }
-}
-
-class LightSource {
-  // Add after draw method
-  getPlaceForSocketPosition() {
-    return { x: this.x, y: this.y };
-  }
-}
-
-class WaterTube {
-  // Add after containsPoint method
-  getPlaceForSocketPosition() {
-    return { x: this.x, y: this.y };
-  }
-}
-
 const spinningCircles = [spinningCircle, spinningCircle2, spinningCircle3];
 
 function isCircleCollision(x1, y1, r1, x2, y2, r2) {
@@ -3192,12 +3176,6 @@ function isCircleCollision(x1, y1, r1, x2, y2, r2) {
 }
 
 function checkAttachment(element) {
-  // Verify element is valid and has the required method
-  if (!element || typeof element.getPlaceForSocketPosition !== 'function') {
-    console.warn('Invalid element or missing getPlaceForSocketPosition method');
-    return;
-  }
-
   const placePos = element.getPlaceForSocketPosition();
   const socketRadius = 10;
 
@@ -3232,11 +3210,7 @@ function updateAttachedElement(element) {
     
     element.x = socketPos.x;
     element.y = socketPos.y;
-    
-    // Only update angle for elements that support rotation
-    if ('angle' in element) {
-      element.angle = spinningCircle.angle;
-    }
+    element.angle = spinningCircle.angle;
   }
 }
 
