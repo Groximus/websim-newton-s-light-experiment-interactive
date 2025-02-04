@@ -1729,14 +1729,14 @@ canvas.addEventListener('mousedown', (e) => {
   const point = getCanvasPoint(e);
   mouseDownTime = performance.now();
   isDragging = false;  // Reset drag state
-  
-  if (elementVisibility.prism && prism.containsPoint(point.x, point.y) && !prism.attachedTo) {
+
+  if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
     isDraggingPrism = true;
     dragOffset.x = point.x - prism.x;
     dragOffset.y = point.y - prism.y;
-    prism.attachedTo = null;
+    prism.attachedTo = null;  // Detach when starting to drag
   }
-  
+
   if (elementVisibility.lightSource) {
     const dx = point.x - lightSource.x;
     const dy = point.y - lightSource.y;
@@ -1745,10 +1745,10 @@ canvas.addEventListener('mousedown', (e) => {
       isDraggingLight = true;
       dragOffset.x = point.x - lightSource.x;
       dragOffset.y = point.y - lightSource.y;
-      lightSource.attachedTo = null;
+      lightSource.attachedTo = null;  // Detach when starting to drag
     }
   }
-  
+
   if (elementVisibility.lightSource2) {
     const dx = point.x - lightSource2.x;
     const dy = point.y - lightSource2.y;
@@ -1757,10 +1757,10 @@ canvas.addEventListener('mousedown', (e) => {
       isDraggingLight2 = true;
       dragOffset.x = point.x - lightSource2.x;
       dragOffset.y = point.y - lightSource2.y;
-      lightSource2.attachedTo = null;
+      lightSource2.attachedTo = null;  // Detach when starting to drag
     }
   }
-  
+
   if (elementVisibility.lightSource3) {
     const dx = point.x - lightSource3.x;
     const dy = point.y - lightSource3.y;
@@ -1769,213 +1769,213 @@ canvas.addEventListener('mousedown', (e) => {
       isDraggingLight3 = true;
       dragOffset.x = point.x - lightSource3.x;
       dragOffset.y = point.y - lightSource3.y;
-      lightSource3.attachedTo = null;
+      lightSource3.attachedTo = null;  // Detach when starting to drag
     }
   }
-  
-  if (elementVisibility.wall && wall.containsPoint(point.x, point.y) && !wall.attachedTo) {
+
+  if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
     isDraggingWall = true;
     dragOffset.x = point.x - wall.x;
     dragOffset.y = point.y - wall.y;
-    wall.attachedTo = null;
+    wall.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y) && !wall2.attachedTo) {
+
+  if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
     isDraggingWall2 = true;
     dragOffset.x = point.x - wall2.x;
     dragOffset.y = point.y - wall2.y;
-    wall2.attachedTo = null;
+    wall2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y) && !wall3.attachedTo) {
+
+  if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
     isDraggingWall3 = true;
     dragOffset.x = point.x - wall3.x;
     dragOffset.y = point.y - wall3.y;
-    wall3.attachedTo = null;
+    wall3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y) && !mirrorDome.attachedTo) {
+
+  if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
     isDraggingMirror = true;
     dragOffset.x = point.x - mirrorDome.x;
     dragOffset.y = point.y - mirrorDome.y;
-    mirrorDome.attachedTo = null;
+    mirrorDome.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y) && !mirrorDome2.attachedTo) {
+
+  if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
     isDraggingMirror2 = true;
     dragOffset.x = point.x - mirrorDome2.x;
     dragOffset.y = point.y - mirrorDome2.y;
-    mirrorDome2.attachedTo = null;
+    mirrorDome2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y) && !mirrorDome3.attachedTo) {
+
+  if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
     isDraggingMirror3 = true;
     dragOffset.x = point.x - mirrorDome3.x;
     dragOffset.y = point.y - mirrorDome3.y;
-    mirrorDome3.attachedTo = null;
+    mirrorDome3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.rectangularMirror && rectangularMirror.containsPoint(point.x, point.y) && !rectangularMirror.attachedTo) {
+
+  if (elementVisibility.rectangularMirror && rectangularMirror.containsPoint(point.x, point.y)) {
     isDraggingRectangularMirror = true;
     dragOffset.x = point.x - rectangularMirror.x;
     dragOffset.y = point.y - rectangularMirror.y;
-    rectangularMirror.attachedTo = null;
+    rectangularMirror.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.rectangularMirror2 && rectangularMirror2.containsPoint(point.x, point.y) && !rectangularMirror2.attachedTo) {
+
+  if (elementVisibility.rectangularMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
     isDraggingRectangularMirror2 = true;
     dragOffset.x = point.x - rectangularMirror2.x;
     dragOffset.y = point.y - rectangularMirror2.y;
-    rectangularMirror2.attachedTo = null;
+    rectangularMirror2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.rectangularMirror3 && rectangularMirror3.containsPoint(point.x, point.y) && !rectangularMirror3.attachedTo) {
+
+  if (elementVisibility.rectangularMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
     isDraggingRectangularMirror3 = true;
     dragOffset.x = point.x - rectangularMirror3.x;
     dragOffset.y = point.y - rectangularMirror3.y;
-    rectangularMirror3.attachedTo = null;
+    rectangularMirror3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y) && !segmentedWall.attachedTo) {
+
+  if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
     isDraggingSegmentedWall = true;
     dragOffset.x = point.x - segmentedWall.x;
     dragOffset.y = point.y - segmentedWall.y;
-    segmentedWall.attachedTo = null;
+    segmentedWall.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y) && !segmentedWall2.attachedTo) {
+
+  if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
     isDraggingSegmentedWall2 = true;
     dragOffset.x = point.x - segmentedWall2.x;
     dragOffset.y = point.y - segmentedWall2.y;
-    segmentedWall2.attachedTo = null;
+    segmentedWall2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y) && !segmentedWall3.attachedTo) {
+
+  if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
     isDraggingSegmentedWall3 = true;
     dragOffset.x = point.x - segmentedWall3.x;
     dragOffset.y = point.y - segmentedWall3.y;
-    segmentedWall3.attachedTo = null;
+    segmentedWall3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y) && !triangularMirror.attachedTo) {
+
+  if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
     isDraggingTriangularMirror = true;
     dragOffset.x = point.x - triangularMirror.x;
     dragOffset.y = point.y - triangularMirror.y;
-    triangularMirror.attachedTo = null;
+    triangularMirror.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y) && !triangularMirror2.attachedTo) {
+
+  if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
     isDraggingTriangularMirror2 = true;
     dragOffset.x = point.x - triangularMirror2.x;
     dragOffset.y = point.y - triangularMirror2.y;
-    triangularMirror2.attachedTo = null;
+    triangularMirror2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y) && !triangularMirror3.attachedTo) {
+
+  if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
     isDraggingTriangularMirror3 = true;
     dragOffset.x = point.x - triangularMirror3.x;
     dragOffset.y = point.y - triangularMirror3.y;
-    triangularMirror3.attachedTo = null;
+    triangularMirror3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y) && !prism2.attachedTo) {
+
+  if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
     isDraggingPrism2 = true;
     dragOffset.x = point.x - prism2.x;
     dragOffset.y = point.y - prism2.y;
-    prism2.attachedTo = null;
+    prism2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y) && !prism3.attachedTo) {
+
+  if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
     isDraggingPrism3 = true;
     dragOffset.x = point.x - prism3.x;
     dragOffset.y = point.y - prism3.y;
-    prism3.attachedTo = null;
+    prism3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y) && !coloredWall.attachedTo) {
+
+  if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
     isDraggingColoredWall = true;
     dragOffset.x = point.x - coloredWall.x;
     dragOffset.y = point.y - coloredWall.y;
-    coloredWall.attachedTo = null;
+    coloredWall.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y) && !coloredWall2.attachedTo) {
+
+  if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
     isDraggingColoredWall2 = true;
     dragOffset.x = point.x - coloredWall2.x;
     dragOffset.y = point.y - coloredWall2.y;
-    coloredWall2.attachedTo = null;
+    coloredWall2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y) && !coloredWall3.attachedTo) {
+
+  if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
     isDraggingColoredWall3 = true;
     dragOffset.x = point.x - coloredWall3.x;
     dragOffset.y = point.y - coloredWall3.y;
-    coloredWall3.attachedTo = null;
+    coloredWall3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y) && !magnifyingGlass.attachedTo) {
+
+  if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
     isDraggingMagnifyingGlass = true;
     dragOffset.x = point.x - magnifyingGlass.x;
     dragOffset.y = point.y - magnifyingGlass.y;
-    magnifyingGlass.attachedTo = null;
+    magnifyingGlass.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y) && !magnifyingGlass2.attachedTo) {
+
+  if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
     isDraggingMagnifyingGlass2 = true;
     dragOffset.x = point.x - magnifyingGlass2.x;
     dragOffset.y = point.y - magnifyingGlass2.y;
-    magnifyingGlass2.attachedTo = null;
+    magnifyingGlass2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y) && !magnifyingGlass3.attachedTo) {
+
+  if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
     isDraggingMagnifyingGlass3 = true;
     dragOffset.x = point.x - magnifyingGlass3.x;
     dragOffset.y = point.y - magnifyingGlass3.y;
-    magnifyingGlass3.attachedTo = null;
+    magnifyingGlass3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y) && !waterTube.attachedTo) {
+
+  if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
     isDraggingWaterTube = true;
     dragOffset.x = point.x - waterTube.x;
     dragOffset.y = point.y - waterTube.y;
-    waterTube.attachedTo = null;
+    waterTube.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y) && !waterTube2.attachedTo) {
+
+  if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
     isDraggingWaterTube2 = true;
     dragOffset.x = point.x - waterTube2.x;
     dragOffset.y = point.y - waterTube2.y;
-    waterTube2.attachedTo = null;
+    waterTube2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y) && !waterTube3.attachedTo) {
+
+  if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
     isDraggingWaterTube3 = true;
     dragOffset.x = point.x - waterTube3.x;
     dragOffset.y = point.y - waterTube3.y;
-    waterTube3.attachedTo = null;
+    waterTube3.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.spinningCircle && spinningCircle.containsPoint(point.x, point.y) && !spinningCircle.attachedTo) {
+
+  if (elementVisibility.spinningCircle && spinningCircle.containsPoint(point.x, point.y)) {
     isDraggingSpinningCircle = true;
     dragOffset.x = point.x - spinningCircle.x;
     dragOffset.y = point.y - spinningCircle.y;
-    spinningCircle.attachedTo = null;
+    spinningCircle.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(point.x, point.y) && !spinningCircle2.attachedTo) {
+
+  if (elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(point.x, point.y)) {
     isDraggingSpinningCircle2 = true;
     dragOffset.x = point.x - spinningCircle2.x;
     dragOffset.y = point.y - spinningCircle2.y;
-    spinningCircle2.attachedTo = null;
+    spinningCircle2.attachedTo = null;  // Detach when starting to drag
   }
-  
-  if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y) && !spinningCircle3.attachedTo) {
+
+  if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
     isDraggingSpinningCircle3 = true;
     dragOffset.x = point.x - spinningCircle3.x;
     dragOffset.y = point.y - spinningCircle3.y;
-    spinningCircle3.attachedTo = null;
+    spinningCircle3.attachedTo = null;  // Detach when starting to drag
   }
-  
+
   updateCursor(point.x, point.y);
 });
 
@@ -2589,11 +2589,11 @@ if (isMobile()) {
     isDragging = false;
 
     // Same checks as in mousedown event
-    if (elementVisibility.prism && prism.containsPoint(point.x, point.y) && !prism.attachedTo) {
+    if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
       isDraggingPrism = true;
       dragOffset.x = point.x - prism.x;
       dragOffset.y = point.y - prism.y;
-      prism.attachedTo = null;
+      prism.attachedTo = null;  // Detach when starting to drag
     }
     
     if (elementVisibility.lightSource) {
@@ -2604,7 +2604,7 @@ if (isMobile()) {
         isDraggingLight = true;
         dragOffset.x = point.x - lightSource.x;
         dragOffset.y = point.y - lightSource.y;
-        lightSource.attachedTo = null;
+        lightSource.attachedTo = null;  // Detach when starting to drag
       }
     }
     
@@ -2616,7 +2616,7 @@ if (isMobile()) {
         isDraggingLight2 = true;
         dragOffset.x = point.x - lightSource2.x;
         dragOffset.y = point.y - lightSource2.y;
-        lightSource2.attachedTo = null;
+        lightSource2.attachedTo = null;  // Detach when starting to drag
       }
     }
     
@@ -2628,218 +2628,218 @@ if (isMobile()) {
         isDraggingLight3 = true;
         dragOffset.x = point.x - lightSource3.x;
         dragOffset.y = point.y - lightSource3.y;
-        lightSource3.attachedTo = null;
+        lightSource3.attachedTo = null;  // Detach when starting to drag
       }
     }
     
-    if (elementVisibility.wall && wall.containsPoint(point.x, point.y) && !wall.attachedTo) {
+    if (elementVisibility.wall && wall.containsPoint(point.x, point.y)) {
       isDraggingWall = true;
       dragOffset.x = point.x - wall.x;
       dragOffset.y = point.y - wall.y;
-      wall.attachedTo = null;
+      wall.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y) && !wall2.attachedTo) {
+    if (elementVisibility.wall2 && wall2.containsPoint(point.x, point.y)) {
       isDraggingWall2 = true;
       dragOffset.x = point.x - wall2.x;
       dragOffset.y = point.y - wall2.y;
-      wall2.attachedTo = null;
+      wall2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y) && !wall3.attachedTo) {
+    if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
       isDraggingWall3 = true;
       dragOffset.x = point.x - wall3.x;
       dragOffset.y = point.y - wall3.y;
-      wall3.attachedTo = null;
+      wall3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y) && !mirrorDome.attachedTo) {
+    if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
       isDraggingMirror = true;
       dragOffset.x = point.x - mirrorDome.x;
       dragOffset.y = point.y - mirrorDome.y;
-      mirrorDome.attachedTo = null;
+      mirrorDome.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y) && !mirrorDome2.attachedTo) {
+    if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
       isDraggingMirror2 = true;
       dragOffset.x = point.x - mirrorDome2.x;
       dragOffset.y = point.y - mirrorDome2.y;
-      mirrorDome2.attachedTo = null;
+      mirrorDome2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y) && !mirrorDome3.attachedTo) {
+    if (elementVisibility.mirrorDome3 && mirrorDome3.containsPoint(point.x, point.y)) {
       isDraggingMirror3 = true;
       dragOffset.x = point.x - mirrorDome3.x;
       dragOffset.y = point.y - mirrorDome3.y;
-      mirrorDome3.attachedTo = null;
+      mirrorDome3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.rectangularMirror && rectangularMirror.containsPoint(point.x, point.y) && !rectangularMirror.attachedTo) {
+    if (elementVisibility.rectangularMirror && rectangularMirror.containsPoint(point.x, point.y)) {
       isDraggingRectangularMirror = true;
       dragOffset.x = point.x - rectangularMirror.x;
       dragOffset.y = point.y - rectangularMirror.y;
-      rectangularMirror.attachedTo = null;
+      rectangularMirror.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.rectangularMirror2 && rectangularMirror2.containsPoint(point.x, point.y) && !rectangularMirror2.attachedTo) {
+    if (elementVisibility.rectangularMirror2 && rectangularMirror2.containsPoint(point.x, point.y)) {
       isDraggingRectangularMirror2 = true;
       dragOffset.x = point.x - rectangularMirror2.x;
       dragOffset.y = point.y - rectangularMirror2.y;
-      rectangularMirror2.attachedTo = null;
+      rectangularMirror2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.rectangularMirror3 && rectangularMirror3.containsPoint(point.x, point.y) && !rectangularMirror3.attachedTo) {
+    if (elementVisibility.rectangularMirror3 && rectangularMirror3.containsPoint(point.x, point.y)) {
       isDraggingRectangularMirror3 = true;
       dragOffset.x = point.x - rectangularMirror3.x;
       dragOffset.y = point.y - rectangularMirror3.y;
-      rectangularMirror3.attachedTo = null;
+      rectangularMirror3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y) && !segmentedWall.attachedTo) {
+    if (elementVisibility.segmentedWall && segmentedWall.containsPoint(point.x, point.y)) {
       isDraggingSegmentedWall = true;
       dragOffset.x = point.x - segmentedWall.x;
       dragOffset.y = point.y - segmentedWall.y;
-      segmentedWall.attachedTo = null;
+      segmentedWall.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y) && !segmentedWall2.attachedTo) {
+    if (elementVisibility.segmentedWall2 && segmentedWall2.containsPoint(point.x, point.y)) {
       isDraggingSegmentedWall2 = true;
       dragOffset.x = point.x - segmentedWall2.x;
       dragOffset.y = point.y - segmentedWall2.y;
-      segmentedWall2.attachedTo = null;
+      segmentedWall2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y) && !segmentedWall3.attachedTo) {
+    if (elementVisibility.segmentedWall3 && segmentedWall3.containsPoint(point.x, point.y)) {
       isDraggingSegmentedWall3 = true;
       dragOffset.x = point.x - segmentedWall3.x;
       dragOffset.y = point.y - segmentedWall3.y;
-      segmentedWall3.attachedTo = null;
+      segmentedWall3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y) && !triangularMirror.attachedTo) {
+    if (elementVisibility.triangularMirror && triangularMirror.containsPoint(point.x, point.y)) {
       isDraggingTriangularMirror = true;
       dragOffset.x = point.x - triangularMirror.x;
       dragOffset.y = point.y - triangularMirror.y;
-      triangularMirror.attachedTo = null;
+      triangularMirror.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y) && !triangularMirror2.attachedTo) {
+    if (elementVisibility.triangularMirror2 && triangularMirror2.containsPoint(point.x, point.y)) {
       isDraggingTriangularMirror2 = true;
       dragOffset.x = point.x - triangularMirror2.x;
       dragOffset.y = point.y - triangularMirror2.y;
-      triangularMirror2.attachedTo = null;
+      triangularMirror2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y) && !triangularMirror3.attachedTo) {
+    if (elementVisibility.triangularMirror3 && triangularMirror3.containsPoint(point.x, point.y)) {
       isDraggingTriangularMirror3 = true;
       dragOffset.x = point.x - triangularMirror3.x;
       dragOffset.y = point.y - triangularMirror3.y;
-      triangularMirror3.attachedTo = null;
+      triangularMirror3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.prism && prism.containsPoint(point.x, point.y) && !prism.attachedTo) {
+    if (elementVisibility.prism && prism.containsPoint(point.x, point.y)) {
       isDraggingPrism = true;
       dragOffset.x = point.x - prism.x;
       dragOffset.y = point.y - prism.y;
-      prism.attachedTo = null;
+      prism.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y) && !prism2.attachedTo) {
+    if (elementVisibility.prism2 && prism2.containsPoint(point.x, point.y)) {
       isDraggingPrism2 = true;
       dragOffset.x = point.x - prism2.x;
       dragOffset.y = point.y - prism2.y;
-      prism2.attachedTo = null;
+      prism2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y) && !prism3.attachedTo) {
+    if (elementVisibility.prism3 && prism3.containsPoint(point.x, point.y)) {
       isDraggingPrism3 = true;
       dragOffset.x = point.x - prism3.x;
       dragOffset.y = point.y - prism3.y;
-      prism3.attachedTo = null;
+      prism3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y) && !coloredWall.attachedTo) {
+    if (elementVisibility.coloredWall && coloredWall.containsPoint(point.x, point.y)) {
       isDraggingColoredWall = true;
       dragOffset.x = point.x - coloredWall.x;
       dragOffset.y = point.y - coloredWall.y;
-      coloredWall.attachedTo = null;
+      coloredWall.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y) && !coloredWall2.attachedTo) {
+    if (elementVisibility.coloredWall2 && coloredWall2.containsPoint(point.x, point.y)) {
       isDraggingColoredWall2 = true;
       dragOffset.x = point.x - coloredWall2.x;
       dragOffset.y = point.y - coloredWall2.y;
-      coloredWall2.attachedTo = null;
+      coloredWall2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y) && !coloredWall3.attachedTo) {
+    if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
       isDraggingColoredWall3 = true;
       dragOffset.x = point.x - coloredWall3.x;
       dragOffset.y = point.y - coloredWall3.y;
-      coloredWall3.attachedTo = null;
+      coloredWall3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y) && !magnifyingGlass.attachedTo) {
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
       isDraggingMagnifyingGlass = true;
       dragOffset.x = point.x - magnifyingGlass.x;
       dragOffset.y = point.y - magnifyingGlass.y;
-      magnifyingGlass.attachedTo = null;
+      magnifyingGlass.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y) && !magnifyingGlass2.attachedTo) {
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
       isDraggingMagnifyingGlass2 = true;
       dragOffset.x = point.x - magnifyingGlass2.x;
       dragOffset.y = point.y - magnifyingGlass2.y;
-      magnifyingGlass2.attachedTo = null;
+      magnifyingGlass2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y) && !magnifyingGlass3.attachedTo) {
+    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
       isDraggingMagnifyingGlass3 = true;
       dragOffset.x = point.x - magnifyingGlass3.x;
       dragOffset.y = point.y - magnifyingGlass3.y;
-      magnifyingGlass3.attachedTo = null;
+      magnifyingGlass3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y) && !waterTube.attachedTo) {
+    if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
       isDraggingWaterTube = true;
       dragOffset.x = point.x - waterTube.x;
       dragOffset.y = point.y - waterTube.y;
-      waterTube.attachedTo = null;
+      waterTube.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y) && !waterTube2.attachedTo) {
+    if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
       isDraggingWaterTube2 = true;
       dragOffset.x = point.x - waterTube2.x;
       dragOffset.y = point.y - waterTube2.y;
-      waterTube2.attachedTo = null;
+      waterTube2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y) && !waterTube3.attachedTo) {
+    if (elementVisibility.waterTube3 && waterTube3.containsPoint(point.x, point.y)) {
       isDraggingWaterTube3 = true;
       dragOffset.x = point.x - waterTube3.x;
       dragOffset.y = point.y - waterTube3.y;
-      waterTube3.attachedTo = null;
+      waterTube3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.spinningCircle && spinningCircle.containsPoint(point.x, point.y) && !spinningCircle.attachedTo) {
+    if (elementVisibility.spinningCircle && spinningCircle.containsPoint(point.x, point.y)) {
       isDraggingSpinningCircle = true;
       dragOffset.x = point.x - spinningCircle.x;
       dragOffset.y = point.y - spinningCircle.y;
-      spinningCircle.attachedTo = null;
+      spinningCircle.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(point.x, point.y) && !spinningCircle2.attachedTo) {
+    if (elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(point.x, point.y)) {
       isDraggingSpinningCircle2 = true;
       dragOffset.x = point.x - spinningCircle2.x;
       dragOffset.y = point.y - spinningCircle2.y;
-      spinningCircle2.attachedTo = null;
+      spinningCircle2.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y) && !spinningCircle3.attachedTo) {
+    if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
       isDraggingSpinningCircle3 = true;
       dragOffset.x = point.x - spinningCircle3.x;
       dragOffset.y = point.y - spinningCircle3.y;
-      spinningCircle3.attachedTo = null;
+      spinningCircle3.attachedTo = null;  // Detach when starting to drag
     }
     
     updateCursor(point.x, point.y);
@@ -2993,8 +2993,8 @@ if (isMobile()) {
     }
     
     if (isDraggingMagnifyingGlass3) {
-      magnifyingGlass3.x = point.x - magnifyingGlass3.x;
-      magnifyingGlass3.y = point.y - magnifyingGlass3.y;
+      magnifyingGlass3.x = point.x - dragOffset.x;
+      magnifyingGlass3.y = point.y - dragOffset.y;
     }
     
     if (isDraggingWaterTube) {
