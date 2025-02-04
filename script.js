@@ -692,15 +692,11 @@ function initializeControls() {
 
   if (speedSlider) {
     speedSlider.addEventListener('input', (e) => {
-      const speedInDegreesPerFrame = parseFloat(e.target.value);
-      spinningCircle.speed = speedInDegreesPerFrame * (Math.PI / 180); // Convert degrees to radians
+      spinningCircle.speed = parseFloat(e.target.value) * 0.02;
       if (speedValueLabel) speedValueLabel.textContent = e.target.value;
     });
   }
 }
-
-// Call initializeControls to set up event listeners
-initializeControls();
 
 // Element controls toggles
 const toggleVisibility = {
@@ -824,7 +820,7 @@ const originalUpdate = update;
 update = function(currentTime) {
   originalUpdate(currentTime);
   updateControlPosition();
-}
+};
 
 // Function to emit particles with null checks for sliders
 function createParticles(source, intensitySlider, speedSlider, angleSlider) {

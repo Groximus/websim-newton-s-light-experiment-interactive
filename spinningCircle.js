@@ -4,7 +4,7 @@ export class SpinningCircle {
     this.y = y;
     this.radius = radius;
     this.angle = 0;
-    this.speed = 0.02; // Default rotation speed in radians per frame
+    this.speed = 0.02; // Default rotation speed
     this.isSpinning = true;
     this.slots = [];
     this.elementsAttached = [];
@@ -24,7 +24,7 @@ export class SpinningCircle {
 
   update() {
     if (this.isSpinning) {
-      this.angle += this.speed; // Speed is in radians per frame
+      this.angle += this.speed; 
     }
   }
 
