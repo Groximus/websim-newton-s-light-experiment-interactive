@@ -698,6 +698,7 @@ function initializeControls() {
                      key === 'spinningCircle2' ? spinningCircle2 : spinningCircle3;
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
+      const reverseToggle = control.querySelector('.reverse-toggle'); 
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -711,6 +712,13 @@ function initializeControls() {
           element.spinSpeed = parseFloat(e.target.value);
           const speedLabel = control.querySelector('label .value');
           if (speedLabel) speedLabel.textContent = e.target.value;
+        });
+      }
+
+      if (reverseToggle) {
+        reverseToggle.checked = element.isReversed;
+        reverseToggle.addEventListener('change', (e) => {
+          element.isReversed = e.target.checked;
         });
       }
     }
