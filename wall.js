@@ -70,6 +70,7 @@ export class SegmentedWall {
     this.segmentHeight = segmentHeight;
     this.spacing = spacing;
     this.angle = 0;
+    this.attachedTo = null; 
   }
 
   draw(ctx) {
@@ -88,7 +89,16 @@ export class SegmentedWall {
       );
     }
 
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+
     ctx.restore();
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {
@@ -150,6 +160,7 @@ export class ColoredWall {
     this.color = '#FF0000'; 
     this.brightness = 1; 
     this.wavelength = this.getWavelengthFromColor(this.color);
+    this.attachedTo = null; 
   }
 
   getWavelengthFromColor(color) {
@@ -206,6 +217,11 @@ export class ColoredWall {
     ctx.lineWidth = 2;
     ctx.strokeRect(-this.width/2, -this.height/2, this.width, this.height);
     
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+    ctx.fill();
+
     ctx.restore();
   }
 
@@ -364,6 +380,10 @@ export class ColoredWall {
     const dg = rgb1.g - rgb2.g;
     const db = rgb1.b - rgb2.b;
     return Math.sqrt(dr * dr + dg * dg + db * db);
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 
   checkCollision(particle) {

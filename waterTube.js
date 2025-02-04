@@ -5,8 +5,9 @@ export class WaterTube {
     this.width = width;
     this.height = height;
     this.angle = angle;
-    this.density = 1; // Default density value
+    this.density = 1;
     this.particlesInside = new Map();
+    this.attachedTo = null;
   }
 
   draw(ctx) {
@@ -20,6 +21,12 @@ export class WaterTube {
     ctx.strokeStyle = 'rgba(0, 0, 255, 0.5)';
     ctx.lineWidth = 2;
     ctx.strokeRect(-this.width / 2, -this.height / 2, this.width, this.height);
+
+    // Draw 'place for socket'
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+    ctx.fill();
 
     ctx.restore();
   }
@@ -79,5 +86,9 @@ export class WaterTube {
         }
       }
     });
+  }
+
+  getPlaceForSocketPosition() {
+    return { x: this.x, y: this.y };
   }
 }

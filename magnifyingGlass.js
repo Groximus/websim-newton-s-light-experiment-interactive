@@ -9,7 +9,7 @@ export class MagnifyingGlass {
     this.offsetX = 0;  
     this.offsetY = 0;
     this.controlsVisible = false; 
-    this.attachedTo = null; 
+    this.attachedTo = null;  
   }
 
   draw(ctx) {
