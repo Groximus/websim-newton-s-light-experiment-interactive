@@ -342,6 +342,15 @@ function initializeControls() {
           }
         });
       }
+      
+      const rotationSlider = control.querySelector('.rotation-slider');
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.rotation = parseInt(e.target.value);
+          const rotationLabel = control.querySelector('.rotation-value');
+          if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
     }
     
     // Rotation controls for various elements
@@ -832,6 +841,7 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
+  const totalAngle = lightAngle + (source.rotation * Math.PI / 180); // Combine rotation and direction
   
   // Get height slider value
   const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
@@ -843,13 +853,13 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
     
     const particle = new ColorParticle(
       source.x,
-      source.y + (Math.random() * height - height/2), // Use height value here
+      source.y + (Math.random() * height - height/2),
       'white',
       randomSpeed
     );
     
-    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
-    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+    particle.velocity.x = randomSpeed * Math.cos(totalAngle);
+    particle.velocity.y = randomSpeed * Math.sin(totalAngle);
     
     particles.push(particle);
   }

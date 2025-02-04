@@ -3,13 +3,14 @@ export class LightSource {
     this.x = x;
     this.y = y;
     this.radius = 20;
-    this.angle = 0;  // Now used for full element rotation
+    this.angle = 0;  // For direction of light emission
+    this.rotation = 0; // For visual rotation of light source
   }
   
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);  // Rotate the entire light source
+    ctx.rotate(this.rotation * Math.PI / 180);  // Apply rotation
     
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
