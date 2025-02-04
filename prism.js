@@ -72,12 +72,14 @@ export class Prism {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Draw 'place for socket'
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
-    ctx.fill();
-    
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
+
     ctx.restore();
     
     // Update vertices after any position/rotation changes

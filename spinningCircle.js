@@ -45,13 +45,6 @@ export class SpinningCircle {
     }
   }
 
-  containsPoint(x, y) {
-    const dx = x - this.x;
-    const dy = y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    return distance <= this.radius;
-  }
-
   getSocketPositions() {
     const positions = [];
     const socketOffsets = [
@@ -75,5 +68,12 @@ export class SpinningCircle {
     });
 
     return positions;
+  }
+
+  containsPoint(x, y) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance <= this.radius;
   }
 }

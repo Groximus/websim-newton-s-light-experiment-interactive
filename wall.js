@@ -14,10 +14,15 @@ export class Wall {
     ctx.rotate((this.angle * Math.PI) / 180);
     ctx.fillStyle = 'darkgrey';
     ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
+
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -89,10 +94,13 @@ export class SegmentedWall {
       );
     }
 
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -217,10 +225,13 @@ export class ColoredWall {
     ctx.lineWidth = 2;
     ctx.strokeRect(-this.width/2, -this.height/2, this.width, this.height);
     
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
 
     ctx.restore();
   }

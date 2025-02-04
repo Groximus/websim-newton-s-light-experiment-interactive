@@ -30,11 +30,14 @@ export class MirrorDome {
     ctx.lineWidth = 2;
     ctx.stroke();
     
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
-    
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -150,11 +153,14 @@ export class RectangularMirror {
     ctx.lineWidth = 2;
     ctx.stroke();
     
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
-    
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -310,11 +316,14 @@ export class TriangularMirror {
     ctx.lineWidth = 2;
     ctx.stroke();
     
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
-    
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fill();
+    }
+
     ctx.restore();
     this.updateVertices();
   }

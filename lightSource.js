@@ -37,12 +37,14 @@ export class LightSource {
     ctx.fillStyle = gradient;
     ctx.fill();
     
-    // Draw 'place for socket'
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
-    ctx.fill();
-    
+    // Draw 'place for socket' if not hidden
+    if (!window.hideConnections) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
+      ctx.fill();
+    }
+
     ctx.restore();
   }
   
