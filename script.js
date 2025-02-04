@@ -575,6 +575,8 @@ function initializeControls() {
                      key === 'coloredWall2' ? coloredWall2 : coloredWall3;
       const widthSlider = control.querySelector('.width-slider');
       const heightSlider = control.querySelector('.height-slider');
+      const rotationSlider = control.querySelector('.rotation-slider');
+      const colorSelect = control.querySelector('.color-select');
       
       if (widthSlider) {
         widthSlider.addEventListener('input', (e) => {
@@ -592,12 +594,21 @@ function initializeControls() {
         });
       }
       
-      const rotationSlider = control.querySelector('.rotation-slider');
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
           element.angle = parseInt(e.target.value);
           const rotationLabel = control.querySelector('label .value');
           if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
+      if (colorSelect) {
+        // Set initial color
+        element.color = colorSelect.value;
+        element.wavelength = element.getWavelengthFromColor(colorSelect.value);
+        colorSelect.addEventListener('change', (e) => {
+          element.color = e.target.value;
+          element.wavelength = element.getWavelengthFromColor(e.target.value);
         });
       }
     }
