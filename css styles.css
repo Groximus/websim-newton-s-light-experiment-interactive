@@ -1,0 +1,20 @@
+.color-selector {
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 100px;
+}
+
+.color-selector option {
+  background: #333;
+  color: white;
+  padding: 4px;
+}
+
+.color-selector:focus {
+  outline: none;
+  border-color: #4a90e2;
+}
