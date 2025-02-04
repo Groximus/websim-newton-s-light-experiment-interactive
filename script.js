@@ -342,15 +342,6 @@ function initializeControls() {
           }
         });
       }
-      
-      const rotationSlider = control.querySelector('.rotation-slider');
-      if (rotationSlider) {
-        rotationSlider.addEventListener('input', (e) => {
-          element.rotation = parseInt(e.target.value);
-          const rotationLabel = control.querySelector('.rotation-value');
-          if (rotationLabel) rotationLabel.textContent = e.target.value;
-        });
-      }
     }
     
     // Rotation controls for various elements
@@ -841,26 +832,29 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   const particleCount = Math.floor(intensity * 3);
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
-  const totalAngle = lightAngle + (source.rotation * Math.PI / 180); // Combine rotation and direction
-  
+
   // Get height slider value
   const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
   const height = heightSlider ? heightSlider.value : 45;
-  
+
   for (let i = 0; i < particleCount; i++) {
     const speedVariation = baseSpeed * 0.2;
     const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
-    
+
+    const offset = (Math.random() * height - height / 2);
+    const offsetX = offset * Math.cos(lightAngle + Math.PI / 2);
+    const offsetY = offset * Math.sin(lightAngle + Math.PI / 2);
+
     const particle = new ColorParticle(
-      source.x,
-      source.y + (Math.random() * height - height/2),
+      source.x + offsetX,
+      source.y + offsetY,
       'white',
       randomSpeed
     );
-    
-    particle.velocity.x = randomSpeed * Math.cos(totalAngle);
-    particle.velocity.y = randomSpeed * Math.sin(totalAngle);
-    
+
+    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
+    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+
     particles.push(particle);
   }
 }
