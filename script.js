@@ -342,6 +342,16 @@ function initializeControls() {
           }
         });
       }
+
+      // Add color select event listener
+      const colorSelect = control.querySelector('.color-select');
+      if (colorSelect) {
+        // Set initial color
+        element.color = colorSelect.value;
+        colorSelect.addEventListener('change', (e) => {
+          element.color = e.target.value;
+        });
+      }
     }
     
     // Rotation controls for various elements
@@ -845,15 +855,22 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
     const offsetX = offset * Math.cos(lightAngle + Math.PI / 2);
     const offsetY = offset * Math.sin(lightAngle + Math.PI / 2);
 
+    const particleColor = source.color || 'white';
+
     const particle = new ColorParticle(
       source.x + offsetX,
       source.y + offsetY,
-      'white',
+      particleColor,
       randomSpeed
     );
 
     particle.velocity.x = randomSpeed * Math.cos(lightAngle);
     particle.velocity.y = randomSpeed * Math.sin(lightAngle);
+
+    // Set isRefracted to true if the color is not white
+    if (particleColor.toLowerCase() !== 'white') {
+      particle.isRefracted = true;
+    }
 
     particles.push(particle);
   }
