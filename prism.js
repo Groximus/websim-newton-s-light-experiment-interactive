@@ -3,14 +3,13 @@ export class Prism {
     this.x = x;
     this.y = y;
     this.size = 80;
-    this.angle = Math.PI / 4;
+    this.angle = Math.PI / 4; 
     this.color = 'white';
     this.touchedMagnifyingGlass = false;
     this.isRefracted = false;
     this.speed = 1.0;
     this.velocity = { x: 0, y: 0 };
     this.attachedTo = null;
-    // Store vertices for collision detection
     this.updateVertices();
   }
   
@@ -18,7 +17,6 @@ export class Prism {
     const cos = Math.cos(this.angle);
     const sin = Math.sin(this.angle);
     
-    // Calculate vertices in local space
     const v1x = -this.size/2;
     const v1y = -this.size/2;
     const v2x = this.size/2;
@@ -26,7 +24,6 @@ export class Prism {
     const v3x = -this.size/2;
     const v3y = this.size/2;
     
-    // Transform vertices to world space
     this.vertices = [
       {
         x: this.x + (v1x * cos - v1y * sin),
@@ -48,14 +45,12 @@ export class Prism {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
     
-    // Draw prism
     ctx.beginPath();
     ctx.moveTo(-this.size/2, -this.size/2);
     ctx.lineTo(this.size/2, 0);
     ctx.lineTo(-this.size/2, this.size/2);
     ctx.closePath();
     
-    // Create gradient for glass effect
     const gradient = ctx.createLinearGradient(
       -this.size/2, 0,
       this.size/2, 0
@@ -67,27 +62,23 @@ export class Prism {
     ctx.fillStyle = gradient;
     ctx.fill();
     
-    // Draw outline
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Draw 'place for socket'
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 
     ctx.fill();
     
     ctx.restore();
     
-    // Update vertices after any position/rotation changes
     this.updateVertices();
   }
   
   checkCollision(particle) {
     if (particle.isRefracted) return false;
     
-    // Point in triangle collision detection using barycentric coordinates
     const p1 = this.vertices[0];
     const p2 = this.vertices[1];
     const p3 = this.vertices[2];
@@ -100,21 +91,17 @@ export class Prism {
   }
   
   containsPoint(x, y) {
-    // Transform point to prism's local space
     const dx = x - this.x;
     const dy = y - this.y;
     
-    // Rotate point around prism center
     const cos = Math.cos(-this.angle);
     const sin = Math.sin(-this.angle);
     
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
     
-    // Check if point is within triangle bounds with a small buffer for easier grabbing
-    const buffer = 10;  // pixels
+    const buffer = 10;  
     
-    // Use the same triangle test but with buffered size
     const points = [
       { x: -this.size/2 - buffer, y: -this.size/2 - buffer },
       { x: this.size/2 + buffer, y: 0 },
@@ -144,7 +131,6 @@ export class Prism {
   }
 
   refract(prismAngle) {
-    // Check if particle is either white light from source or white light from magnifying glass
     if ((this.isRefracted) || 
         !(this.color === 'white' || 
           (this.color === '#FFFFFF' && this.touchedMagnifyingGlass))) return;

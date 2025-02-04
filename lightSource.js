@@ -3,7 +3,7 @@ export class LightSource {
     this.x = x;
     this.y = y;
     this.radius = 20;
-    this.angle = 0;
+    this.angle = 0; 
     this.color = 'white'; 
     this.attachedTo = null;  
   }
@@ -37,7 +37,6 @@ export class LightSource {
     ctx.fillStyle = gradient;
     ctx.fill();
     
-    // Draw 'place for socket'
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; 

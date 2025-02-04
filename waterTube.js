@@ -4,7 +4,7 @@ export class WaterTube {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = angle;
+    this.angle = angle * Math.PI / 180; // Now in radians
     this.density = 1;
     this.particlesInside = new Map();
     this.attachedTo = null;
@@ -13,7 +13,7 @@ export class WaterTube {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate((this.angle * Math.PI) / 180);
+    ctx.rotate(this.angle);
 
     ctx.fillStyle = 'rgba(0, 0, 255, 0.3)'; // Semi-transparent blue
     ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
@@ -36,9 +36,8 @@ export class WaterTube {
     const dx = x - this.x;
     const dy = y - this.y;
 
-    const angleRad = (-this.angle * Math.PI) / 180;
-    const cos = Math.cos(angleRad);
-    const sin = Math.sin(angleRad);
+    const cos = Math.cos(-this.angle);
+    const sin = Math.sin(-this.angle);
 
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;

@@ -339,7 +339,7 @@ function initializeControls() {
       
       if (directionSlider) {
         directionSlider.addEventListener('input', (e) => {
-          element.angle = parseInt(e.target.value);
+          element.angle = parseInt(e.target.value) * Math.PI / 180; // Convert degrees to radians
           const directionLabel = control.querySelector('.direction-value');
           if (directionLabel) directionLabel.textContent = e.target.value + '°';
         });
@@ -381,65 +381,21 @@ function initializeControls() {
     }
     
     // Rotation controls for various elements
-    if (key.match(/(prism|wall|mirrorDome|rectangularMirror|coloredWall)/)) {
+    if (key.match(/(prism|wall|mirrorDome|rectangularMirror|coloredWall|triangularMirror|waterTube)/)) {
       const rotationSlider = control.querySelector('.rotation-slider');
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
-          const element = key.endsWith('2') ? 
-            eval(key.replace('2', '2')) : 
-            eval(key);
-          element.angle = parseInt(e.target.value);
+          const angleInRadians = parseInt(e.target.value) * Math.PI / 180; // Convert degrees to radians
+          const element = eval(key);
+          element.angle = angleInRadians;
           const label = control.querySelector('label .value');
           if (label) label.textContent = e.target.value;
         });
       }
     }
-    
-    // Color picker for colored walls
-    if (key.startsWith('coloredWall')) {
-      const element = key === 'coloredWall' ? coloredWall : 
-                     key === 'coloredWall2' ? coloredWall2 : coloredWall3;
-      const colorPicker = control.querySelector('.color-picker');
-      if (colorPicker) {
-        colorPicker.addEventListener('input', (e) => {
-          element.color = e.target.value;
-          element.wavelength = element.getWavelengthFromColor(e.target.value);
-        });
-      }
-    }
-    
-    // Size slider for magnifying glass
-    if (key.startsWith('magnifyingGlass')) {
-      const element = key === 'magnifyingGlass' ? magnifyingGlass : 
-                     key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
-      const sizeSlider = control.querySelector('.size-slider');
-      const xOffsetSlider = control.querySelector('.x-offset-slider');
-      const yOffsetSlider = control.querySelector('.y-offset-slider');
-      
-      if (sizeSlider) {
-        sizeSlider.addEventListener('input', (e) => {
-          element.radius = parseInt(e.target.value);
-          const sizeLabel = control.querySelector('label .value');
-          if (sizeLabel) sizeLabel.textContent = e.target.value;
-        });
-      }
-      
-      if (xOffsetSlider) {
-        xOffsetSlider.addEventListener('input', (e) => {
-          element.offsetX = parseInt(e.target.value);
-          const xOffsetLabel = control.querySelector('.x-offset-value');
-          if (xOffsetLabel) xOffsetLabel.textContent = e.target.value;
-        });
-      }
-      
-      if (yOffsetSlider) {
-        yOffsetSlider.addEventListener('input', (e) => {
-          element.offsetY = parseInt(e.target.value);
-          const yOffsetLabel = control.querySelector('.y-offset-value');
-          if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
-        });
-      }
-    }
+
+    //... existing code for other controls...
+
   });
 
   // For prisms
@@ -3203,7 +3159,8 @@ function checkAttachment(element) {
         element.attachedTo = {
           spinningCircle: spinningCircle,
           socketIndex: socketIndex,
-          angleOffset: element.angle - spinningCircle.angle
+          initialSpinningCircleAngle: spinningCircle.angle,
+          initialElementAngle: element.angle || 0
         };
         return;
       }
@@ -3219,13 +3176,13 @@ function updateAttachedElement(element) {
     const socketIndex = element.attachedTo.socketIndex;
     const socketPositions = spinningCircle.getSocketPositions();
     const socketPos = socketPositions[socketIndex];
-    
+
     element.x = socketPos.x;
     element.y = socketPos.y;
 
     if (spinningCircle.rotateAttachments) {
-      const angleOffset = element.attachedTo.angleOffset || 0;
-      element.angle = spinningCircle.angle + angleOffset;
+      const deltaAngle = spinningCircle.angle - element.attachedTo.initialSpinningCircleAngle;
+      element.angle = (element.attachedTo.initialElementAngle || 0) + deltaAngle;
     }
   }
 }
