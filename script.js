@@ -577,6 +577,7 @@ function initializeControls() {
       const heightSlider = control.querySelector('.height-slider');
       const rotationSlider = control.querySelector('.rotation-slider');
       const colorSelect = control.querySelector('.color-select');
+      const brightnessSlider = control.querySelector('.brightness-slider');
       
       if (widthSlider) {
         widthSlider.addEventListener('input', (e) => {
@@ -609,6 +610,15 @@ function initializeControls() {
         colorSelect.addEventListener('change', (e) => {
           element.color = e.target.value;
           element.wavelength = element.getWavelengthFromColor(e.target.value);
+        });
+      }
+
+      if (brightnessSlider) {
+        brightnessSlider.addEventListener('input', (e) => {
+          const brightnessValue = parseInt(e.target.value);
+          element.brightness = brightnessValue / 100;
+          const brightnessLabel = control.querySelector('.brightness-value');
+          if (brightnessLabel) brightnessLabel.textContent = e.target.value;
         });
       }
     }

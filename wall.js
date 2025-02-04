@@ -147,6 +147,7 @@ export class ColoredWall {
     this.height = height;
     this.angle = 0;
     this.color = '#FF0000'; // Default red
+    this.brightness = 1; // Default brightness (1.0 means 100%)
     this.wavelength = this.getWavelengthFromColor(this.color);
   }
 
@@ -195,7 +196,14 @@ export class ColoredWall {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle * Math.PI / 180);
     
-    ctx.fillStyle = this.color;
+    // Adjust color based on brightness
+    const { r, g, b } = this.hexToRgb(this.color);
+    const adjustedR = Math.round(r * this.brightness);
+    const adjustedG = Math.round(g * this.brightness);
+    const adjustedB = Math.round(b * this.brightness);
+    const adjustedColor = this.rgbToHex(adjustedR, adjustedG, adjustedB);
+    
+    ctx.fillStyle = adjustedColor;
     ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
     
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
@@ -320,13 +328,12 @@ export class ColoredWall {
     const maxColorDistance = Math.sqrt(3 * 255 * 255);
     const colorSimilarity = 1 - (colorDistance / maxColorDistance);
 
-    // Calculate darkness based on RGB values (0 = black, 1 = bright)
-    const brightness = (wallColorRgb.r + wallColorRgb.g + wallColorRgb.b) / (3 * 255);
+    // Adjust reflection probability based on brightness
+    const brightness = this.brightness;
     const darkness = 1 - brightness;
 
-    // Adjust reflection based on darkness
+    // For similar colors, reduce reflection with darkness but less severely
     if (colorSimilarity >= 0.8) {
-      // For similar colors, still reduce reflection with darkness but less severely
       reflectionProb *= 1 - (darkness * 0.7);
     } else {
       // For different colors, reduce reflection more severely with darkness
@@ -357,6 +364,20 @@ export class ColoredWall {
     const b = bigint & 255;
 
     return { r, g, b };
+  }
+
+  rgbToHex(r, g, b) {
+    return (
+      '#' +
+      this.componentToHex(r) +
+      this.componentToHex(g) +
+      this.componentToHex(b)
+    );
+  }
+
+  componentToHex(c) {
+    const hex = c.toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
   }
 
   computeColorDistance(rgb1, rgb2) {
