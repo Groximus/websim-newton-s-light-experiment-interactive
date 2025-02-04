@@ -210,6 +210,17 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
+    const wallColorRgb = this.hexToRgb(this.color); 
+
+    if (wallColorRgb.r === 0 && wallColorRgb.g === 0 && wallColorRgb.b === 0) {
+      return 'absorb';
+    }
+
+    const magenta = this.hexToRgb('#FF00AE');
+    const magentaDistance = this.computeColorDistance(wallColorRgb, magenta);
+    const maxMagentaDistance = Math.sqrt(3 * 255 * 255); 
+    const magentaSimilarity = 1 - (magentaDistance / maxMagentaDistance);
+
     const wavelengthMap = {
       '#FF0000': 700,  
       '#FF7F00': 620,  
@@ -268,15 +279,6 @@ export class ColoredWall {
       }
     ];
 
-    if (r === 0 && g === 0 && b === 0) {
-      return 'absorb';
-    }
-
-    const magenta = this.hexToRgb('#FF00AE');
-    const magentaDistance = this.computeColorDistance({ r, g, b }, magenta);
-    const maxMagentaDistance = Math.sqrt(3 * 255 * 255); 
-    const magentaSimilarity = 1 - (magentaDistance / maxMagentaDistance);
-
     if (magentaSimilarity > 0.3) {
       if (particle.color === '#FF0000' || particle.color === '#8B00FF') {
         reflectionProb += magentaSimilarity * 0.7;
@@ -306,7 +308,6 @@ export class ColoredWall {
       }
     }
 
-    const wallColorRgb = this.hexToRgb(this.color);
     const particleColorRgb = this.hexToRgb(particle.color);
     const colorDistance = this.computeColorDistance(wallColorRgb, particleColorRgb);
     const maxColorDistance = Math.sqrt(3 * 255 * 255);
