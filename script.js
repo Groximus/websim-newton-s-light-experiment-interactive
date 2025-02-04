@@ -959,6 +959,26 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 function update(currentTime) {
   Matter.Engine.update(engine);
   
+  // Update attached elements
+  updateAttachedElement(prism);
+  updateAttachedElement(prism2);
+  updateAttachedElement(prism3);
+  updateAttachedElement(wall);
+  updateAttachedElement(wall2);
+  updateAttachedElement(wall3);
+  updateAttachedElement(mirrorDome);
+  updateAttachedElement(mirrorDome2);
+  updateAttachedElement(mirrorDome3);
+  updateAttachedElement(rectangularMirror);
+  updateAttachedElement(rectangularMirror2);
+  updateAttachedElement(rectangularMirror3);
+  updateAttachedElement(triangularMirror);
+  updateAttachedElement(triangularMirror2);
+  updateAttachedElement(triangularMirror3);
+  updateAttachedElement(magnifyingGlass);
+  updateAttachedElement(magnifyingGlass2);
+  updateAttachedElement(magnifyingGlass3);
+
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
@@ -3194,33 +3214,6 @@ canvas.addEventListener('mouseup', (e) => {
   
   updateCursor(point.x, point.y);
 });
-
-function update(currentTime) {
-  Matter.Engine.update(engine);
-  
-  updateAttachedElement(prism);
-  updateAttachedElement(prism2);
-  updateAttachedElement(prism3);
-  updateAttachedElement(wall);
-  updateAttachedElement(wall2);
-  updateAttachedElement(wall3);
-  updateAttachedElement(mirrorDome);
-  updateAttachedElement(mirrorDome2);
-  updateAttachedElement(mirrorDome3);
-  updateAttachedElement(rectangularMirror);
-  updateAttachedElement(rectangularMirror2);
-  updateAttachedElement(rectangularMirror3);
-  updateAttachedElement(triangularMirror);
-  updateAttachedElement(triangularMirror2);
-  updateAttachedElement(triangularMirror3);
-  updateAttachedElement(magnifyingGlass);
-  updateAttachedElement(magnifyingGlass2);
-  updateAttachedElement(magnifyingGlass3);
-  
-  // Rest of update function...
-  
-  requestAnimationFrame(update);
-}
 
 // Start simulation
 update(performance.now());
