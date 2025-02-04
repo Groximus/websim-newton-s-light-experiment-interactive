@@ -3237,7 +3237,7 @@ function getAllElements() {
     lightSource, lightSource2, lightSource3, 
     wall, wall2, wall3,
     mirrorDome, mirrorDome2, mirrorDome3,
-    rectangularMirror, rectangularMirror2, rectangularMirror3,
+    rectangularMirror, rectangularMirror2, rectangularMirror3, 
     segmentedWall, segmentedWall2, segmentedWall3,
     triangularMirror, triangularMirror2, triangularMirror3,
     coloredWall, coloredWall2, coloredWall3,
@@ -3292,5 +3292,5 @@ function updateAttachedElement(element) {
   }
 }
 
-// Start simulation
+// Start simulation 
 update(performance.now());
