@@ -102,17 +102,21 @@ export class TintedGlass {
       // Normalize distance to 0-1 range (255 * sqrt(3) is max possible distance)
       const similarity = 1 - (distance / (255 * Math.sqrt(3)));
       
-      // Exact same color = 100% chance to pass
-      // Different colors = lower chance based on similarity
-      // Very different colors = ~0% chance
-      const transmissionChance = Math.pow(similarity, 2); // Square it to make it more strict
+      // Make transmission chance calculation less strict:
+      // 1. Take square root of similarity to make the curve less steep
+      // 2. Add a base chance of 0.2 to allow some chance even for different colors
+      // 3. Scale remaining portion to maintain max of 1.0
+      const baseChance = 0.2;
+      const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
       
-      // Random roll to determine if particle passes
-      if (Math.random() < transmissionChance) {
-        return 'transmit';
-      } else {
-        return 'absorb';
-      }
+      // Add small random variation (±10%)
+      const randomFactor = 0.1;
+      const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
+      
+      // Clamp final chance between 0 and 1
+      const clampedChance = Math.max(0, Math.min(1, finalChance));
+      
+      return Math.random() < clampedChance ? 'transmit' : 'absorb';
     }
   }
 
