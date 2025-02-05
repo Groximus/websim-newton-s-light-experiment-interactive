@@ -130,14 +130,33 @@ export class TintedGlass {
       Math.pow(rgb1.g - rgb2.g, 2) +
       Math.pow(rgb1.b - rgb2.b, 2)
     );
-    return 1 - (distance / (255 * Math.sqrt(3)));
+    
+    // Max possible distance is sqrt(3 * 255^2)
+    const maxDistance = Math.sqrt(3 * 255 * 255);
+    
+    // Return a value between 0 and 1, where 1 is identical colors
+    return 1 - (distance / maxDistance);
   }
 
   calculateTransmissionChance(similarity) {
-    const baseChance = 0.00;
-    const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
-    const randomFactor = 0.01;
-    const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
+    // Threshold below which transmission chance is 0
+    const thresholdSimilarity = 0.3;
+    
+    if (similarity < thresholdSimilarity) {
+      return 0; // No chance to transmit if colors are very different
+    }
+    
+    // Scale the remaining similarity range (0.3 to 1.0) to (0 to 1)
+    const scaledSimilarity = (similarity - thresholdSimilarity) / (1 - thresholdSimilarity);
+    
+    // Apply a curve to make transmission more likely for similar colors
+    const chance = Math.pow(scaledSimilarity, 1.5);
+    
+    // Add a small random variation (±5%)
+    const randomFactor = 0.05;
+    const finalChance = chance * (1 + (Math.random() * 2 - 1) * randomFactor);
+    
+    // Ensure the result is between 0 and 1
     return Math.max(0, Math.min(1, finalChance));
   }
 
