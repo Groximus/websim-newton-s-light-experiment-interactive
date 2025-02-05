@@ -7,7 +7,6 @@ export class TintedGlass {
     this.angle = 0;
     this.color = '#FFFFFF';  // Default white
     this.attachedTo = null;
-    this.pendingColorChanges = new Map(); // Store pending color changes
   }
 
   draw(ctx) {
@@ -46,18 +45,6 @@ export class TintedGlass {
     }
 
     ctx.restore();
-
-    // Process pending color changes
-    const currentTime = performance.now();
-    for (const [particleId, data] of this.pendingColorChanges) {
-      if (currentTime - data.startTime >= 10) { // 10ms delay
-        const particle = data.particle;
-        if (!particle.isFading) {
-          particle.color = this.color;
-        }
-        this.pendingColorChanges.delete(particleId);
-      }
-    }
   }
 
   hexToRgba(hex, alpha) {
@@ -92,14 +79,14 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
+    // Skip color transformation for fading particles
+    if (particle.isFading) {
+      return 'absorb';
+    }
+
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
-      // White light gets colored and passes through
-      if (!particle.isFading) {
-        this.pendingColorChanges.set(particle.id, {
-          particle: particle,
-          startTime: performance.now()
-        });
-      }
+      // White light gets colored
+      particle.color = this.color;
       particle.isRefracted = true;
       return 'transmit';
     } else if (this.color === '#FFFFFF') {
@@ -127,21 +114,12 @@ export class TintedGlass {
       const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
       
       const clampedChance = Math.max(0, Math.min(1, finalChance));
-
+      
       if (Math.random() < clampedChance) {
-        if (!particle.isFading) {
-          this.pendingColorChanges.set(particle.id, {
-            particle: particle,
-            startTime: performance.now()
-          });
-        }
+        // Only change color of passing particles
+        particle.color = this.color;
         return 'transmit';
       } else {
-        // Start fading out if not already fading
-        if (!particle.isFading) {
-          particle.isFading = true;
-          particle.fadeStartTime = performance.now();
-        }
         return 'absorb';
       }
     }
