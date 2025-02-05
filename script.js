@@ -6,6 +6,7 @@ import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
 import { MagnifyingGlass } from './magnifyingGlass.js';
 import { WaterTube } from './waterTube.js';
 import { SpinningCircle } from './spinningCircle.js';
+import { Portal } from './portal.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -128,6 +129,11 @@ window.addEventListener('resize', () => {
   spinningCircle3.x *= widthRatio;
   spinningCircle3.y *= heightRatio;
   
+  bluePortal.x *= widthRatio;
+  bluePortal.y *= heightRatio;
+  orangePortal.x *= widthRatio;
+  orangePortal.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -180,6 +186,10 @@ const waterTube3 = new WaterTube(800, canvas.height / 2);
 const spinningCircle = new SpinningCircle(canvas.width - 300, canvas.height / 2);
 const spinningCircle2 = new SpinningCircle(canvas.width - 450, canvas.height / 3);
 const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4);
+const bluePortal = new Portal(300, 200, true);
+const orangePortal = new Portal(700, 200, false);
+bluePortal.linkedPortal = orangePortal;
+orangePortal.linkedPortal = bluePortal;
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -224,6 +234,8 @@ let isDraggingWaterTube3 = false;
 let isDraggingSpinningCircle = false;
 let isDraggingSpinningCircle2 = false;
 let isDraggingSpinningCircle3 = false;
+let isDraggingBluePortal = false;
+let isDraggingOrangePortal = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -266,7 +278,9 @@ const elementVisibility = {
   waterTube3: false,
   spinningCircle: true,
   spinningCircle2: false,
-  spinningCircle3: false
+  spinningCircle3: false,
+  bluePortal: true,
+  orangePortal: true
 };
 
 // Initialize controls panels with null checks
@@ -839,7 +853,9 @@ const toggleVisibility = {
   waterTube3: document.getElementById('waterTube3Toggle'),
   spinningCircle: document.getElementById('spinningCircleToggle'),
   spinningCircle2: document.getElementById('spinningCircle2Toggle'),
-  spinningCircle3: document.getElementById('spinningCircle3Toggle')
+  spinningCircle3: document.getElementById('spinningCircle3Toggle'),
+  bluePortal: document.getElementById('bluePortalToggle'),
+  orangePortal: document.getElementById('orangePortalToggle')
 };
 
 // Add visibility toggle event listeners
@@ -1006,6 +1022,8 @@ function update(currentTime) {
   updateAttachedElement(waterTube);
   updateAttachedElement(waterTube2);
   updateAttachedElement(waterTube3);
+  updateAttachedElement(bluePortal);
+  updateAttachedElement(orangePortal);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1208,6 +1226,14 @@ function update(currentTime) {
   
   if (elementVisibility.spinningCircle3) {
     spinningCircle3.draw(ctx);
+  }
+  
+  if (elementVisibility.bluePortal) {
+    bluePortal.draw(ctx);
+  }
+  
+  if (elementVisibility.orangePortal) {
+    orangePortal.draw(ctx);
   }
 
   // Update particles speed from slider
@@ -1749,6 +1775,16 @@ function update(currentTime) {
     createParticles(lightSource3, document.querySelector('#light3Controls .intensity-slider'), document.querySelector('#light3Controls .speed-slider'), document.querySelector('#light3Controls .direction-slider'));
   }
 
+  // Draw and update portal particles
+  if (elementVisibility.bluePortal && bluePortal.checkCollision(particle)) {
+    particle.touchedOtherElement = true;
+    bluePortal.teleportParticle(particle);
+  }
+  if (elementVisibility.orangePortal && orangePortal.checkCollision(particle)) {
+    particle.touchedOtherElement = true;
+    orangePortal.teleportParticle(particle);
+  }
+
   requestAnimationFrame(update);
 }
 
@@ -2004,6 +2040,20 @@ canvas.addEventListener('mousedown', (e) => {
     spinningCircle3.attachedTo = null;  // Detach when starting to drag
   }
 
+  if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
+    isDraggingBluePortal = true;
+    dragOffset.x = point.x - bluePortal.x;
+    dragOffset.y = point.y - bluePortal.y;
+    bluePortal.attachedTo = null;  // Detach when starting to drag
+  }
+
+  if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
+    isDraggingOrangePortal = true;
+    dragOffset.x = point.x - orangePortal.x;
+    dragOffset.y = point.y - orangePortal.y;
+    orangePortal.attachedTo = null;  // Detach when starting to drag
+  }
+
   updateCursor(point.x, point.y);
 });
 
@@ -2175,6 +2225,16 @@ canvas.addEventListener('mousemove', (e) => {
     spinningCircle3.y = point.y - dragOffset.y;
   }
   
+  if (isDraggingBluePortal) {
+    bluePortal.x = point.x - dragOffset.x;
+    bluePortal.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingOrangePortal) {
+    orangePortal.x = point.x - dragOffset.x;
+    orangePortal.y = point.y - dragOffset.y;
+  }
+  
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -2186,7 +2246,8 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
-      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3) {
+      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
+      isDraggingBluePortal || isDraggingOrangePortal) {
     isDragging = true;
   }
   
@@ -2266,6 +2327,10 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(spinningCircle2, elementControls.spinningCircle2, e);
     } else if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
       showControls(spinningCircle3, elementControls.spinningCircle3, e);
+    } else if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
+      showControls(bluePortal, elementControls.bluePortal, e);
+    } else if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
+      showControls(orangePortal, elementControls.orangePortal, e);
     } else {
       hideAllControls();
     }
@@ -2391,6 +2456,14 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(waterTube3); 
     isDraggingWaterTube3 = false;
   }
+  if (isDraggingBluePortal) { 
+    checkAttachment(bluePortal); 
+    isDraggingBluePortal = false;
+  }
+  if (isDraggingOrangePortal) { 
+    checkAttachment(orangePortal); 
+    isDraggingOrangePortal = false;
+  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -2426,6 +2499,8 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingSpinningCircle = false;
   isDraggingSpinningCircle2 = false;
   isDraggingSpinningCircle3 = false;
+  isDraggingBluePortal = false;
+  isDraggingOrangePortal = false;
   
   updateCursor(point.x, point.y);
 });
@@ -2465,6 +2540,8 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingSpinningCircle = false;
   isDraggingSpinningCircle2 = false;
   isDraggingSpinningCircle3 = false;
+  isDraggingBluePortal = false;
+  isDraggingOrangePortal = false;
   canvas.style.cursor = 'default';
 });
 
@@ -2511,6 +2588,8 @@ function updateCursor(x, y) {
   const isSpinningCircleHovered = elementVisibility.spinningCircle && spinningCircle.containsPoint(x, y);
   const isSpinningCircle2Hovered = elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(x, y);
   const isSpinningCircle3Hovered = elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(x, y);
+  const isBluePortalHovered = elementVisibility.bluePortal && bluePortal.containsPoint(x, y);
+  const isOrangePortalHovered = elementVisibility.orangePortal && orangePortal.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -2522,9 +2601,10 @@ function updateCursor(x, y) {
       isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
-      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3) {
+      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
+      isDraggingBluePortal || isDraggingOrangePortal) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isBluePortalHovered || isOrangePortalHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -2870,6 +2950,20 @@ if (isMobile()) {
       spinningCircle3.attachedTo = null;  // Detach when starting to drag
     }
     
+    if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
+      isDraggingBluePortal = true;
+      dragOffset.x = point.x - bluePortal.x;
+      dragOffset.y = point.y - bluePortal.y;
+      bluePortal.attachedTo = null;  // Detach when starting to drag
+    }
+    
+    if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
+      isDraggingOrangePortal = true;
+      dragOffset.x = point.x - orangePortal.x;
+      dragOffset.y = point.y - orangePortal.y;
+      orangePortal.attachedTo = null;  // Detach when starting to drag
+    }
+    
     updateCursor(point.x, point.y);
   });
 
@@ -3055,6 +3149,16 @@ if (isMobile()) {
       spinningCircle3.y = point.y - dragOffset.y;
     }
     
+    if (isDraggingBluePortal) {
+      bluePortal.x = point.x - dragOffset.x;
+      bluePortal.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingOrangePortal) {
+      orangePortal.x = point.x - dragOffset.x;
+      orangePortal.y = point.y - dragOffset.y;
+    }
+    
     updateCursor(point.x, point.y);
   });
 
@@ -3137,6 +3241,10 @@ if (isMobile()) {
         showControls(spinningCircle2, elementControls.spinningCircle2, e);
       } else if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
         showControls(spinningCircle3, elementControls.spinningCircle3, e);
+      } else if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
+        showControls(bluePortal, elementControls.bluePortal, e);
+      } else if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
+        showControls(orangePortal, elementControls.orangePortal, e);
       } else {
         hideAllControls();
       }
@@ -3176,6 +3284,8 @@ if (isMobile()) {
     isDraggingSpinningCircle = false;
     isDraggingSpinningCircle2 = false;
     isDraggingSpinningCircle3 = false;
+    isDraggingBluePortal = false;
+    isDraggingOrangePortal = false;
     
     updateCursor(point.x, point.y);
   });
