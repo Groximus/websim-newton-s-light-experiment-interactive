@@ -1,54 +1,57 @@
 export class Portal {
-  constructor(x, y, type = 'blue') {
+  constructor(x, y, color = '#0088FF', isEntrance = true, radius = 40) {
     this.x = x;
     this.y = y;
-    this.radius = 40;
+    this.color = color;
+    this.isEntrance = isEntrance;
+    this.radius = radius;
     this.angle = 0;
-    this.type = type; // 'blue' or 'orange'
+    this.spinSpeed = 2;
     this.attachedTo = null;
-    this.portalPartner = null;
-    this.particleBuffer = [];
+    this.linkedPortal = null;
+    this.particlesInTransit = new Set();
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);
+    ctx.rotate(this.angle);
 
-    // Draw portal ring
-    const gradient = ctx.createRadialGradient(0, 0, this.radius * 0.8, 0, 0, this.radius);
-    if (this.type === 'blue') {
-      gradient.addColorStop(0, 'rgba(0, 150, 255, 0.1)');
-      gradient.addColorStop(1, 'rgba(0, 150, 255, 0.8)');
-    } else {
-      gradient.addColorStop(0, 'rgba(255, 150, 0, 0.1)');
-      gradient.addColorStop(1, 'rgba(255, 150, 0, 0.8)');
-    }
-
+    // Draw outer ring
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = gradient;
-    ctx.fill();
+    ctx.strokeStyle = this.color;
+    ctx.lineWidth = 4;
+    ctx.stroke();
 
-    // Draw swirling effect
-    const time = performance.now() / 1000;
-    const spirals = 3;
+    // Draw inner spiral
+    const spiralArms = 3;
+    const maxRotations = 2;
     ctx.beginPath();
-    for (let i = 0; i < 360; i += 5) {
-      const angle = (i + time * 100) * Math.PI / 180;
-      const radiusOffset = ((i + time * 100) % 360) / 360;
-      const r = this.radius * (0.3 + 0.7 * radiusOffset);
-      const x = r * Math.cos(angle);
-      const y = r * Math.sin(angle);
+    for (let i = 0; i <= 360 * maxRotations; i++) {
+      const angle = (i * Math.PI) / 180;
+      const radius = ((this.radius - 10) * (360 * maxRotations - i)) / (360 * maxRotations);
+      const x = Math.cos(angle * spiralArms) * radius;
+      const y = Math.sin(angle * spiralArms) * radius;
+      
       if (i === 0) {
         ctx.moveTo(x, y);
       } else {
         ctx.lineTo(x, y);
       }
     }
-    ctx.strokeStyle = this.type === 'blue' ? 'rgba(100, 200, 255, 0.5)' : 'rgba(255, 180, 100, 0.5)';
+    ctx.strokeStyle = this.color;
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Draw glowing center
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.radius / 2);
+    gradient.addColorStop(0, `${this.color}88`);
+    gradient.addColorStop(1, 'transparent');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius / 2, 0, Math.PI * 2);
+    ctx.fill();
 
     // Draw 'place for socket' if not hidden
     if (!window.hideConnections) {
@@ -59,6 +62,9 @@ export class Portal {
     }
 
     ctx.restore();
+
+    // Update rotation
+    this.angle += this.spinSpeed * 0.02;
   }
 
   getPlaceForSocketPosition() {
@@ -72,49 +78,54 @@ export class Portal {
     return distance <= this.radius;
   }
 
-  checkParticleCollision(particle) {
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+  update(particles) {
+    particles.forEach(particle => {
+      if (this.particlesInTransit.has(particle)) return;
 
-    if (distance <= this.radius) {
-      // Calculate angle between particle and portal center
-      const angle = Math.atan2(dy, dx);
+      const dx = particle.x - this.x;
+      const dy = particle.y - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
       
-      // Calculate pull strength based on distance (stronger near center)
-      const pullStrength = 0.2 * (1 - distance / this.radius);
-      
-      // Apply inward force
-      particle.velocity.x += -dx / distance * pullStrength;
-      particle.velocity.y += -dy / distance * pullStrength;
+      if (distance <= this.radius && this.isEntrance) {
+        // Pull particle towards center
+        const pullStrength = 0.1;
+        const angle = Math.atan2(dy, dx);
+        
+        particle.velocity.x -= Math.cos(angle) * pullStrength * particle.speed;
+        particle.velocity.y -= Math.sin(angle) * pullStrength * particle.speed;
 
-      // If particle is very close to center and we have a partner portal, teleport it
-      if (distance < 5 && this.portalPartner) {
-        this.teleportParticle(particle);
-        return true;
+        // When particle reaches center, teleport it
+        if (distance < 5 && this.linkedPortal) {
+          this.particlesInTransit.add(particle);
+          particle.x = this.linkedPortal.x;
+          particle.y = this.linkedPortal.y;
+          
+          // Maintain velocity direction but adjust speed
+          const currentSpeed = Math.sqrt(
+            particle.velocity.x * particle.velocity.x + 
+            particle.velocity.y * particle.velocity.y
+          );
+          particle.velocity.x = (particle.velocity.x / currentSpeed) * particle.speed;
+          particle.velocity.y = (particle.velocity.y / currentSpeed) * particle.speed;
+
+          // Remove from transit after a short delay
+          setTimeout(() => {
+            this.particlesInTransit.delete(particle);
+          }, 100);
+        }
       }
-    }
-    return false;
+    });
   }
+}
 
-  teleportParticle(particle) {
-    if (!this.portalPartner) return;
+export class BluePortal extends Portal {
+  constructor(x, y) {
+    super(x, y, '#0088FF', true);
+  }
+}
 
-    // Store original speed
-    const speed = Math.sqrt(
-      particle.velocity.x * particle.velocity.x + 
-      particle.velocity.y * particle.velocity.y
-    );
-
-    // Random exit angle from partner portal
-    const exitAngle = Math.random() * Math.PI * 2;
-
-    // Set new position slightly away from partner portal center
-    particle.x = this.portalPartner.x + Math.cos(exitAngle) * 10;
-    particle.y = this.portalPartner.y + Math.sin(exitAngle) * 10;
-
-    // Set new velocity direction outward from partner portal
-    particle.velocity.x = Math.cos(exitAngle) * speed;
-    particle.velocity.y = Math.sin(exitAngle) * speed;
+export class OrangePortal extends Portal {
+  constructor(x, y) {
+    super(x, y, '#FF8800', false);
   }
 }
