@@ -111,9 +111,11 @@ export class TintedGlass {
       const clampedChance = Math.max(0, Math.min(1, finalChance));
 
       if (Math.random() < clampedChance) {
-        particle.color = this.color; // Change particle color to glass color when passing
+        // Only change color if the particle passes through
+        particle.color = this.color;
         return 'transmit';
       } else {
+        // Don't modify color if absorbed
         return 'absorb';
       }
     }
