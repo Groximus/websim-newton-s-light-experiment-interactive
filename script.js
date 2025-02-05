@@ -644,7 +644,6 @@ function initializeControls() {
       if (colorSelect) {
         // Set initial color
         element.color = colorSelect.value;
-        element.wavelength = element.getWavelengthFromColor(colorSelect.value);
         colorSelect.addEventListener('change', (e) => {
           element.color = e.target.value;
           element.wavelength = element.getWavelengthFromColor(e.target.value);
@@ -875,23 +874,38 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
   }
 });
 
-// Function to show controls for an element
+function hideAllControls() {
+  Object.values(elementControls).forEach(control => {
+    if (control) {
+      control.style.display = 'none';
+    }
+  });
+  if (selectedElement) {
+    selectedElement.controlsVisible = false; // Set controlsVisible to false
+  }
+  activeControls = null;
+  selectedElement = null;
+}
+
 function showControls(element, controls, event) {
+  if (!controls) {
+    return; // No controls to show
+  }
   // Hide any active controls first
   if (selectedElement && selectedElement !== element) {
     selectedElement.controlsVisible = false;
   }
   hideAllControls();
-  
+
   // Position controls next to the element
   const rect = canvas.getBoundingClientRect();
   const elementX = element.x * (rect.width / canvas.width);
   const elementY = element.y * (rect.height / canvas.height);
-  
+
   controls.style.display = 'block';
   controls.style.left = `${rect.left + elementX + 20}px`;
   controls.style.top = `${rect.top + elementY}px`;
-  
+
   // Prevent controls from going off-screen
   const controlsRect = controls.getBoundingClientRect();
   if (controlsRect.right > window.innerWidth) {
@@ -900,24 +914,13 @@ function showControls(element, controls, event) {
   if (controlsRect.bottom > window.innerHeight) {
     controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
   }
-  
+
   element.controlsVisible = true; // Set controlsVisible to true
   activeControls = controls;
   selectedElement = element;
-  
+
   // Stop event propagation
   event.stopPropagation();
-}
-
-function hideAllControls() {
-  Object.values(elementControls).forEach(control => {
-    control.style.display = 'none';
-  });
-  if (selectedElement) {
-    selectedElement.controlsVisible = false; // Set controlsVisible to false
-  }
-  activeControls = null;
-  selectedElement = null;
 }
 
 // Update control positions when dragging elements
