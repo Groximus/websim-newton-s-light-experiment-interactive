@@ -87,12 +87,41 @@ export class TintedGlass {
     } else if (this.color === '#FFFFFF') {
       // White glass lets all colors pass
       return 'transmit';
-    } else if (particle.color.toUpperCase() === this.color.toUpperCase()) {
-      // Same color passes through
-      return 'transmit';
     } else {
-      // Different colors get absorbed
-      return 'absorb';
+      // Check color similarity
+      const particleRgb = this.hexToRgb(particle.color);
+      const glassRgb = this.hexToRgb(this.color);
+      
+      // Calculate color similarity using Euclidean distance in RGB space
+      const distance = Math.sqrt(
+        Math.pow(particleRgb.r - glassRgb.r, 2) +
+        Math.pow(particleRgb.g - glassRgb.g, 2) +
+        Math.pow(particleRgb.b - glassRgb.b, 2)
+      );
+      
+      // Normalize distance to 0-1 range (255 * sqrt(3) is max possible distance)
+      const similarity = 1 - (distance / (255 * Math.sqrt(3)));
+      
+      // If similarity is above threshold, let particle pass
+      const SIMILARITY_THRESHOLD = 0.7; // Adjust this value to make the check more or less strict
+      
+      if (similarity >= SIMILARITY_THRESHOLD) {
+        return 'transmit';
+      } else {
+        return 'absorb';
+      }
     }
+  }
+
+  hexToRgb(hex) {
+    // Remove # if present
+    hex = hex.replace('#', '');
+    
+    // Parse the hex values
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    return { r, g, b };
   }
 }
