@@ -84,6 +84,9 @@ export class TintedGlass {
       particle.color = this.color;
       particle.isRefracted = true;
       return 'transmit';
+    } else if (this.color === '#FFFFFF') {
+      // White glass lets all colors pass
+      return 'transmit';
     } else if (particle.color.toUpperCase() === this.color.toUpperCase()) {
       // Same color passes through
       return 'transmit';
