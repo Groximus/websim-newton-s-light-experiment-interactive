@@ -80,9 +80,11 @@ export class TintedGlass {
 
   handleParticleCollision(particle) {
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
-      // White light gets colored
-      particle.color = this.color;
-      particle.isRefracted = true;
+      if (!particle.isFading) {
+        // White light gets colored
+        particle.color = this.color;
+        particle.isRefracted = true;
+      }
       return 'transmit';
     } else if (this.color === '#FFFFFF') {
       // White glass lets all colors pass
@@ -110,13 +112,22 @@ export class TintedGlass {
       const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
       
       // Add small random variation (±10%)
-      const randomFactor = 0.0;
+      const randomFactor = 0.1;
       const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
       
       // Clamp final chance between 0 and 1
       const clampedChance = Math.max(0, Math.min(1, finalChance));
       
-      return Math.random() < clampedChance ? 'transmit' : 'absorb';
+      if (Math.random() < clampedChance) {
+        if (!particle.isFading) {
+          // Change particle color to tinted glass color
+          particle.color = this.color;
+          particle.isRefracted = true;
+        }
+        return 'transmit';
+      } else {
+        return 'absorb';
+      }
     }
   }
 
