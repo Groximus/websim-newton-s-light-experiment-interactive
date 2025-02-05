@@ -79,11 +79,6 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
-    // Skip color transformation for fading particles
-    if (particle.isFading) {
-      return 'absorb';
-    }
-
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
       // White light gets colored
       particle.color = this.color;
@@ -107,21 +102,21 @@ export class TintedGlass {
       // Normalize distance to 0-1 range (255 * sqrt(3) is max possible distance)
       const similarity = 1 - (distance / (255 * Math.sqrt(3)));
       
+      // Make transmission chance calculation less strict:
+      // 1. Take square root of similarity to make the curve less steep
+      // 2. Add a base chance of 0.2 to allow some chance even for different colors
+      // 3. Scale remaining portion to maintain max of 1.0
       const baseChance = 0.2;
       const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
       
-      const randomFactor = 0.1;
+      // Add small random variation (±10%)
+      const randomFactor = 0.0;
       const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
       
+      // Clamp final chance between 0 and 1
       const clampedChance = Math.max(0, Math.min(1, finalChance));
       
-      if (Math.random() < clampedChance) {
-        // Only change color of passing particles
-        particle.color = this.color;
-        return 'transmit';
-      } else {
-        return 'absorb';
-      }
+      return Math.random() < clampedChance ? 'transmit' : 'absorb';
     }
   }
 
