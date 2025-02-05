@@ -19,16 +19,35 @@ engine.world.gravity.y = 0;
 
 // Setup canvas size
 function resizeCanvas() {
-  canvas.width = canvas.parentElement.clientWidth;
-  canvas.height = canvas.parentElement.clientHeight;
-  trailCanvas.width = canvas.width;
-  trailCanvas.height = canvas.height;
+  const parent = canvas.parentElement;
+  if (!parent) return;
+
+  // Store previous dimensions for ratio calculations
+  previousWidth = canvas.width;
+  previousHeight = canvas.height;
+
+  // Set new dimensions
+  const newWidth = parent.clientWidth;
+  const newHeight = parent.clientHeight;
+  
+  // Only update if dimensions actually changed
+  if (canvas.width !== newWidth || canvas.height !== newHeight) {
+    canvas.width = newWidth;
+    canvas.height = newHeight;
+    
+    // Also update trail canvas dimensions
+    if (trailCanvas) {
+      trailCanvas.width = newWidth;
+      trailCanvas.height = newHeight;
+    }
+  }
 }
+
+let previousWidth = canvas.width;
+let previousHeight = canvas.height;
 resizeCanvas();
 
 // Add resize handling for drag and drop
-let previousWidth = canvas.width;
-let previousHeight = canvas.height;
 window.addEventListener('resize', () => {
   resizeCanvas();
   // Update all object positions relative to new canvas size
