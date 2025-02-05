@@ -80,7 +80,7 @@ export class TintedGlass {
 
   handleParticleCollision(particle) {
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
-      // White light gets colored
+      // White light gets colored and passes through
       particle.color = this.color;
       particle.isRefracted = true;
       return 'transmit';
@@ -111,11 +111,14 @@ export class TintedGlass {
       const clampedChance = Math.max(0, Math.min(1, finalChance));
 
       if (Math.random() < clampedChance) {
-        // Only change color if the particle passes through
-        particle.color = this.color;
+        particle.color = this.color; // Change particle color only if it passes through
         return 'transmit';
       } else {
-        // Don't modify color if absorbed
+        // Start fading out if not already fading
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
         return 'absorb';
       }
     }
@@ -133,3 +136,5 @@ export class TintedGlass {
     return { r, g, b };
   }
 }
+```
+Note that the updated code reflects the changes in the plan, specifically in the `handleParticleCollision` method where the particle color is only changed if it passes through the glass, and the particle starts fading out if it is absorbed.
