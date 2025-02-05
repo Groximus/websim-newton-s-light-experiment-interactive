@@ -134,9 +134,9 @@ export class TintedGlass {
   }
 
   calculateTransmissionChance(similarity) {
-    const baseChance = 0.1;
+    const baseChance = 0.02;
     const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
-    const randomFactor = 0.05;
+    const randomFactor = 0.01;
     const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
     return Math.max(0, Math.min(1, finalChance));
   }
