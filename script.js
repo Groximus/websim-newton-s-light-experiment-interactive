@@ -2578,15 +2578,14 @@ const elementsBtn = document.getElementById('elementsBtn');
 const elementsMenu = document.querySelector('.elements-menu');
 
 if (elementsBtn) {
-  elementsBtn.addEventListener('click', (e) => {
-    e.stopPropagation(); // Prevent event from bubbling up
+  elementsBtn.addEventListener('click', () => {
     elementsMenu.classList.toggle('hidden');
   });
 }
 
 // Close menu when clicking outside
 document.addEventListener('click', (e) => {
-  if (elementsMenu && !elementsMenu.contains(e.target) && e.target !== elementsBtn) {
+  if (!elementsMenu.contains(e.target) && e.target !== elementsBtn) {
     elementsMenu.classList.add('hidden');
   }
 });
