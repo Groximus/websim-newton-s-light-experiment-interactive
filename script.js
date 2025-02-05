@@ -1775,16 +1775,6 @@ function update(currentTime) {
     createParticles(lightSource3, document.querySelector('#light3Controls .intensity-slider'), document.querySelector('#light3Controls .speed-slider'), document.querySelector('#light3Controls .direction-slider'));
   }
 
-  // Draw and update portal particles
-  if (elementVisibility.bluePortal && bluePortal.checkCollision(particle)) {
-    particle.touchedOtherElement = true;
-    bluePortal.teleportParticle(particle);
-  }
-  if (elementVisibility.orangePortal && orangePortal.checkCollision(particle)) {
-    particle.touchedOtherElement = true;
-    orangePortal.teleportParticle(particle);
-  }
-
   requestAnimationFrame(update);
 }
 
