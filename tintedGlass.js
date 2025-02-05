@@ -79,11 +79,6 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
-    // Skip particles that have already failed color check with this type of glass
-    if (particle.failedColorChecks && particle.failedColorChecks.includes('tintedGlass')) {
-      return 'absorb';
-    }
-
     // If particle is fading, don't change its color and handle normally
     if (particle.isFading) {
       if (this.color === '#FFFFFF') {
@@ -124,11 +119,6 @@ export class TintedGlass {
         particle.color = this.color;
         return 'transmit';
       } else {
-        // Mark the particle as failed for tinted glass checks
-        if (!particle.failedColorChecks) {
-          particle.failedColorChecks = [];
-        }
-        particle.failedColorChecks.push('tintedGlass');
         return 'absorb';
       }
     }
@@ -144,9 +134,9 @@ export class TintedGlass {
   }
 
   calculateTransmissionChance(similarity) {
-    const baseChance = 0.2;
+    const baseChance = 0.1;
     const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
-    const randomFactor = 0.1;
+    const randomFactor = 0.05;
     const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
     return Math.max(0, Math.min(1, finalChance));
   }
