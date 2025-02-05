@@ -3462,7 +3462,11 @@ function updateAttachedElement(element) {
     
     element.x = socketPos.x;
     element.y = socketPos.y;
-    element.angle = spinningCircle.angle;
+    
+    // Only update the angle if the element is not a TintedGlass
+    if (!(element instanceof TintedGlass)) {
+      element.angle = spinningCircle.angle;
+    }
   }
 }
 
