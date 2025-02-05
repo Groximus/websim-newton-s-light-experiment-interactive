@@ -79,57 +79,71 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
+    // If particle is fading, don't change its color and handle normally
+    if (particle.isFading) {
+      if (this.color === '#FFFFFF') {
+        return 'transmit';
+      }
+
+      const particleRgb = this.hexToRgb(particle.color);
+      const glassRgb = this.hexToRgb(this.color);
+      const similarity = this.calculateColorSimilarity(particleRgb, glassRgb);
+      const transmissionChance = this.calculateTransmissionChance(similarity);
+      
+      return Math.random() < transmissionChance ? 'transmit' : 'absorb';
+    }
+
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
       // White light gets colored, except when glass is also white
       if (this.color === '#FFFFFF') {
         // Don't change isRefracted status when both are white
         return 'transmit';
       } else {
+        // Change color and mark as refracted
         particle.color = this.color;
         particle.isRefracted = true;
         return 'transmit';
       }
     } else if (this.color === '#FFFFFF') {
-      // White glass lets all colors pass
+      // White glass lets all colors pass without changing them
       return 'transmit';
     } else {
       // Calculate color similarity
       const particleRgb = this.hexToRgb(particle.color);
       const glassRgb = this.hexToRgb(this.color);
+      const similarity = this.calculateColorSimilarity(particleRgb, glassRgb);
+      const transmissionChance = this.calculateTransmissionChance(similarity);
       
-      // Calculate Euclidean distance in RGB space
-      const distance = Math.sqrt(
-        Math.pow(particleRgb.r - glassRgb.r, 2) +
-        Math.pow(particleRgb.g - glassRgb.g, 2) +
-        Math.pow(particleRgb.b - glassRgb.b, 2)
-      );
-      
-      // Normalize distance to 0-1 range (255 * sqrt(3) is max possible distance)
-      const similarity = 1 - (distance / (255 * Math.sqrt(3)));
-      
-      // Make transmission chance calculation less strict:
-      // 1. Take square root of similarity to make the curve less steep
-      // 2. Add a base chance of 0.2 to allow some chance even for different colors
-      // 3. Scale remaining portion to maintain max of 1.0
-      const baseChance = 0.2;
-      const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
-      
-      // Add small random variation (±10%)
-      const randomFactor = 0.1;
-      const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
-      
-      // Clamp final chance between 0 and 1
-      const clampedChance = Math.max(0, Math.min(1, finalChance));
-      
-      return Math.random() < clampedChance ? 'transmit' : 'absorb';
+      if (Math.random() < transmissionChance) {
+        // Particle passes through and takes on the glass color
+        particle.color = this.color;
+        return 'transmit';
+      } else {
+        return 'absorb';
+      }
     }
   }
 
+  calculateColorSimilarity(rgb1, rgb2) {
+    const distance = Math.sqrt(
+      Math.pow(rgb1.r - rgb2.r, 2) +
+      Math.pow(rgb1.g - rgb2.g, 2) +
+      Math.pow(rgb1.b - rgb2.b, 2)
+    );
+    return 1 - (distance / (255 * Math.sqrt(3)));
+  }
+
+  calculateTransmissionChance(similarity) {
+    const baseChance = 0.2;
+    const transmissionChance = baseChance + (1 - baseChance) * Math.sqrt(similarity);
+    const randomFactor = 0.1;
+    const finalChance = transmissionChance * (1 + (Math.random() * 2 - 1) * randomFactor);
+    return Math.max(0, Math.min(1, finalChance));
+  }
+
   hexToRgb(hex) {
-    // Remove # if present
     hex = hex.replace('#', '');
     
-    // Parse the hex values
     const r = parseInt(hex.substring(0, 2), 16);
     const g = parseInt(hex.substring(2, 4), 16);
     const b = parseInt(hex.substring(4, 6), 16);
