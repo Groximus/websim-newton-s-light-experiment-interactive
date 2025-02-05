@@ -998,43 +998,16 @@ update = function(currentTime) {
   updateControlPosition();
 };
 
-// Function to emit particles with null checks for sliders
-function createParticles(source, intensitySlider, speedSlider, angleSlider) {
-  const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
-  const particleCount = Math.floor(intensity * 3);
-  const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
-  const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
-
-  // Get height slider value
-  const heightSlider = document.querySelector(`#${source === lightSource ? 'light' : source === lightSource2 ? 'light2' : 'light3'}Controls .height-slider`);
-  const height = heightSlider ? heightSlider.value : 45;
-
-  for (let i = 0; i < particleCount; i++) {
-    const speedVariation = baseSpeed * 0.2;
-    const randomSpeed = baseSpeed + (Math.random() * speedVariation * 2 - speedVariation);
-
-    const offset = (Math.random() * height - height / 2);
-    const offsetX = offset * Math.cos(lightAngle + Math.PI / 2);
-    const offsetY = offset * Math.sin(lightAngle + Math.PI / 2);
-
-    const particleColor = source.color || 'white';
-
-    const particle = new ColorParticle(
-      source.x + offsetX,
-      source.y + offsetY,
-      particleColor,
-      randomSpeed
-    );
-
-    particle.velocity.x = randomSpeed * Math.cos(lightAngle);
-    particle.velocity.y = randomSpeed * Math.sin(lightAngle);
-
-    // Set isRefracted to true if the color is not white
-    if (particleColor.toLowerCase() !== 'white') {
-      particle.isRefracted = true;
-    }
-
-    particles.push(particle);
+function updateAttachedElement(element) {
+  if (element.attachedTo && typeof element.attachedTo.getPlaceForSocketPosition === 'function') {
+    const socketPosition = element.attachedTo.getPlaceForSocketPosition();
+    element.x = socketPosition.x;
+    element.y = socketPosition.y;
+  } else if (element.attachedTo && typeof element.attachedTo.getSocketPositions === 'function') {
+    const socketPositions = element.attachedTo.getSocketPositions();
+    const socketPosition = socketPositions[0]; // Assuming the element attaches to the first socket
+    element.x = socketPosition.x;
+    element.y = socketPosition.y;
   }
 }
 
