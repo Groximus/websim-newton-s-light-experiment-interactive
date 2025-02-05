@@ -18,7 +18,7 @@ export class TintedGlass {
     ctx.beginPath();
     ctx.rect(-this.width/2, -this.height/2, this.width, this.height);
     
-    // Create gradient with glass-like effect
+    // Create gradient with glass-like effect and use the current color
     const gradient = ctx.createLinearGradient(
       -this.width/2, 0,
       this.width/2, 0
@@ -32,7 +32,6 @@ export class TintedGlass {
     ctx.fillStyle = gradient;
     ctx.fill();
 
-    // Draw border
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -85,7 +84,7 @@ export class TintedGlass {
       particle.color = this.color;
       particle.isRefracted = true;
       return 'transmit';
-    } else if (particle.color === this.color) {
+    } else if (particle.color.toUpperCase() === this.color.toUpperCase()) {
       // Same color passes through
       return 'transmit';
     } else {
