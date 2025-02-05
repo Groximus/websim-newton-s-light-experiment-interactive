@@ -6,7 +6,8 @@ export class SpinningCircle {
     this.angle = 0;
     this.isSpinning = true;
     this.spinSpeed = 1;
-    this.isReversed = false; // New property for reverse direction
+    this.isReversed = false;
+    this.rotateAttached = true;
   }
 
   draw(ctx) {

@@ -699,6 +699,7 @@ function initializeControls() {
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
       const reverseToggle = control.querySelector('.reverse-toggle'); 
+      const rotateAttachedToggle = control.querySelector('.rotate-attached-toggle');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -719,6 +720,13 @@ function initializeControls() {
         reverseToggle.checked = element.isReversed;
         reverseToggle.addEventListener('change', (e) => {
           element.isReversed = e.target.checked;
+        });
+      }
+
+      if (rotateAttachedToggle) {
+        rotateAttachedToggle.checked = element.rotateAttached;
+        rotateAttachedToggle.addEventListener('change', (e) => {
+          element.rotateAttached = e.target.checked;
         });
       }
     }
@@ -3226,7 +3234,11 @@ function updateAttachedElement(element) {
     
     element.x = socketPos.x;
     element.y = socketPos.y;
-    element.angle = spinningCircle.angle;
+
+    // Only update the element's angle if rotate attached is enabled
+    if (spinningCircle.rotateAttached) {
+      element.angle = spinningCircle.angle;
+    }
   }
 }
 
