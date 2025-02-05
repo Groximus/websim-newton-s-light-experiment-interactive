@@ -136,5 +136,3 @@ export class TintedGlass {
     return { r, g, b };
   }
 }
-```
-Note that the updated code reflects the changes in the plan, specifically in the `handleParticleCollision` method where the particle color is only changed if it passes through the glass, and the particle starts fading out if it is absorbed.
