@@ -6,7 +6,6 @@ import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
 import { MagnifyingGlass } from './magnifyingGlass.js';
 import { WaterTube } from './waterTube.js';
 import { SpinningCircle } from './spinningCircle.js';
-import { Portal } from './portal.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -129,12 +128,6 @@ window.addEventListener('resize', () => {
   spinningCircle3.x *= widthRatio;
   spinningCircle3.y *= heightRatio;
   
-  bluePortal.x *= widthRatio;
-  bluePortal.y *= heightRatio;
-
-  orangePortal.x *= widthRatio;
-  orangePortal.y *= heightRatio;
-  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -187,8 +180,6 @@ const waterTube3 = new WaterTube(800, canvas.height / 2);
 const spinningCircle = new SpinningCircle(canvas.width - 300, canvas.height / 2);
 const spinningCircle2 = new SpinningCircle(canvas.width - 450, canvas.height / 3);
 const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4);
-const bluePortal = new Portal(200, canvas.height / 2, 'blue');
-const orangePortal = new Portal(canvas.width - 200, canvas.height / 2, 'orange');
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -233,8 +224,6 @@ let isDraggingWaterTube3 = false;
 let isDraggingSpinningCircle = false;
 let isDraggingSpinningCircle2 = false;
 let isDraggingSpinningCircle3 = false;
-let isDraggingBluePortal = false;
-let isDraggingOrangePortal = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -277,9 +266,7 @@ const elementVisibility = {
   waterTube3: false,
   spinningCircle: true,
   spinningCircle2: false,
-  spinningCircle3: false,
-  bluePortal: false,
-  orangePortal: false
+  spinningCircle3: false
 };
 
 // Initialize controls panels with null checks
@@ -316,9 +303,7 @@ const elementControls = {
   waterTube3: document.querySelector('#waterTube3Controls'),
   spinningCircle: document.querySelector('#spinningCircleControls'),
   spinningCircle2: document.querySelector('#spinningCircle2Controls'),
-  spinningCircle3: document.querySelector('#spinningCircle3Controls'),
-  bluePortal: document.querySelector('#bluePortalControls'),
-  orangePortal: document.querySelector('#orangePortalControls')
+  spinningCircle3: document.querySelector('#spinningCircle3Controls')
 };
 
 // Initialize sliders
@@ -644,6 +629,7 @@ function initializeControls() {
       if (colorSelect) {
         // Set initial color
         element.color = colorSelect.value;
+        element.wavelength = element.getWavelengthFromColor(colorSelect.value);
         colorSelect.addEventListener('change', (e) => {
           element.color = e.target.value;
           element.wavelength = element.getWavelengthFromColor(e.target.value);
@@ -713,6 +699,7 @@ function initializeControls() {
       const spinToggle = control.querySelector('.spin-toggle');
       const speedSlider = control.querySelector('.speed-slider');
       const reverseToggle = control.querySelector('.reverse-toggle'); 
+      const sizeSlider = control.querySelector('.size-slider');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -733,6 +720,14 @@ function initializeControls() {
         reverseToggle.checked = element.isReversed;
         reverseToggle.addEventListener('change', (e) => {
           element.isReversed = e.target.checked;
+        });
+      }
+
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value);
+          const sizeLabel = control.querySelector('.size-value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
         });
       }
     }
@@ -853,9 +848,7 @@ const toggleVisibility = {
   waterTube3: document.getElementById('waterTube3Toggle'),
   spinningCircle: document.getElementById('spinningCircleToggle'),
   spinningCircle2: document.getElementById('spinningCircle2Toggle'),
-  spinningCircle3: document.getElementById('spinningCircle3Toggle'),
-  bluePortal: document.getElementById('bluePortalToggle'),
-  orangePortal: document.getElementById('orangePortalToggle')
+  spinningCircle3: document.getElementById('spinningCircle3Toggle')
 };
 
 // Add visibility toggle event listeners
@@ -874,38 +867,23 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
   }
 });
 
-function hideAllControls() {
-  Object.values(elementControls).forEach(control => {
-    if (control) {
-      control.style.display = 'none';
-    }
-  });
-  if (selectedElement) {
-    selectedElement.controlsVisible = false; // Set controlsVisible to false
-  }
-  activeControls = null;
-  selectedElement = null;
-}
-
+// Function to show controls for an element
 function showControls(element, controls, event) {
-  if (!controls) {
-    return; // No controls to show
-  }
   // Hide any active controls first
   if (selectedElement && selectedElement !== element) {
     selectedElement.controlsVisible = false;
   }
   hideAllControls();
-
+  
   // Position controls next to the element
   const rect = canvas.getBoundingClientRect();
   const elementX = element.x * (rect.width / canvas.width);
   const elementY = element.y * (rect.height / canvas.height);
-
+  
   controls.style.display = 'block';
   controls.style.left = `${rect.left + elementX + 20}px`;
   controls.style.top = `${rect.top + elementY}px`;
-
+  
   // Prevent controls from going off-screen
   const controlsRect = controls.getBoundingClientRect();
   if (controlsRect.right > window.innerWidth) {
@@ -914,13 +892,24 @@ function showControls(element, controls, event) {
   if (controlsRect.bottom > window.innerHeight) {
     controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
   }
-
+  
   element.controlsVisible = true; // Set controlsVisible to true
   activeControls = controls;
   selectedElement = element;
-
+  
   // Stop event propagation
   event.stopPropagation();
+}
+
+function hideAllControls() {
+  Object.values(elementControls).forEach(control => {
+    control.style.display = 'none';
+  });
+  if (selectedElement) {
+    selectedElement.controlsVisible = false; // Set controlsVisible to false
+  }
+  activeControls = null;
+  selectedElement = null;
 }
 
 // Update control positions when dragging elements
@@ -1229,14 +1218,6 @@ function update(currentTime) {
   if (elementVisibility.spinningCircle3) {
     spinningCircle3.draw(ctx);
   }
-  
-  if (elementVisibility.bluePortal) {
-    bluePortal.draw(ctx);
-  }
-  
-  if (elementVisibility.orangePortal) {
-    orangePortal.draw(ctx);
-  }
 
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 20;
@@ -1250,22 +1231,475 @@ function update(currentTime) {
     particle.update();
     particle.speed = newSpeed;
     
-    // ...existing collision checks...
-
-    // Check collision with blue portal
-    if (elementVisibility.bluePortal && bluePortal.checkCollision(particle)) {
+    if (elementVisibility.prism && prism.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-      if (elementVisibility.orangePortal) {
-        // Teleport particle to orange portal
-        particle.x = orangePortal.x;
-        particle.y = orangePortal.y;
-        // Add slight offset to prevent immediate re-collision
-        particle.x += particle.velocity.x;
-        particle.y += particle.velocity.y;
-      } else {
-        // If orange portal is not present, remove the particle
+      const clonedParticles = particle.refract(prism.angle);
+      if (clonedParticles) {
+        newParticles.push(...clonedParticles);
         return false;
       }
+    }
+    
+    if (elementVisibility.prism2 && prism2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const clonedParticles = particle.refract(prism2.angle);
+      if (clonedParticles) {
+        newParticles.push(...clonedParticles);
+        return false;
+      }
+    }
+    
+    if (elementVisibility.prism3 && prism3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const clonedParticles = particle.refract(prism3.angle);
+      if (clonedParticles) {
+        newParticles.push(...clonedParticles);
+        return false;
+      }
+    }
+    
+    if (elementVisibility.mirrorDome && mirrorDome.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = mirrorDome.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.mirrorDome2 && mirrorDome2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = mirrorDome2.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.mirrorDome3 && mirrorDome3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = mirrorDome3.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.rectangularMirror && rectangularMirror.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = rectangularMirror.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.rectangularMirror2 && rectangularMirror2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = rectangularMirror2.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.rectangularMirror3 && rectangularMirror3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = rectangularMirror3.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.triangularMirror && triangularMirror.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = triangularMirror.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.triangularMirror2 && triangularMirror2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = triangularMirror2.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.triangularMirror3 && triangularMirror3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = triangularMirror3.reflect(particle);
+      if (result.decompose) {
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
+        
+        return false;
+      }
+    }
+    
+    if (elementVisibility.wall && wall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.wall2 && wall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.wall3 && wall3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.segmentedWall2 && segmentedWall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.segmentedWall3 && segmentedWall3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+
+      if (!particle.isFading) {
+        particle.isFading = true;
+        particle.fadeStartTime = performance.now();
+      }
+    }
+    
+    if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const interaction = coloredWall.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
+    if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const interaction = coloredWall2.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall2.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
+    if (elementVisibility.coloredWall3 && coloredWall3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const interaction = coloredWall3.handleParticleCollision(particle);
+      if (interaction === 'absorb') {
+        particle.velocity.x = 0;
+        particle.velocity.y = 0;
+        particle.speed = 0;
+        if (!particle.isFading) {
+          particle.isFading = true;
+          particle.fadeStartTime = performance.now();
+        }
+      } else { // reflect
+        const normalAngle = coloredWall3.angle * Math.PI / 180;
+        const normalX = Math.cos(normalAngle);
+        const normalY = Math.sin(normalAngle);
+        const dot = particle.velocity.x * normalX + particle.velocity.y * normalY;
+        particle.velocity.x = particle.velocity.x - 2 * dot * normalX;
+        particle.velocity.y = particle.velocity.y - 2 * dot * normalY;
+      }
+    }
+    
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = magnifyingGlass.handleParticle(particle);
+
+      if (result.remove) {
+        return false; // Remove the particle
+      }
+
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false; // Remove particle
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
+    }
+    
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = magnifyingGlass2.handleParticle(particle);
+
+      if (result.remove) {
+        return false;
+      }
+
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
+    }
+    
+    if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = magnifyingGlass3.handleParticle(particle);
+
+      if (result.remove) {
+        return false;
+      }
+
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
     }
 
     // Handle fading out
@@ -1313,30 +1747,15 @@ function update(currentTime) {
   
   // Update particles for both light sources
   if (elementVisibility.lightSource && Math.random() < 0.95) {
-    createParticles(
-      lightSource,
-      document.querySelector('#lightControls .intensity-slider'),
-      document.querySelector('#lightControls .speed-slider'),
-      document.querySelector('#lightControls .direction-slider')
-    );
+    createParticles(lightSource, document.querySelector('#lightControls .intensity-slider'), document.querySelector('#lightControls .speed-slider'), document.querySelector('#lightControls .direction-slider'));
   }
   
   if (elementVisibility.lightSource2 && Math.random() < 0.95) {
-    createParticles(
-      lightSource2,
-      document.querySelector('#light2Controls .intensity-slider'),
-      document.querySelector('#light2Controls .speed-slider'),
-      document.querySelector('#light2Controls .direction-slider')
-    );
+    createParticles(lightSource2, document.querySelector('#light2Controls .intensity-slider'), document.querySelector('#light2Controls .speed-slider'), document.querySelector('#light2Controls .direction-slider'));
   }
   
   if (elementVisibility.lightSource3 && Math.random() < 0.95) {
-    createParticles(
-      lightSource3,
-      document.querySelector('#light3Controls .intensity-slider'),
-      document.querySelector('#light3Controls .speed-slider'),
-      document.querySelector('#light3Controls .direction-slider')
-    );
+    createParticles(lightSource3, document.querySelector('#light3Controls .intensity-slider'), document.querySelector('#light3Controls .speed-slider'), document.querySelector('#light3Controls .direction-slider'));
   }
 
   requestAnimationFrame(update);
@@ -1594,20 +2013,6 @@ canvas.addEventListener('mousedown', (e) => {
     spinningCircle3.attachedTo = null;  // Detach when starting to drag
   }
 
-  if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
-    isDraggingBluePortal = true;
-    dragOffset.x = point.x - bluePortal.x;
-    dragOffset.y = point.y - bluePortal.y;
-    bluePortal.attachedTo = null;  // Detach when starting to drag
-  }
-
-  if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
-    isDraggingOrangePortal = true;
-    dragOffset.x = point.x - orangePortal.x;
-    dragOffset.y = point.y - orangePortal.y;
-    orangePortal.attachedTo = null;  // Detach when starting to drag
-  }
-
   updateCursor(point.x, point.y);
 });
 
@@ -1779,16 +2184,6 @@ canvas.addEventListener('mousemove', (e) => {
     spinningCircle3.y = point.y - dragOffset.y;
   }
   
-  if (isDraggingBluePortal) {
-    bluePortal.x = point.x - dragOffset.x;
-    bluePortal.y = point.y - dragOffset.y;
-  }
-  
-  if (isDraggingOrangePortal) {
-    orangePortal.x = point.x - dragOffset.x;
-    orangePortal.y = point.y - dragOffset.y;
-  }
-  
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -1800,8 +2195,7 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
-      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
-      isDraggingBluePortal || isDraggingOrangePortal) {
+      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3) {
     isDragging = true;
   }
   
@@ -1881,10 +2275,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(spinningCircle2, elementControls.spinningCircle2, e);
     } else if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
       showControls(spinningCircle3, elementControls.spinningCircle3, e);
-    } else if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
-      showControls(bluePortal, elementControls.bluePortal, e);
-    } else if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
-      showControls(orangePortal, elementControls.orangePortal, e);
     } else {
       hideAllControls();
     }
@@ -2010,14 +2400,6 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(waterTube3); 
     isDraggingWaterTube3 = false;
   }
-  if (isDraggingBluePortal) { 
-    checkAttachment(bluePortal); 
-    isDraggingBluePortal = false;
-  }
-  if (isDraggingOrangePortal) { 
-    checkAttachment(orangePortal); 
-    isDraggingOrangePortal = false;
-  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -2053,12 +2435,11 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingSpinningCircle = false;
   isDraggingSpinningCircle2 = false;
   isDraggingSpinningCircle3 = false;
-  isDraggingBluePortal = false;
-  isDraggingOrangePortal = false;
   
   updateCursor(point.x, point.y);
 });
 
+// Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingPrism2 = false;
@@ -2093,8 +2474,6 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingSpinningCircle = false;
   isDraggingSpinningCircle2 = false;
   isDraggingSpinningCircle3 = false;
-  isDraggingBluePortal = false;
-  isDraggingOrangePortal = false;
   canvas.style.cursor = 'default';
 });
 
@@ -2141,8 +2520,6 @@ function updateCursor(x, y) {
   const isSpinningCircleHovered = elementVisibility.spinningCircle && spinningCircle.containsPoint(x, y);
   const isSpinningCircle2Hovered = elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(x, y);
   const isSpinningCircle3Hovered = elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(x, y);
-  const isBluePortalHovered = elementVisibility.bluePortal && bluePortal.containsPoint(x, y);
-  const isOrangePortalHovered = elementVisibility.orangePortal && orangePortal.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -2154,10 +2531,9 @@ function updateCursor(x, y) {
       isDraggingColoredWall || isDraggingColoredWall2 || isDraggingColoredWall3 ||
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
-      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
-      isDraggingBluePortal || isDraggingOrangePortal) {
+      isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isBluePortalHovered || isOrangePortalHovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -2503,20 +2879,6 @@ if (isMobile()) {
       spinningCircle3.attachedTo = null;  // Detach when starting to drag
     }
     
-    if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
-      isDraggingBluePortal = true;
-      dragOffset.x = point.x - bluePortal.x;
-      dragOffset.y = point.y - bluePortal.y;
-      bluePortal.attachedTo = null;  // Detach when starting to drag
-    }
-    
-    if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
-      isDraggingOrangePortal = true;
-      dragOffset.x = point.x - orangePortal.x;
-      dragOffset.y = point.y - orangePortal.y;
-      orangePortal.attachedTo = null;  // Detach when starting to drag
-    }
-    
     updateCursor(point.x, point.y);
   });
 
@@ -2702,16 +3064,6 @@ if (isMobile()) {
       spinningCircle3.y = point.y - dragOffset.y;
     }
     
-    if (isDraggingBluePortal) {
-      bluePortal.x = point.x - dragOffset.x;
-      bluePortal.y = point.y - dragOffset.y;
-    }
-    
-    if (isDraggingOrangePortal) {
-      orangePortal.x = point.x - dragOffset.x;
-      orangePortal.y = point.y - dragOffset.y;
-    }
-    
     updateCursor(point.x, point.y);
   });
 
@@ -2794,10 +3146,6 @@ if (isMobile()) {
         showControls(spinningCircle2, elementControls.spinningCircle2, e);
       } else if (elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(point.x, point.y)) {
         showControls(spinningCircle3, elementControls.spinningCircle3, e);
-      } else if (elementVisibility.bluePortal && bluePortal.containsPoint(point.x, point.y)) {
-        showControls(bluePortal, elementControls.bluePortal, e);
-      } else if (elementVisibility.orangePortal && orangePortal.containsPoint(point.x, point.y)) {
-        showControls(orangePortal, elementControls.orangePortal, e);
       } else {
         hideAllControls();
       }
@@ -2837,11 +3185,10 @@ if (isMobile()) {
     isDraggingSpinningCircle = false;
     isDraggingSpinningCircle2 = false;
     isDraggingSpinningCircle3 = false;
-    isDraggingBluePortal = false;
-    isDraggingOrangePortal = false;
     
     updateCursor(point.x, point.y);
   });
+
 }
 
 const spinningCircles = [spinningCircle, spinningCircle2, spinningCircle3];
