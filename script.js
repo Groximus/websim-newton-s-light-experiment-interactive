@@ -317,7 +317,9 @@ const elementControls = {
   waterTube3: document.querySelector('#waterTube3Controls'),
   spinningCircle: document.querySelector('#spinningCircleControls'),
   spinningCircle2: document.querySelector('#spinningCircle2Controls'),
-  spinningCircle3: document.querySelector('#spinningCircle3Controls')
+  spinningCircle3: document.querySelector('#spinningCircle3Controls'),
+  bluePortal: document.querySelector('#bluePortalControls'),
+  orangePortal: document.querySelector('#orangePortalControls')
 };
 
 // Initialize sliders
