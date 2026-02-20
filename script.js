@@ -878,6 +878,7 @@ function makeValuesEditable() {
 
 document.addEventListener('DOMContentLoaded', () => {
   window.hideConnections = false; // Default to showing connections
+  window.highQualityGraphics = false; // Default HQ graphics off
   initializeControls();
   makeValuesEditable();
 
@@ -885,6 +886,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (hideConnectionsToggle) {
     hideConnectionsToggle.addEventListener('change', (e) => {
       window.hideConnections = e.target.checked;
+    });
+  }
+
+  const hqGraphicsToggle = document.getElementById('highQualityGraphicsToggle');
+  if (hqGraphicsToggle) {
+    hqGraphicsToggle.addEventListener('change', (e) => {
+      window.highQualityGraphics = e.target.checked;
     });
   }
 });
@@ -1109,7 +1117,9 @@ function update(currentTime) {
       trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
       return;
     }
-    trailCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    const hq = !!window.highQualityGraphics;
+    trailCtx.fillStyle = hq ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.05)';
+    trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
   fadeTrails();
@@ -1831,13 +1841,29 @@ function update(currentTime) {
     
     // Only draw trails if enabled
     if (trailToggle.checked) {
+      const hq = !!window.highQualityGraphics;
       trailCtx.save();
-      trailCtx.globalAlpha = 0.3; 
-      trailCtx.globalCompositeOperation = 'source-over';
-      trailCtx.beginPath();
-      trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
-      trailCtx.fillStyle = particle.color;
-      trailCtx.fill();
+      if (hq) {
+        trailCtx.globalAlpha = 0.6;
+        trailCtx.globalCompositeOperation = 'lighter';
+        const gradient = trailCtx.createRadialGradient(
+          particle.x, particle.y, 0,
+          particle.x, particle.y, 6
+        );
+        gradient.addColorStop(0, particle.color);
+        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+        trailCtx.fillStyle = gradient;
+        trailCtx.beginPath();
+        trailCtx.arc(particle.x, particle.y, 6, 0, Math.PI * 2);
+        trailCtx.fill();
+      } else {
+        trailCtx.globalAlpha = 0.3; 
+        trailCtx.globalCompositeOperation = 'source-over';
+        trailCtx.beginPath();
+        trailCtx.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2);
+        trailCtx.fillStyle = particle.color;
+        trailCtx.fill();
+      }
       trailCtx.restore();
     }
     

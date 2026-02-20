@@ -44,13 +44,37 @@ export class ColorParticle {
   }
 
   draw(ctx) {
+    const hq = !!window.highQualityGraphics;
     ctx.save();
-    ctx.globalAlpha = this.opacity * 0.1; 
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
-    ctx.fill();
+    if (hq) {
+      // Glowing particle with additive blending
+      ctx.globalCompositeOperation = 'lighter';
+
+      const outerRadius = 6;
+      const innerRadius = 0;
+
+      const gradient = ctx.createRadialGradient(
+        this.x, this.y, innerRadius,
+        this.x, this.y, outerRadius
+      );
+      gradient.addColorStop(0, this.color);
+      gradient.addColorStop(0.5, this.color);
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.globalAlpha = this.opacity;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, outerRadius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    } else {
+      // Original simple particle
+      ctx.globalAlpha = this.opacity * 0.1; 
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
     ctx.restore();
   }
 
