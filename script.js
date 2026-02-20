@@ -1157,107 +1157,107 @@ function update(currentTime) {
   }
   
   if (elementVisibility.prism) {
-    prism.angle = angleSlider ? angleSlider.value * Math.PI / 180 : Math.PI / 4;
+    prism.angle = angleSlider ? angleSlider.value * Math.PI / 180 : 2 * Math.PI;
     prism.draw(ctx);
   }
   
   if (elementVisibility.prism2) {
-    prism2.angle = angle2Slider ? angle2Slider.value * Math.PI / 180 : Math.PI / 4;
+    prism2.angle = angle2Slider ? angle2Slider.value * Math.PI / 180 : 2 * Math.PI;
     prism2.draw(ctx);
   }
   
   if (elementVisibility.prism3) {
-    prism3.angle = angle3Slider ? angle3Slider.value * Math.PI / 180 : Math.PI / 4;
+    prism3.angle = angle3Slider ? angle3Slider.value * Math.PI / 180 : 2 * Math.PI;
     prism3.draw(ctx);
   }
   
   if (elementVisibility.wall) {
-    wall.angle = wallAngleSlider ? wallAngleSlider.value : 0;
+    wall.angle = wallAngleSlider ? wallAngleSlider.value : 360;
     wall.draw(ctx);
   }
   
   if (elementVisibility.wall2) {
-    wall2.angle = wall2AngleSlider ? wall2AngleSlider.value : 0;
+    wall2.angle = wall2AngleSlider ? wall2AngleSlider.value : 360;
     wall2.draw(ctx);
   }
   
   if (elementVisibility.wall3) {
-    wall3.angle = wall3AngleSlider ? wall3AngleSlider.value : 0;
+    wall3.angle = wall3AngleSlider ? wall3AngleSlider.value : 360;
     wall3.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome) {
-    mirrorDome.angle = mirrorAngleSlider ? mirrorAngleSlider.value : 0;
+    mirrorDome.angle = mirrorAngleSlider ? mirrorAngleSlider.value : 360;
     mirrorDome.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome2) {
-    mirrorDome2.angle = mirror2AngleSlider ? mirror2AngleSlider.value : 0;
+    mirrorDome2.angle = mirror2AngleSlider ? mirror2AngleSlider.value : 360;
     mirrorDome2.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome3) {
-    mirrorDome3.angle = mirror3AngleSlider ? mirror3AngleSlider.value : 0;
+    mirrorDome3.angle = mirror3AngleSlider ? mirror3AngleSlider.value : 360;
     mirrorDome3.draw(ctx);
   }
   
   if (elementVisibility.rectangularMirror) {
-    rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 15;
+    rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 360;
     rectangularMirror.draw(ctx);
   }
   
   if (elementVisibility.rectangularMirror2) {
-    rectangularMirror2.angle = rectMirror2AngleSlider ? rectMirror2AngleSlider.value : 15;
+    rectangularMirror2.angle = rectMirror2AngleSlider ? rectMirror2AngleSlider.value : 360;
     rectangularMirror2.draw(ctx);
   }
   
   if (elementVisibility.rectangularMirror3) {
-    rectangularMirror3.angle = rectMirror3AngleSlider ? rectMirror3AngleSlider.value : 15;
+    rectangularMirror3.angle = rectMirror3AngleSlider ? rectMirror3AngleSlider.value : 360;
     rectangularMirror3.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall) {
-    segmentedWall.angle = segmentedWallAngleSlider ? segmentedWallAngleSlider.value : 0;
+    segmentedWall.angle = segmentedWallAngleSlider ? segmentedWallAngleSlider.value : 360;
     segmentedWall.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall2) {
-    segmentedWall2.angle = segmentedWall2AngleSlider ? segmentedWall2AngleSlider.value : 0;
+    segmentedWall2.angle = segmentedWall2AngleSlider ? segmentedWall2AngleSlider.value : 360;
     segmentedWall2.draw(ctx);
   }
   
   if (elementVisibility.segmentedWall3) {
-    segmentedWall3.angle = segmentedWall3AngleSlider ? segmentedWall3AngleSlider.value : 0;
+    segmentedWall3.angle = segmentedWall3AngleSlider ? segmentedWall3AngleSlider.value : 360;
     segmentedWall3.draw(ctx);
   }
   
   if (elementVisibility.triangularMirror) {
-    triangularMirror.angle = triangularMirrorAngleSlider ? triangularMirrorAngleSlider.value : 15;
+    triangularMirror.angle = triangularMirrorAngleSlider ? triangularMirrorAngleSlider.value : 360;
     triangularMirror.draw(ctx);
   }
   
   if (elementVisibility.triangularMirror2) {
-    triangularMirror2.angle = triangularMirror2AngleSlider ? triangularMirror2AngleSlider.value : 15;
+    triangularMirror2.angle = triangularMirror2AngleSlider ? triangularMirror2AngleSlider.value : 360;
     triangularMirror2.draw(ctx);
   }
   
   if (elementVisibility.triangularMirror3) {
-    triangularMirror3.angle = triangularMirror3AngleSlider ? triangularMirror3AngleSlider.value : 15;
+    triangularMirror3.angle = triangularMirror3AngleSlider ? triangularMirror3AngleSlider.value : 360;
     triangularMirror3.draw(ctx);
   }
   
   if (elementVisibility.coloredWall) {
-    coloredWall.angle = coloredWallAngleSlider ? coloredWallAngleSlider.value : 90;
+    coloredWall.angle = coloredWallAngleSlider ? coloredWallAngleSlider.value : 360;
     coloredWall.draw(ctx);
   }
   
   if (elementVisibility.coloredWall2) {
-    coloredWall2.angle = coloredWall2AngleSlider ? coloredWall2AngleSlider.value : 90;
+    coloredWall2.angle = coloredWall2AngleSlider ? coloredWall2AngleSlider.value : 360;
     coloredWall2.draw(ctx);
   }
   
   if (elementVisibility.coloredWall3) {
-    coloredWall3.angle = coloredWall3AngleSlider ? coloredWall3AngleSlider.value : 90;
+    coloredWall3.angle = coloredWall3AngleSlider ? coloredWall3AngleSlider.value : 360;
     coloredWall3.draw(ctx);
   }
   
