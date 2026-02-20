@@ -3,7 +3,7 @@ export class LightSource {
     this.x = x;
     this.y = y;
     this.radius = 20;
-    this.angle = 0;
+    this.angle = 360;
     this.color = 'white'; 
     this.attachedTo = null;  
   }
@@ -11,7 +11,7 @@ export class LightSource {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);  
+    ctx.rotate((this.angle * Math.PI) / 180);
     
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
