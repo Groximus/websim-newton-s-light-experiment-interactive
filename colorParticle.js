@@ -47,8 +47,12 @@ export class ColorParticle {
     const hq = typeof window !== 'undefined' && window.highQualityGraphics;
     ctx.save();
     if (hq) {
-      // Brighter, glowing particles in high quality mode
-      ctx.globalAlpha = this.opacity * 0.7;
+      // Scale glow: full for non-refracted white, 1/7 for refracted/decomposed and colored particles
+      const isWhiteNotRefracted =
+        (this.color === 'white' || this.color === '#FFFFFF') && !this.isRefracted;
+      const glowFactor = isWhiteNotRefracted ? 1 : 1 / 7;
+
+      ctx.globalAlpha = this.opacity * 0.7 * glowFactor;
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = this.color;
 
