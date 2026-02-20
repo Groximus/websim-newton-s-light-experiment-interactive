@@ -2614,6 +2614,162 @@ canvas.addEventListener('mouseup', (e) => {
   updateCursor(point.x, point.y);
 });
 
+// Mouse wheel rotation while dragging
+canvas.addEventListener('wheel', (e) => {
+  // Only act when dragging something
+  if (
+    !isDraggingPrism && !isDraggingPrism2 && !isDraggingPrism3 &&
+    !isDraggingLight && !isDraggingLight2 && !isDraggingLight3 &&
+    !isDraggingWall && !isDraggingWall2 && !isDraggingWall3 &&
+    !isDraggingMirror && !isDraggingMirror2 && !isDraggingMirror3 &&
+    !isDraggingRectangularMirror && !isDraggingRectangularMirror2 && !isDraggingRectangularMirror3 &&
+    !isDraggingSegmentedWall && !isDraggingSegmentedWall2 && !isDraggingSegmentedWall3 &&
+    !isDraggingTriangularMirror && !isDraggingTriangularMirror2 && !isDraggingTriangularMirror3 &&
+    !isDraggingColoredWall && !isDraggingColoredWall2 && !isDraggingColoredWall3 &&
+    !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
+    !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
+    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3
+  ) {
+    return;
+  }
+
+  e.preventDefault();
+
+  const stepDeg = e.deltaY > 0 ? -5 : 5;
+  const stepRad = stepDeg * Math.PI / 180;
+
+  // Helpers to adjust sliders safely
+  const adjustSlider = (selector, delta) => {
+    const slider = document.querySelector(selector);
+    if (!slider) return;
+    let v = parseFloat(slider.value) || 0;
+    v += delta;
+    slider.value = v;
+    slider.dispatchEvent(new Event('input'));
+  };
+
+  // Lights: adjust direction sliders (used for emission angle)
+  if (isDraggingLight) {
+    adjustSlider('#lightControls .direction-slider', stepDeg);
+  }
+  if (isDraggingLight2) {
+    adjustSlider('#light2Controls .direction-slider', stepDeg);
+  }
+  if (isDraggingLight3) {
+    adjustSlider('#light3Controls .direction-slider', stepDeg);
+  }
+
+  // Prisms: adjust rotation sliders
+  if (isDraggingPrism) {
+    adjustSlider('#prismControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingPrism2) {
+    adjustSlider('#prism2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingPrism3) {
+    adjustSlider('#prism3Controls .rotation-slider', stepDeg);
+  }
+
+  // Walls
+  if (isDraggingWall) {
+    adjustSlider('#wallControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWall2) {
+    adjustSlider('#wall2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWall3) {
+    adjustSlider('#wall3Controls .rotation-slider', stepDeg);
+  }
+
+  // Mirror domes
+  if (isDraggingMirror) {
+    adjustSlider('#mirrorDomeControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingMirror2) {
+    adjustSlider('#mirrorDome2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingMirror3) {
+    adjustSlider('#mirrorDome3Controls .rotation-slider', stepDeg);
+  }
+
+  // Rectangular mirrors
+  if (isDraggingRectangularMirror) {
+    adjustSlider('#rectMirrorControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingRectangularMirror2) {
+    adjustSlider('#rectMirror2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingRectangularMirror3) {
+    adjustSlider('#rectMirror3Controls .rotation-slider', stepDeg);
+  }
+
+  // Segmented walls
+  if (isDraggingSegmentedWall) {
+    adjustSlider('#segmentedWallControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingSegmentedWall2) {
+    adjustSlider('#segmentedWall2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingSegmentedWall3) {
+    adjustSlider('#segmentedWall3Controls .rotation-slider', stepDeg);
+  }
+
+  // Triangular mirrors
+  if (isDraggingTriangularMirror) {
+    adjustSlider('#triangularMirrorControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingTriangularMirror2) {
+    adjustSlider('#triangularMirror2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingTriangularMirror3) {
+    adjustSlider('#triangularMirror3Controls .rotation-slider', stepDeg);
+  }
+
+  // Colored walls
+  if (isDraggingColoredWall) {
+    adjustSlider('#coloredWallControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingColoredWall2) {
+    adjustSlider('#coloredWall2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingColoredWall3) {
+    adjustSlider('#coloredWall3Controls .rotation-slider', stepDeg);
+  }
+
+  // Water tubes (rotation slider updates element angle)
+  if (isDraggingWaterTube) {
+    adjustSlider('#waterTubeControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWaterTube2) {
+    adjustSlider('#waterTube2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWaterTube3) {
+    adjustSlider('#waterTube3Controls .rotation-slider', stepDeg);
+  }
+
+  // Tinted glass (rotation slider updates element angle)
+  if (isDraggingTintedGlass) {
+    adjustSlider('#tintedGlassControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingTintedGlass2) {
+    adjustSlider('#tintedGlass2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingTintedGlass3) {
+    adjustSlider('#tintedGlass3Controls .rotation-slider', stepDeg);
+  }
+
+  // Spinning circles: rotate their angle directly (no rotation slider)
+  if (isDraggingSpinningCircle) {
+    spinningCircle.angle += stepRad;
+  }
+  if (isDraggingSpinningCircle2) {
+    spinningCircle2.angle += stepRad;
+  }
+  if (isDraggingSpinningCircle3) {
+    spinningCircle3.angle += stepRad;
+  }
+});
+
 // Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
