@@ -1,5 +1,5 @@
 export class WaterTube {
-  constructor(x, y, width = 100, height = 200, angle = 0) {
+  constructor(x, y, width = 100, height = 200, angle = 360) {
     this.x = x;
     this.y = y;
     this.width = width;

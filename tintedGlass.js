@@ -4,7 +4,7 @@ export class TintedGlass {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = 0;
+    this.angle = 360;
     this.color = '#FFFFFF';  // Default white
     this.attachedTo = null;
   }
