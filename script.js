@@ -1,3 +1,6 @@
+/**
+ * Simulator of light particles interacting with optical elements.
+ */
 import { ColorParticle } from './colorParticle.js';
 import { LightSource } from './lightSource.js';
 import { Prism } from './prism.js';
