@@ -79,48 +79,40 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
-    // If particle is fading, don't change its color and handle normally
-    if (particle.isFading) {
-      if (this.color === '#FFFFFF') {
-        return 'transmit';
-      }
-
-      const particleRgb = this.hexToRgb(particle.color);
-      const glassRgb = this.hexToRgb(this.color);
-      const similarity = this.calculateColorSimilarity(particleRgb, glassRgb);
-      const transmissionChance = this.calculateTransmissionChance(similarity);
-      
-      return Math.random() < transmissionChance ? 'transmit' : 'absorb';
+    // White glass: pass everything unchanged
+    if (this.color === '#FFFFFF') {
+      return 'transmit';
     }
 
+    // White particle through colored glass: always passes and becomes glass color
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
-      // White light gets colored, except when glass is also white
-      if (this.color === '#FFFFFF') {
-        // Don't change isRefracted status when both are white
-        return 'transmit';
-      } else {
-        // Change color and mark as refracted
-        particle.color = this.color;
-        particle.isRefracted = true;
-        return 'transmit';
-      }
-    } else if (this.color === '#FFFFFF') {
-      // White glass lets all colors pass without changing them
+      particle.color = this.color;
+      particle.isRefracted = true;
+      return 'transmit';
+    }
+
+    // For colored particles and colored glass, decide based on wavelength distance
+    const glassWavelength = this.getWavelengthFromColor(this.color);
+    const particleWavelength = this.getWavelengthFromColor(particle.color);
+
+    // If we can't determine wavelengths, just let it pass
+    if (glassWavelength === null || particleWavelength === null) {
+      return 'transmit';
+    }
+
+    const maxDiff = 320; // ~range 400–720 nm
+    const diff = Math.min(maxDiff, Math.abs(glassWavelength - particleWavelength));
+    const similarity = 1 - diff / maxDiff;      // 1 when identical, ~0 for far apart
+    const passChance = similarity * similarity; // strong preference for close colors
+
+    if (Math.random() < passChance) {
+      // Particle passes and is "painted" to the glass color
+      particle.color = this.color;
+      particle.isRefracted = true;
       return 'transmit';
     } else {
-      // Calculate color similarity
-      const particleRgb = this.hexToRgb(particle.color);
-      const glassRgb = this.hexToRgb(this.color);
-      const similarity = this.calculateColorSimilarity(particleRgb, glassRgb);
-      const transmissionChance = this.calculateTransmissionChance(similarity);
-      
-      if (Math.random() < transmissionChance) {
-        // Particle passes through and takes on the glass color
-        particle.color = this.color;
-        return 'transmit';
-      } else {
-        return 'absorb';
-      }
+      // Particle is absorbed
+      return 'absorb';
     }
   }
 
@@ -168,5 +160,43 @@ export class TintedGlass {
     const b = parseInt(hex.substring(4, 6), 16);
     
     return { r, g, b };
+  }
+
+  getWavelengthFromColor(color) {
+    // Normalize color string
+    if (!color) return null;
+    const c = color.toLowerCase();
+
+    // Map our known spectrum colors to approximate wavelengths (nm)
+    const map = {
+      '#ff0000': 700, // Red
+      '#ff7f00': 620, // Orange
+      '#ffff00': 580, // Yellow
+      '#00ff00': 530, // Green
+      '#0000ff': 470, // Blue
+      '#4b0082': 420, // Indigo
+      '#8b00ff': 400, // Violet
+      '#ffffff': 550, // White treated as mid-spectrum
+      'white': 550
+    };
+
+    if (map[c] !== undefined) {
+      return map[c];
+    }
+
+    // Fallback: approximate from RGB brightness weighting
+    const { r, g, b } = this.hexToRgb(color);
+    const sum = r + g + b || 1;
+    const rRatio = r / sum;
+    const gRatio = g / sum;
+    const bRatio = b / sum;
+
+    // Rough interpolation: blend between red (700), green (530), blue (470)
+    const approx =
+      rRatio * 700 +
+      gRatio * 530 +
+      bRatio * 470;
+
+    return approx;
   }
 }
