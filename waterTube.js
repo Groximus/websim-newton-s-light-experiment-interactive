@@ -63,27 +63,54 @@ export class WaterTube {
       const id = particle.id; // Each particle has a unique id
 
       if (this.checkCollision(particle)) {
+        // Particle is inside the water tube
         if (!this.particlesInside.has(id)) {
-          // Particle is entering the water tube
+          // Store original speed when entering the tube
           this.particlesInside.set(id, {
             enterTime: currentTime,
-            lastUpdateTime: currentTime,
-            originalGravity: particle.gravity,
+            originalSpeed: particle.speed,
           });
-        } else {
-          // Particle is already inside
-          const data = this.particlesInside.get(id);
-          if (currentTime - data.lastUpdateTime >= 100) {
-            // Increase gravity based on density
-            particle.gravity += 0.1 * this.density;
-            data.lastUpdateTime = currentTime;
-          }
         }
+
+        const data = this.particlesInside.get(id);
+
+        // Compute a slowed-down speed based on tube density
+        const originalSpeed = data.originalSpeed;
+        const slowFactor = 1 / (1 + this.density); // density 1 => 0.5, density 5 => ~0.17
+        const slowedSpeed = originalSpeed * slowFactor;
+
+        // Rescale velocity to the slowed speed
+        const vx = particle.velocity.x;
+        const vy = particle.velocity.y;
+        const mag = Math.sqrt(vx * vx + vy * vy);
+
+        if (mag > 0) {
+          const scale = slowedSpeed / mag;
+          particle.velocity.x *= scale;
+          particle.velocity.y *= scale;
+        }
+
+        // Keep particle.speed in sync with its current magnitude
+        particle.speed = slowedSpeed;
       } else {
+        // Particle is outside the water tube
         if (this.particlesInside.has(id)) {
-          // Particle is exiting the water tube
           const data = this.particlesInside.get(id);
-          particle.gravity = data.originalGravity; // Reset gravity to original value
+          const originalSpeed = data.originalSpeed;
+
+          // Restore original speed and rescale velocity back
+          const vx = particle.velocity.x;
+          const vy = particle.velocity.y;
+          const mag = Math.sqrt(vx * vx + vy * vy);
+
+          if (mag > 0) {
+            const scale = originalSpeed / mag;
+            particle.velocity.x *= scale;
+            particle.velocity.y *= scale;
+          }
+
+          particle.speed = originalSpeed;
+
           this.particlesInside.delete(id);
         }
       }
