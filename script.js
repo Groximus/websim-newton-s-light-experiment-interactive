@@ -1078,8 +1078,6 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 
 let lastUpdateTime = performance.now();
 
-let lastTrailClear = performance.now();
-
 // Update function with null checks
 function update(currentTime) {
   const deltaTime = currentTime - lastUpdateTime;
@@ -1127,29 +1125,47 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  if (trailToggle.checked) {
-    // Periodically do a complete clear to eliminate staining artifacts
-    if (currentTime - lastTrailClear > 2000) {
-      trailCtx.fillStyle = '#000';
-      trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
-      lastTrailClear = currentTime;
-    } else {
-      // Fade trails aggressively
+  // Track fade accumulation for cleanup
+  let fadeAccumulator = 0;
+  
+  // Fade trails over time using destination-out so pixels are fully erased
+  function fadeTrails(dt) {
+    trailCtx.save();
+    // Erase existing trail alpha instead of painting darker colors
+    trailCtx.globalCompositeOperation = 'destination-out';
+    // More aggressive fade for complete erasure within ~1 second
+    const fade = Math.min(1, dt / 125);
+    trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
+    trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+    trailCtx.restore();
+
+    // Periodically overlay pure black to eliminate any faint residue
+    fadeAccumulator += dt;
+    if (fadeAccumulator > 1500) {
+      fadeAccumulator = 0;
       trailCtx.save();
-      trailCtx.globalCompositeOperation = 'destination-out';
-      const fade = Math.min(1, deltaTime / 200);
-      trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
+      trailCtx.globalCompositeOperation = 'source-over';
+      trailCtx.globalAlpha = 0.03;
+      trailCtx.fillStyle = '#000';
       trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
       trailCtx.restore();
     }
-    
+
+    // After erasing, draw future strokes normally
+    trailCtx.globalCompositeOperation = 'source-over';
+  }
+
+  if (trailToggle.checked) {
+    fadeTrails(deltaTime);
     // Draw trails canvas onto main canvas
     ctx.drawImage(trailCanvas, 0, 0);
   } else {
     // When trails are off, reset trail canvas to solid black
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.fillStyle = '#000';
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
-    lastTrailClear = currentTime;
+    trailCtx.restore();
   }
 
   // Find relevant control elements
