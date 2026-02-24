@@ -1852,11 +1852,7 @@ function update(currentTime) {
       trailCtx.beginPath();
       trailCtx.arc(particle.x, particle.y, hq ? 2.5 : 1.5, 0, Math.PI * 2);
       trailCtx.fillStyle = particle.color;
-      if (hq) {
-        // subtle extra glow using shadow in high quality mode
-        trailCtx.shadowColor = particle.color;
-        trailCtx.shadowBlur = 8;
-      }
+      // Keep a brighter trail in high quality mode, but avoid heavy shadows
       trailCtx.fill();
       trailCtx.restore();
     }
