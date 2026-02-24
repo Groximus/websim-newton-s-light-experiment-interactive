@@ -52,9 +52,21 @@ export class ColorParticle {
         (this.color === 'white' || this.color === '#FFFFFF') && !this.isRefracted;
       const glowFactor = isWhiteNotRefracted ? 1 : 1 / 7;
 
+      // Adjust render color in HQ so hues read correctly on screen
+      let renderColor = this.color;
+      const lc = (this.color || '').toLowerCase();
+      // Orange: push a bit more toward red so it doesn't look like yellow
+      if (lc === '#ff7f00') {
+        renderColor = '#ff6a00';
+      }
+      // Indigo: push between blue and violet so it isn't identical to violet
+      if (lc === '#4b0082') {
+        renderColor = '#3a2aa8';
+      }
+
       ctx.globalAlpha = this.opacity * 0.7 * glowFactor;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = this.color;
+      ctx.fillStyle = renderColor;
 
       // Core
       ctx.beginPath();
@@ -66,7 +78,7 @@ export class ColorParticle {
         this.x, this.y, 0,
         this.x, this.y, 8
       );
-      gradient.addColorStop(0, this.color);
+      gradient.addColorStop(0, renderColor);
       gradient.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.beginPath();
       ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
