@@ -1218,7 +1218,7 @@ function update(currentTime) {
   }
   
   if (elementVisibility.rectangularMirror) {
-    rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 360;
+    rectangularMirror.angle = rectMirrorAngleSlider ? rectMirrorAngleSlider.value : 370;
     rectangularMirror.draw(ctx);
   }
   
