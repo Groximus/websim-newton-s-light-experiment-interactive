@@ -2763,7 +2763,8 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingMagnifyingGlass && !isDraggingMagnifyingGlass2 && !isDraggingMagnifyingGlass3 &&
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
-    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3
+    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
+    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3
   ) {
     return;
   }
