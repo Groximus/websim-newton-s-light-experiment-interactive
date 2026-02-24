@@ -59,12 +59,6 @@ export class MirrorDome {
   }
 
   reflect(particle) {
-    // If this is:
-    //  - original white light from a source (white & !isRefracted), or
-    //  - white light that has just been recombined by a magnifying glass
-    //    (pure #FFFFFF and touchedMagnifyingGlass),
-    // then this mirror dome is allowed to split it back into its rainbow
-    // components so you can see "white -> prism/mirror -> colors" again.
     if ((particle.color === 'white' && !particle.isRefracted) || 
         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum
@@ -192,10 +186,6 @@ export class RectangularMirror {
   }
 
   reflect(particle) {
-    // Same rule as MirrorDome:
-    //  - non-refracted white = lamp / combined beam,
-    //  - #FFFFFF + touchedMagnifyingGlass = "fresh" white coming from a lens.
-    // In both cases, this flat mirror can decompose the beam into separate colors.
     if ((particle.color === 'white' && !particle.isRefracted) || 
         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum
@@ -359,9 +349,6 @@ export class TriangularMirror {
   }
 
   reflect(particle) {
-    // For the triangular mirror we apply the same decomposition rule:
-    // white source light *or* white reconstructed by a magnifying glass
-    // can be broken back into a spectrum from this surface.
     if ((particle.color === 'white' && !particle.isRefracted) || 
         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
       // Decompose white light into spectrum

@@ -10,6 +10,7 @@ import { MagnifyingGlass } from './magnifyingGlass.js';
 import { WaterTube } from './waterTube.js';
 import { SpinningCircle } from './spinningCircle.js';
 import { TintedGlass } from './tintedGlass.js';
+import { PhotoSensor } from './photoSensor.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -157,6 +158,13 @@ window.addEventListener('resize', () => {
   tintedGlass2.y *= heightRatio;
   tintedGlass3.x *= widthRatio;
   tintedGlass3.y *= heightRatio;
+
+  photoSensor.x *= widthRatio;
+  photoSensor.y *= heightRatio;
+  photoSensor2.x *= widthRatio;
+  photoSensor2.y *= heightRatio;
+  photoSensor3.x *= widthRatio;
+  photoSensor3.y *= heightRatio;
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -213,6 +221,9 @@ const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4
 const tintedGlass = new TintedGlass(canvas.width - 200, canvas.height / 2);
 const tintedGlass2 = new TintedGlass(canvas.width - 250, canvas.height / 3);
 const tintedGlass3 = new TintedGlass(canvas.width - 300, canvas.height / 4);
+const photoSensor = new PhotoSensor(canvas.width - 350, canvas.height / 2);
+const photoSensor2 = new PhotoSensor(canvas.width - 350, canvas.height / 3);
+const photoSensor3 = new PhotoSensor(canvas.width - 350, canvas.height / 4);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -260,6 +271,9 @@ let isDraggingSpinningCircle3 = false;
 let isDraggingTintedGlass = false;
 let isDraggingTintedGlass2 = false;
 let isDraggingTintedGlass3 = false;
+let isDraggingPhotoSensor = false;
+let isDraggingPhotoSensor2 = false;
+let isDraggingPhotoSensor3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -306,6 +320,9 @@ const elementVisibility = {
   tintedGlass: true,
   tintedGlass2: false,
   tintedGlass3: false,
+  photoSensor: true,
+  photoSensor2: false,
+  photoSensor3: false,
 };
 
 // Initialize controls panels with null checks
@@ -346,6 +363,9 @@ const elementControls = {
   tintedGlass: document.querySelector('#tintedGlassControls'),
   tintedGlass2: document.querySelector('#tintedGlass2Controls'),
   tintedGlass3: document.querySelector('#tintedGlass3Controls'),
+  photoSensor: document.querySelector('#photoSensorControls'),
+  photoSensor2: document.querySelector('#photoSensor2Controls'),
+  photoSensor3: document.querySelector('#photoSensor3Controls'),
 };
 
 // Initialize sliders
@@ -477,6 +497,39 @@ function initializeControls() {
           const yOffsetLabel = control.querySelector('.y-offset-value');
           if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
         });
+      }
+    }
+  });
+
+  // For photo sensors
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (key.startsWith('photoSensor')) {
+      const element = key === 'photoSensor' ? photoSensor :
+                     key === 'photoSensor2' ? photoSensor2 : photoSensor3;
+      if (!control) return;
+      const sizeSlider = control.querySelector('.size-slider');
+      const rotationSlider = control.querySelector('.rotation-slider');
+      const countField = control.querySelector('.count-field');
+
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value, 10);
+          const sizeLabel = control.querySelector('.size-value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.angle = parseFloat(e.target.value);
+          const rotationLabel = control.querySelector('label .value');
+          if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
+      // Initialize count field if present
+      if (countField) {
+        countField.value = element.currentCount || 0;
       }
     }
   });
@@ -939,6 +992,9 @@ const toggleVisibility = {
   tintedGlass: document.getElementById('tintedGlassToggle'),
   tintedGlass2: document.getElementById('tintedGlass2Toggle'),
   tintedGlass3: document.getElementById('tintedGlass3Toggle'),
+  photoSensor: document.getElementById('photoSensorToggle'),
+  photoSensor2: document.getElementById('photoSensor2Toggle'),
+  photoSensor3: document.getElementById('photoSensor3Toggle'),
 };
 
 // Add visibility toggle event listeners
@@ -1108,6 +1164,9 @@ function update(currentTime) {
   updateAttachedElement(tintedGlass);
   updateAttachedElement(tintedGlass2);
   updateAttachedElement(tintedGlass3);
+  updateAttachedElement(photoSensor);
+  updateAttachedElement(photoSensor2);
+  updateAttachedElement(photoSensor3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1132,6 +1191,30 @@ function update(currentTime) {
     // When trails are off, keep the trail canvas clean
     trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
+
+  // Reset and update photo sensor counts based on current particle positions
+  const photoSensors = [
+    { element: photoSensor, visible: elementVisibility.photoSensor, controls: elementControls.photoSensor },
+    { element: photoSensor2, visible: elementVisibility.photoSensor2, controls: elementControls.photoSensor2 },
+    { element: photoSensor3, visible: elementVisibility.photoSensor3, controls: elementControls.photoSensor3 }
+  ];
+
+  photoSensors.forEach(({ element, visible, controls }) => {
+    if (!element) return;
+    element.currentCount = 0;
+    if (!visible) return;
+    particles.forEach((p) => {
+      if (element.containsPoint(p.x, p.y)) {
+        element.currentCount++;
+      }
+    });
+    if (controls) {
+      const countField = controls.querySelector('.count-field');
+      if (countField) {
+        countField.value = element.currentCount;
+      }
+    }
+  });
 
   // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
@@ -1278,9 +1361,6 @@ function update(currentTime) {
   }
   
   if (elementVisibility.magnifyingGlass) {
-    // The size slider directly changes the radius of the lens, which in turn:
-    //  - changes the physical grab/collision size,
-    //  - scales the internal focal offset used in handleParticle().
     magnifyingGlass.radius = magnifyingGlassAngleSlider ? parseInt(magnifyingGlassAngleSlider.value) : 50;
     magnifyingGlass.draw(ctx);
   }
@@ -1329,6 +1409,16 @@ function update(currentTime) {
   
   if (elementVisibility.tintedGlass3) {
     tintedGlass3.draw(ctx);
+  }
+
+  if (elementVisibility.photoSensor) {
+    photoSensor.draw(ctx);
+  }
+  if (elementVisibility.photoSensor2) {
+    photoSensor2.draw(ctx);
+  }
+  if (elementVisibility.photoSensor3) {
+    photoSensor3.draw(ctx);
   }
 
   // Update particles speed from slider
@@ -1748,34 +1838,21 @@ function update(currentTime) {
       }
     }
     
-    // --- Magnifying Glass 1 interaction ---
-    // When a particle enters the magnifying glass:
-    //  - checkCollision() filters out repeated hits while it sits inside,
-    //  - handleParticle() pulls the particle toward the internal focal point,
-    //    records its color into the glass's "recent colors" memory,
-    //    computes a combined color (or recombined white) and recolors it,
-    //    and may request removal when the glass is emitting clean white light.
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
-      // Mark that this particle just touched *some* element;
-      // MagnifyingGlass uses touchedOtherElement to avoid re-processing
-      // the same particle frame after frame while it is still inside.
       particle.touchedOtherElement = true;
       const result = magnifyingGlass.handleParticle(particle);
 
-      // If the magnifying glass decides this fragment has been "absorbed"
-      // after contributing to white light, it asks us to remove it.
       if (result.remove) {
         return false; // Remove the particle
       }
 
-      // These flags are used purely for timing / lifetime inside the glass.
       if (!particle.inMagnifyingGlass) {
         particle.inMagnifyingGlass = true;
         particle.entryTimeInMagnifyingGlass = performance.now();
       } else {
         const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
         if (timeInMagnifyingGlass >= 1000) {
-          return false; // Remove particle after staying too long in the lens
+          return false; // Remove particle
         }
       }
     } else if (particle.inMagnifyingGlass) {
@@ -1783,11 +1860,6 @@ function update(currentTime) {
       particle.entryTimeInMagnifyingGlass = null;
     }
     
-    // --- Magnifying Glass 2 interaction (same behavior as 1) ---
-    // This instance has its own focal offsets but shares the same particle flags:
-    //  - touchedMagnifyingGlass (set inside handleParticle),
-    //  - touchedOtherElement     (set here),
-    //  - inMagnifyingGlass / entryTimeInMagnifyingGlass (lifetime inside).
     if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = magnifyingGlass2.handleParticle(particle);
@@ -1810,12 +1882,6 @@ function update(currentTime) {
       particle.entryTimeInMagnifyingGlass = null;
     }
     
-    // --- Magnifying Glass 3 interaction (same logic again) ---
-    // All three magnifiers share the same conceptual model:
-    //  - concentrate particles toward a focal point,
-    //  - blend the colors they "absorb" over a short time window,
-    //  - output recombined or averaged color back into the scene,
-    //  - optionally clean up extra decomposed fragments.
     if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const result = magnifyingGlass3.handleParticle(particle);
@@ -2116,8 +2182,6 @@ canvas.addEventListener('mousedown', (e) => {
     isDraggingMagnifyingGlass = true;
     dragOffset.x = point.x - magnifyingGlass.x;
     dragOffset.y = point.y - magnifyingGlass.y;
-    // When you grab the magnifying glass, detach it from any spinning-circle socket
-    // so the lens can be freely repositioned before it starts recombining colors again.
     magnifyingGlass.attachedTo = null;  // Detach when starting to drag
   }
 
@@ -2196,6 +2260,27 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.x = point.x - tintedGlass3.x;
     dragOffset.y = point.y - tintedGlass3.y;
     tintedGlass3.attachedTo = null;  // Detach when starting to drag
+  }
+
+  if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor = true;
+    dragOffset.x = point.x - photoSensor.x;
+    dragOffset.y = point.y - photoSensor.y;
+    photoSensor.attachedTo = null;
+  }
+
+  if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor2 = true;
+    dragOffset.x = point.x - photoSensor2.x;
+    dragOffset.y = point.y - photoSensor2.y;
+    photoSensor2.attachedTo = null;
+  }
+
+  if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor3 = true;
+    dragOffset.x = point.x - photoSensor3.x;
+    dragOffset.y = point.y - photoSensor3.y;
+    photoSensor3.attachedTo = null;
   }
   
   updateCursor(point.x, point.y);
@@ -2383,6 +2468,21 @@ canvas.addEventListener('mousemove', (e) => {
     tintedGlass3.x = point.x - dragOffset.x;
     tintedGlass3.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingPhotoSensor) {
+    photoSensor.x = point.x - dragOffset.x;
+    photoSensor.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingPhotoSensor2) {
+    photoSensor2.x = point.x - dragOffset.x;
+    photoSensor2.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingPhotoSensor3) {
+    photoSensor3.x = point.x - dragOffset.x;
+    photoSensor3.y = point.y - dragOffset.y;
+  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -2459,9 +2559,6 @@ canvas.addEventListener('mouseup', (e) => {
     } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
       showControls(coloredWall3, elementControls.coloredWall3, e);
     } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
-      // Opening the magnifying glass controls not only lets you change size/offset,
-      // but also flips controlsVisible inside the glass so it can draw the focal marker
-      // (the small target circle where particles are pulled and colors are combined).
       showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
     } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
       showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
@@ -2622,6 +2719,30 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(tintedGlass3); 
     isDraggingTintedGlass3 = false;
   }
+  if (isDraggingPhotoSensor) { 
+    checkAttachment(photoSensor); 
+    isDraggingPhotoSensor = false;
+  }
+  if (isDraggingPhotoSensor2) { 
+    checkAttachment(photoSensor2); 
+    isDraggingPhotoSensor2 = false;
+  }
+  if (isDraggingPhotoSensor3) { 
+    checkAttachment(photoSensor3); 
+    isDraggingPhotoSensor3 = false;
+  }
+  if (isDraggingPhotoSensor) {
+    checkAttachment(photoSensor);
+    isDraggingPhotoSensor = false;
+  }
+  if (isDraggingPhotoSensor2) {
+    checkAttachment(photoSensor2);
+    isDraggingPhotoSensor2 = false;
+  }
+  if (isDraggingPhotoSensor3) {
+    checkAttachment(photoSensor3);
+    isDraggingPhotoSensor3 = false;
+  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -2660,6 +2781,9 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingTintedGlass = false;
   isDraggingTintedGlass2 = false;
   isDraggingTintedGlass3 = false;
+  isDraggingPhotoSensor = false;
+  isDraggingPhotoSensor2 = false;
+  isDraggingPhotoSensor3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -2679,7 +2803,8 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingMagnifyingGlass && !isDraggingMagnifyingGlass2 && !isDraggingMagnifyingGlass3 &&
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
-    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3
+    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
+    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3
   ) {
     return;
   }
@@ -2810,8 +2935,6 @@ canvas.addEventListener('wheel', (e) => {
   }
 
   // Magnifying glasses: change size via size slider
-  // Mouse wheel + drag over a magnifying glass changes its size,
-  // which also scales the focal offset inside MagnifyingGlass.handleParticle().
   if (isDraggingMagnifyingGlass) {
     adjustSlider('#magnifyingGlassControls .size-slider', stepDeg);
   }
@@ -2831,6 +2954,17 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingSpinningCircle3) {
     spinningCircle3.angle += stepRad;
+  }
+
+  // Photo sensors: adjust rotation sliders when dragged
+  if (isDraggingPhotoSensor) {
+    adjustSlider('#photoSensorControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingPhotoSensor2) {
+    adjustSlider('#photoSensor2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingPhotoSensor3) {
+    adjustSlider('#photoSensor3Controls .rotation-slider', stepDeg);
   }
 });
 
@@ -2872,6 +3006,9 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingTintedGlass = false;
   isDraggingTintedGlass2 = false;
   isDraggingTintedGlass3 = false;
+  isDraggingPhotoSensor = false;
+  isDraggingPhotoSensor2 = false;
+  isDraggingPhotoSensor3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -2921,6 +3058,9 @@ function updateCursor(x, y) {
   const isTintedGlassHovered = elementVisibility.tintedGlass && tintedGlass.containsPoint(x, y);
   const isTintedGlass2Hovered = elementVisibility.tintedGlass2 && tintedGlass2.containsPoint(x, y);
   const isTintedGlass3Hovered = elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(x, y);
+  const isPhotoSensorHovered = elementVisibility.photoSensor && photoSensor.containsPoint(x, y);
+  const isPhotoSensor2Hovered = elementVisibility.photoSensor2 && photoSensor2.containsPoint(x, y);
+  const isPhotoSensor3Hovered = elementVisibility.photoSensor3 && photoSensor3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -2933,9 +3073,10 @@ function updateCursor(x, y) {
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
-      isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3) {
+      isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
+      isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -3301,6 +3442,27 @@ if (isMobile()) {
       dragOffset.y = point.y - tintedGlass3.y;
       tintedGlass3.attachedTo = null;  // Detach when starting to drag
     }
+
+    if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor = true;
+      dragOffset.x = point.x - photoSensor.x;
+      dragOffset.y = point.y - photoSensor.y;
+      photoSensor.attachedTo = null;
+    }
+
+    if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor2 = true;
+      dragOffset.x = point.x - photoSensor2.x;
+      dragOffset.y = point.y - photoSensor2.y;
+      photoSensor2.attachedTo = null;
+    }
+
+    if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor3 = true;
+      dragOffset.x = point.x - photoSensor3.x;
+      dragOffset.y = point.y - photoSensor3.y;
+      photoSensor3.attachedTo = null;
+    }
     
     updateCursor(point.x, point.y);
   });
@@ -3501,6 +3663,21 @@ if (isMobile()) {
       tintedGlass3.x = point.x - dragOffset.x;
       tintedGlass3.y = point.y - dragOffset.y;
     }
+
+    if (isDraggingPhotoSensor) {
+      photoSensor.x = point.x - dragOffset.x;
+      photoSensor.y = point.y - dragOffset.y;
+    }
+
+    if (isDraggingPhotoSensor2) {
+      photoSensor2.x = point.x - dragOffset.x;
+      photoSensor2.y = point.y - dragOffset.y;
+    }
+
+    if (isDraggingPhotoSensor3) {
+      photoSensor3.x = point.x - dragOffset.x;
+      photoSensor3.y = point.y - dragOffset.y;
+    }
     
     updateCursor(point.x, point.y);
   });
@@ -3590,6 +3767,12 @@ if (isMobile()) {
         showControls(tintedGlass2, elementControls.tintedGlass2, e);
       } else if (elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(point.x, point.y)) {
         showControls(tintedGlass3, elementControls.tintedGlass3, e);
+      } else if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+        showControls(photoSensor, elementControls.photoSensor, e);
+      } else if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+        showControls(photoSensor2, elementControls.photoSensor2, e);
+      } else if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+        showControls(photoSensor3, elementControls.photoSensor3, e);
       } else {
         hideAllControls();
       }
@@ -3632,6 +3815,9 @@ if (isMobile()) {
     isDraggingTintedGlass = false;
     isDraggingTintedGlass2 = false;
     isDraggingTintedGlass3 = false;
+    isDraggingPhotoSensor = false;
+    isDraggingPhotoSensor2 = false;
+    isDraggingPhotoSensor3 = false;
     
     updateCursor(point.x, point.y);
   });
