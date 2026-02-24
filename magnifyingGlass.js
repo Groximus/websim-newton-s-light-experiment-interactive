@@ -140,15 +140,12 @@ export class MagnifyingGlass {
   /**
    * Main interaction function:
    *  - PULLS the particle toward the focal point (simulates focusing).
-   *  - Once the particle is close to that focal point, RECORDS its color,
-   *    COMPUTES an average / recombined color there, and RECOLORS the particle.
-   *  - When enough different colors meet at the focal point (full spectrum),
-   *    the glass emits white light from that point and starts absorbing
+   *  - RECORDS the particle's color into the recent color list.
+   *  - COMPUTES a combined color from all recent colors.
+   *  - RECOLORS the particle to that combined color.
+   *  - When enough different colors pass through (full spectrum),
+   *    the magnifying glass emits white light and starts absorbing
    *    some of the decomposed colored particles.
-   *
-   * All of this "magic" now happens at the internal focal point, not at the
-   * outer ring — but the collision detection that decides whether a particle
-   * is inside the magnifying glass still uses the full circular border.
    *
    * Returns:
    *  - { remove: true }  -> caller should delete this particle.
@@ -175,14 +172,10 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
 
-    // Actual focal point coordinates (center of "functionality")
-    const focalX = this.x + scaledOffsetX;
-    const focalY = this.y + scaledOffsetY;
-
     // Compute vector from particle to focal point
-    const dx = focalX - particle.x;
-    const dy = focalY - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+    const dx = (this.x + scaledOffsetX) - particle.x;
+    const dy = (this.y + scaledOffsetY) - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
     // Direction toward focal point
     const dirX = dx / distance;
@@ -193,20 +186,7 @@ export class MagnifyingGlass {
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    // --- 2. Only do color logic near the focal point itself ---
-
-    // Define a small "core" radius around the focal point where
-    // the color mixing / recombination actually happens.
-    // Everything outside this core is just being guided inward.
-    const coreRadius = this.radius * 0.3;
-    if (distance > coreRadius) {
-      // Not close enough to the focal point yet:
-      // steer the particle inward but do NOT touch its color or
-      // the magnifier's internal color memory yet.
-      return { remove: false };
-    }
-
-    // --- 3. Remember which colors have entered the focal point recently (color memory) ---
+    // --- 2. Remember which colors have entered recently (color memory) ---
 
     const timestamp = performance.now();
 
@@ -241,13 +221,13 @@ export class MagnifyingGlass {
 
     // Only keep colors that are very recent (within the last 200 ms).
     // This gives a short "memory window", so the combined color reflects
-    // what's currently crossing the focal point, not the distant past.
+    // what's currently going through the lens, not the distant past.
     const recentTime = timestamp - 200;
     this.touchedColors = this.touchedColors.filter(
       entry => entry.timestamp >= recentTime
     );
 
-    // --- 4. Compute the combined color from all recent entries at the focal point ---
+    // --- 3. Compute the combined color from all recent entries ---
 
     const combinedColor = this.computeCombinedColor();
 
@@ -255,14 +235,14 @@ export class MagnifyingGlass {
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
     /**
-     * --- 5. Absorb extra decomposed particles when emitting white ---
+     * --- 4. Absorb extra decomposed particles when emitting white ---
      *
-     * When the combined color becomes white at the focal point, it means:
+     * When the combined color becomes white, it means:
      *   - either a pure white particle came in,
-     *   - or enough different rainbow colors met there in a short time.
+     *   - or enough different rainbow colors passed through in a short time.
      *
      * At this point we want the magnifying glass to:
-     *   - output a clean white particle stream from the focal point, and
+     *   - output a clean white particle stream, and
      *   - gradually remove the extra colored particles that contributed
      *     to that white (so they don't visually pile up).
      *
@@ -278,12 +258,12 @@ export class MagnifyingGlass {
       if (this.particleCounter >= 1) {
         // Tell the caller to remove this particle.
         // This simulates "the lens absorbed the colored fragments
-        // and now emits a simpler white beam" from the focal point.
+        // and now emits a simpler white beam".
         return { remove: true };
       }
     }
 
-    // --- 6. Recolor the particle to the combined color computed at the focal point ---
+    // --- 5. Recolor the particle to the combined color ---
 
     particle.color = combinedColor;
 
