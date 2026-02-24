@@ -53,6 +53,26 @@ export class MagnifyingGlass {
     this.attachedTo = null;
   }
 
+  /**
+   * Compute the current focal point in world coordinates.
+   *
+   * All optical behavior of the magnifying glass (collision, color mixing,
+   * optional reflection) is now referenced to this point instead of the
+   * geometric center of the outer ring.
+   */
+  getFocalPoint() {
+    // Same scaling as used for the visual focal marker:
+    // slider offset is defined for radius 50 and scales with actual radius.
+    const sizeRatio = this.radius / 50;
+    const scaledOffsetX = this.offsetX * sizeRatio;
+    const scaledOffsetY = -this.offsetY * sizeRatio; // UI "up" is canvas negative Y
+
+    return {
+      x: this.x + scaledOffsetX,
+      y: this.y + scaledOffsetY
+    };
+  }
+
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
@@ -130,8 +150,12 @@ export class MagnifyingGlass {
       return false;
     }
 
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
+    // Collision is now measured around the focal point, not the visual center.
+    // This means only particles that come near the focal point actually get
+    // pulled in and color-processed by the lens.
+    const focal = this.getFocalPoint();
+    const dx = particle.x - focal.x;
+    const dy = particle.y - focal.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     return distance <= this.radius;
@@ -166,15 +190,13 @@ export class MagnifyingGlass {
 
     // --- 1. Pull particle toward focal point (geometric part) ---
 
-    // Scale the user-defined offset by the current radius so that the same
-    // slider values feel consistent across glass sizes.
-    const sizeRatio = this.radius / 50;
-    const scaledOffsetX = this.offsetX * sizeRatio;
-    const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
+    // The focal point (where the lens "acts") in world coordinates.
+    // All focusing and color mixing is referenced to this point now.
+    const focal = this.getFocalPoint();
 
     // Compute vector from particle to focal point
-    const dx = (this.x + scaledOffsetX) - particle.x;
-    const dy = (this.y + scaledOffsetY) - particle.y;
+    const dx = focal.x - particle.x;
+    const dy = focal.y - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     // Direction toward focal point
@@ -431,8 +453,10 @@ export class MagnifyingGlass {
    * act like a curved mirror.)
    */
   reflectParticle(particle) {
-    const dx = particle.x - (this.x + this.offsetX);
-    const dy = particle.y - (this.y + this.offsetY);
+    // Reflect around the focal point, same reference used for focusing/mixing.
+    const focal = this.getFocalPoint();
+    const dx = particle.x - focal.x;
+    const dy = particle.y - focal.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const nx = dx / distance;
