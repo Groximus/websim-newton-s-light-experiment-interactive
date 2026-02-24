@@ -1746,46 +1746,29 @@ function update(currentTime) {
     }
     
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
-      // Mark that this frame's interaction is with the magnifying glass
       particle.touchedOtherElement = true;
-      particle.touchedMagnifyingGlass = true;
 
-      // First: geometrically redirect the particle toward the focal point
-      magnifyingGlass.redirectParticle(particle);
+      // Determine if the particle is inside the small focal core of the glass.
+      const inCore = magnifyingGlass.isInFocalArea(particle);
 
-      // Then: apply the color capture / recombination logic,
-      // which only does anything when the particle is near the center.
-      const result = magnifyingGlass.handleParticle(particle);
+      // Handle redirection for the whole glass, but color logic only in the core.
+      const result = magnifyingGlass.handleParticle(particle, inCore);
+
       if (result.remove) {
-        return false;
+        return false; // Remove the particle
       }
 
-      // Lifetime bookkeeping ONLY for particles that are actually near the focal center
-      const sizeRatio = magnifyingGlass.radius / 50;
-      const scaledOffsetX = magnifyingGlass.offsetX * sizeRatio;
-      const scaledOffsetY = -magnifyingGlass.offsetY * sizeRatio; // Y inverted like in the lens code
-
-      const centerX = magnifyingGlass.x + scaledOffsetX;
-      const centerY = magnifyingGlass.y + scaledOffsetY;
-      const dxCenter = centerX - particle.x;
-      const dyCenter = centerY - particle.y;
-      const distToCenter = Math.sqrt(dxCenter * dxCenter + dyCenter * dyCenter);
-      const centerRadius = magnifyingGlass.radius * 0.2;
-
-      if (distToCenter <= centerRadius) {
+      // Time‑based removal only applies while inside the focal core.
+      if (inCore) {
         if (!particle.inMagnifyingGlass) {
           particle.inMagnifyingGlass = true;
           particle.entryTimeInMagnifyingGlass = performance.now();
         } else {
           const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
           if (timeInMagnifyingGlass >= 1000) {
-            return false; // Remove particle after ~1s inside the focal center
+            return false; // Remove particle
           }
         }
-      } else if (particle.inMagnifyingGlass) {
-        // Particle moved away from the focal center: reset lens lifetime tracking
-        particle.inMagnifyingGlass = false;
-        particle.entryTimeInMagnifyingGlass = null;
       }
     } else if (particle.inMagnifyingGlass) {
       particle.inMagnifyingGlass = false;
@@ -1794,19 +1777,23 @@ function update(currentTime) {
     
     if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-      const result = magnifyingGlass2.handleParticle(particle);
+
+      const inCore = magnifyingGlass2.isInFocalArea(particle);
+      const result = magnifyingGlass2.handleParticle(particle, inCore);
 
       if (result.remove) {
         return false;
       }
 
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false;
+      if (inCore) {
+        if (!particle.inMagnifyingGlass) {
+          particle.inMagnifyingGlass = true;
+          particle.entryTimeInMagnifyingGlass = performance.now();
+        } else {
+          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+          if (timeInMagnifyingGlass >= 1000) {
+            return false;
+          }
         }
       }
     } else if (particle.inMagnifyingGlass) {
@@ -1816,19 +1803,23 @@ function update(currentTime) {
     
     if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-      const result = magnifyingGlass3.handleParticle(particle);
+
+      const inCore = magnifyingGlass3.isInFocalArea(particle);
+      const result = magnifyingGlass3.handleParticle(particle, inCore);
 
       if (result.remove) {
         return false;
       }
 
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false;
+      if (inCore) {
+        if (!particle.inMagnifyingGlass) {
+          particle.inMagnifyingGlass = true;
+          particle.entryTimeInMagnifyingGlass = performance.now();
+        } else {
+          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+          if (timeInMagnifyingGlass >= 1000) {
+            return false;
+          }
         }
       }
     } else if (particle.inMagnifyingGlass) {

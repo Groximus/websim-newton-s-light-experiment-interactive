@@ -6,6 +6,13 @@ export class MagnifyingGlass {
     this.angle = 0;
 
     /**
+     * Radius factor for the small "focal core" area in the center.
+     * All color‑mixing and absorption effects are confined to this area;
+     * outside of it, the glass only redirects particles toward the center.
+     */
+    this.coreRadiusFactor = 0.3;
+
+    /**
      * Array of "recently seen" colors.
      * Each entry is { color: '#RRGGBB' | 'white', timestamp: number }.
      *
@@ -117,13 +124,10 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Test if a particle is currently inside the magnifying glass.
+   * Test if a particle is currently colliding with the magnifying glass.
    *
-   * NOTE:
-   *  - We now always return true whenever the particle is geometrically
-   *    inside the lens. Repeated calls are safe because handleParticle()
-   *    itself only applies color changes when the particle is near the
-   *    focal center region, and otherwise does nothing.
+   * This uses the full outer radius and is used for geometric redirection,
+   * regardless of whether the particle is inside the small focal core.
    */
   checkCollision(particle) {
     const dx = particle.x - this.x;
@@ -134,39 +138,28 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Redirect the particle toward the focal point (geometric part only).
-   * This is called as soon as the particle hits the magnifying glass edge.
-   * Color capture / recombination is handled separately when the particle
-   * reaches the center region of the glass.
+   * Test if a particle is inside the small focal core (where color effects apply).
+   * The core is centered at the focal point (offset X/Y) and scaled with radius.
    */
-  redirectParticle(particle) {
-    // Scale the user-defined offset by the current radius so that the same
-    // slider values feel consistent across glass sizes.
+  isInFocalArea(particle) {
     const sizeRatio = this.radius / 50;
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
 
-    // Compute vector from particle to focal point
-    const targetX = this.x + scaledOffsetX;
-    const targetY = this.y + scaledOffsetY;
-    const dx = targetX - particle.x;
-    const dy = targetY - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+    const cx = this.x + scaledOffsetX;
+    const cy = this.y + scaledOffsetY;
 
-    // Direction toward focal point
-    const dirX = dx / distance;
-    const dirY = dy / distance;
+    const dx = particle.x - cx;
+    const dy = particle.y - cy;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
-    // Redirect particle velocity straight toward focal point,
-    // but keep the same speed so it doesn't suddenly slow down/speed up.
-    particle.velocity.x = dirX * particle.speed;
-    particle.velocity.y = dirY * particle.speed;
+    const coreRadius = this.radius * this.coreRadiusFactor;
+    return distance <= coreRadius;
   }
 
   /**
-   * Main color interaction function:
-   *  - RUNS ONLY when the particle is near the focal center of the glass
-   *    (including user-defined offsets).
+   * Main interaction function:
+   *  - PULLS the particle toward the focal point (simulates focusing).
    *  - RECORDS the particle's color into the recent color list.
    *  - COMPUTES a combined color from all recent colors.
    *  - RECOLORS the particle to that combined color.
@@ -178,9 +171,9 @@ export class MagnifyingGlass {
    *  - { remove: true }  -> caller should delete this particle.
    *  - { remove: false } -> particle stays in the simulation.
    */
-  handleParticle(particle) {
-    // Color logic should only happen when the particle is close to the
-    // focal center of the magnifying glass, not just when it touches the rim.
+  handleParticle(particle, inCore = this.isInFocalArea(particle)) {
+    // --- 1. Pull particle toward focal point (geometric part) ---
+    // This always happens when the glass is hit, even outside the core.
 
     // Scale the user-defined offset by the current radius so that the same
     // slider values feel consistent across glass sizes.
@@ -188,19 +181,40 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
 
-    const centerX = this.x + scaledOffsetX;
-    const centerY = this.y + scaledOffsetY;
+    // Compute vector from particle to focal point
+    const dx = (this.x + scaledOffsetX) - particle.x;
+    const dy = (this.y + scaledOffsetY) - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
-    const dx = centerX - particle.x;
-    const dy = centerY - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    // Direction toward focal point
+    const dirX = dx / distance;
+    const dirY = dy / distance;
 
-    // Only apply color capture / recombination when the particle is
-    // inside a small inner circle around the focal point.
-    const centerRadius = this.radius * 0.2;
-    if (distance > centerRadius) {
+    // Redirect particle velocity straight toward focal point,
+    // but keep the same speed so it doesn't suddenly slow down/speed up.
+    particle.velocity.x = dirX * particle.speed;
+    particle.velocity.y = dirY * particle.speed;
+
+    // If the particle is not inside the small core, only redirect it.
+    if (!inCore) {
       return { remove: false };
     }
+
+    // From this point on, we are inside the focal core and apply color logic.
+
+    // If it has already interacted with this glass and did not
+    // touch any other element since then, don't process again.
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      return { remove: false };
+    }
+
+    // Mark that the last element we touched is the magnifying glass.
+    // As soon as the particle hits something else, script.js sets
+    // touchedOtherElement when another element is processed.
+    particle.touchedOtherElement = false;
+    particle.touchedMagnifyingGlass = true;
+
+    // --- 2. Remember which colors have entered recently (color memory) ---
 
     const timestamp = performance.now();
 
@@ -265,10 +279,7 @@ export class MagnifyingGlass {
      *     current particle is *not* originally a white source particle,
      *     then we let some of these colored particles be absorbed.
      */
-    // Only absorb colored fragments that contributed to white.
-    // If the particle is already white (either 'white' or '#FFFFFF'),
-    // we let it pass so the recombined beam is not eaten by the lens.
-    if (isWhiteLight && particle.color !== 'white' && particle.color !== '#FFFFFF') {
+    if (isWhiteLight && particle.color !== 'white') {
       // Increment a small counter mod 7 so that we only occasionally
       // remove a particle (not every single one).
       this.particleCounter = (this.particleCounter + 1) % 7;
