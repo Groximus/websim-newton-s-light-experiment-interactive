@@ -129,6 +129,18 @@
           <label for="magnifyingGlass3Toggle">Magnifying Glass 3</label>
         </div>
         <div class="element-toggle">
+          <input type="checkbox" id="photoSensorToggle" checked>
+          <label for="photoSensorToggle">Photo Sensor</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="photoSensor2Toggle">
+          <label for="photoSensor2Toggle">Photo Sensor 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="photoSensor3Toggle">
+          <label for="photoSensor3Toggle">Photo Sensor 3</label>
+        </div>
+        <div class="element-toggle">
           <input type="checkbox" id="waterTubeToggle">
           <label for="waterTubeToggle">Water Tube</label>
         </div>
@@ -163,18 +175,6 @@
         <div class="element-toggle">
           <input type="checkbox" id="tintedGlass3Toggle">
           <label for="tintedGlass3Toggle">Tinted Glass 3</label>
-        </div>
-        <div class="element-toggle">
-          <input type="checkbox" id="photoSensorToggle" checked>
-          <label for="photoSensorToggle">Photo Sensor</label>
-        </div>
-        <div class="element-toggle">
-          <input type="checkbox" id="photoSensor2Toggle">
-          <label for="photoSensor2Toggle">Photo Sensor 2</label>
-        </div>
-        <div class="element-toggle">
-          <input type="checkbox" id="photoSensor3Toggle">
-          <label for="photoSensor3Toggle">Photo Sensor 3</label>
         </div>
       </div>
     </div>
@@ -742,6 +742,33 @@
       </div>
     </div>
 
+    <!-- Photo Sensor Controls -->
+    <div id="photoSensorControls" class="popup-controls photo-sensor-controls hidden">
+      <h3>Photo Sensor</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">40</span></label>
+        <input type="range" class="size-slider" min="20" max="150" value="40">
+      </div>
+    </div>
+
+    <!-- Photo Sensor 2 Controls -->
+    <div id="photoSensor2Controls" class="popup-controls photo-sensor-controls hidden">
+      <h3>Photo Sensor 2</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">40</span></label>
+        <input type="range" class="size-slider" min="20" max="150" value="40">
+      </div>
+    </div>
+
+    <!-- Photo Sensor 3 Controls -->
+    <div id="photoSensor3Controls" class="popup-controls photo-sensor-controls hidden">
+      <h3>Photo Sensor 3</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">40</span></label>
+        <input type="range" class="size-slider" min="20" max="150" value="40">
+      </div>
+    </div>
+
     <!-- Water Tube Controls -->
     <div id="waterTubeControls" class="popup-controls water-tube-controls hidden">
       <h3>Water Tube</h3>
@@ -955,57 +982,6 @@
           <option value="#4B0082">Indigo</option>
           <option value="#8B00FF">Violet</option>
         </select>
-      </div>
-    </div>
-
-    <!-- Photo Sensor Controls -->
-    <div id="photoSensorControls" class="popup-controls photo-sensor-controls hidden">
-      <h3>Photo Sensor</h3>
-      <div class="slider-group">
-        <label>Rotation <span class="value">0</span>°</label>
-        <input type="range" class="rotation-slider" min="0" max="720" value="0">
-      </div>
-      <div class="slider-group">
-        <label>Size <span class="value size-value">40</span></label>
-        <input type="range" class="size-slider" min="20" max="200" value="40">
-      </div>
-      <div class="slider-group">
-        <label>Particles inside</label>
-        <input type="text" class="count-field" value="0" readonly>
-      </div>
-    </div>
-
-    <!-- Photo Sensor 2 Controls -->
-    <div id="photoSensor2Controls" class="popup-controls photo-sensor-controls hidden">
-      <h3>Photo Sensor 2</h3>
-      <div class="slider-group">
-        <label>Rotation <span class="value">0</span>°</label>
-        <input type="range" class="rotation-slider" min="0" max="720" value="0">
-      </div>
-      <div class="slider-group">
-        <label>Size <span class="value size-value">40</span></label>
-        <input type="range" class="size-slider" min="20" max="200" value="40">
-      </div>
-      <div class="slider-group">
-        <label>Particles inside</label>
-        <input type="text" class="count-field" value="0" readonly>
-      </div>
-    </div>
-
-    <!-- Photo Sensor 3 Controls -->
-    <div id="photoSensor3Controls" class="popup-controls photo-sensor-controls hidden">
-      <h3>Photo Sensor 3</h3>
-      <div class="slider-group">
-        <label>Rotation <span class="value">0</span>°</label>
-        <input type="range" class="rotation-slider" min="0" max="720" value="0">
-      </div>
-      <div class="slider-group">
-        <label>Size <span class="value size-value">40</span></label>
-        <input type="range" class="size-slider" min="20" max="200" value="40">
-      </div>
-      <div class="slider-group">
-        <label>Particles inside</label>
-        <input type="text" class="count-field" value="0" readonly>
       </div>
     </div>
   </div>

@@ -7,10 +7,10 @@ import { Prism } from './prism.js';
 import { Wall, SegmentedWall, ColoredWall } from './wall.js';
 import { MirrorDome, RectangularMirror, TriangularMirror } from './mirror.js';
 import { MagnifyingGlass } from './magnifyingGlass.js';
+import { PhotoSensor } from './photoSensor.js';
 import { WaterTube } from './waterTube.js';
 import { SpinningCircle } from './spinningCircle.js';
 import { TintedGlass } from './tintedGlass.js';
-import { PhotoSensor } from './photoSensor.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -135,6 +135,13 @@ window.addEventListener('resize', () => {
   magnifyingGlass2.y *= heightRatio;
   magnifyingGlass3.x *= widthRatio;
   magnifyingGlass3.y *= heightRatio;
+
+  photoSensor.x *= widthRatio;
+  photoSensor.y *= heightRatio;
+  photoSensor2.x *= widthRatio;
+  photoSensor2.y *= heightRatio;
+  photoSensor3.x *= widthRatio;
+  photoSensor3.y *= heightRatio;
   
   waterTube.x *= widthRatio;
   waterTube.y *= heightRatio;
@@ -158,13 +165,6 @@ window.addEventListener('resize', () => {
   tintedGlass2.y *= heightRatio;
   tintedGlass3.x *= widthRatio;
   tintedGlass3.y *= heightRatio;
-
-  photoSensor.x *= widthRatio;
-  photoSensor.y *= heightRatio;
-  photoSensor2.x *= widthRatio;
-  photoSensor2.y *= heightRatio;
-  photoSensor3.x *= widthRatio;
-  photoSensor3.y *= heightRatio;
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -212,6 +212,11 @@ coloredWall3.brightness = 0.2;
 const magnifyingGlass = new MagnifyingGlass(canvas.width - 550, canvas.height / 3 - 50);
 const magnifyingGlass2 = new MagnifyingGlass(canvas.width - 450, canvas.height / 3 - 50);
 const magnifyingGlass3 = new MagnifyingGlass(canvas.width - 350, canvas.height / 4 - 50);
+
+const photoSensor = new PhotoSensor(canvas.width - 250, canvas.height / 2, 40);
+const photoSensor2 = new PhotoSensor(canvas.width - 250, canvas.height / 3, 40);
+const photoSensor3 = new PhotoSensor(canvas.width - 250, canvas.height / 4, 40);
+
 const waterTube = new WaterTube(400, canvas.height / 2);
 const waterTube2 = new WaterTube(600, canvas.height / 2);
 const waterTube3 = new WaterTube(800, canvas.height / 2);
@@ -221,9 +226,6 @@ const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4
 const tintedGlass = new TintedGlass(canvas.width - 200, canvas.height / 2);
 const tintedGlass2 = new TintedGlass(canvas.width - 250, canvas.height / 3);
 const tintedGlass3 = new TintedGlass(canvas.width - 300, canvas.height / 4);
-const photoSensor = new PhotoSensor(canvas.width - 350, canvas.height / 2);
-const photoSensor2 = new PhotoSensor(canvas.width - 350, canvas.height / 3);
-const photoSensor3 = new PhotoSensor(canvas.width - 350, canvas.height / 4);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -265,15 +267,15 @@ let isDraggingMagnifyingGlass3 = false;
 let isDraggingWaterTube = false;
 let isDraggingWaterTube2 = false;
 let isDraggingWaterTube3 = false;
+let isDraggingPhotoSensor = false;
+let isDraggingPhotoSensor2 = false;
+let isDraggingPhotoSensor3 = false;
 let isDraggingSpinningCircle = false;
 let isDraggingSpinningCircle2 = false;
 let isDraggingSpinningCircle3 = false;
 let isDraggingTintedGlass = false;
 let isDraggingTintedGlass2 = false;
 let isDraggingTintedGlass3 = false;
-let isDraggingPhotoSensor = false;
-let isDraggingPhotoSensor2 = false;
-let isDraggingPhotoSensor3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -354,6 +356,9 @@ const elementControls = {
   magnifyingGlass: document.querySelector('#magnifyingGlassControls'),
   magnifyingGlass2: document.querySelector('#magnifyingGlass2Controls'),
   magnifyingGlass3: document.querySelector('#magnifyingGlass3Controls'),
+  photoSensor: document.querySelector('#photoSensorControls'),
+  photoSensor2: document.querySelector('#photoSensor2Controls'),
+  photoSensor3: document.querySelector('#photoSensor3Controls'),
   waterTube: document.querySelector('#waterTubeControls'),
   waterTube2: document.querySelector('#waterTube2Controls'),
   waterTube3: document.querySelector('#waterTube3Controls'),
@@ -363,9 +368,6 @@ const elementControls = {
   tintedGlass: document.querySelector('#tintedGlassControls'),
   tintedGlass2: document.querySelector('#tintedGlass2Controls'),
   tintedGlass3: document.querySelector('#tintedGlass3Controls'),
-  photoSensor: document.querySelector('#photoSensorControls'),
-  photoSensor2: document.querySelector('#photoSensor2Controls'),
-  photoSensor3: document.querySelector('#photoSensor3Controls'),
 };
 
 // Initialize sliders
@@ -497,39 +499,6 @@ function initializeControls() {
           const yOffsetLabel = control.querySelector('.y-offset-value');
           if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
         });
-      }
-    }
-  });
-
-  // For photo sensors
-  Object.entries(elementControls).forEach(([key, control]) => {
-    if (key.startsWith('photoSensor')) {
-      const element = key === 'photoSensor' ? photoSensor :
-                     key === 'photoSensor2' ? photoSensor2 : photoSensor3;
-      if (!control) return;
-      const sizeSlider = control.querySelector('.size-slider');
-      const rotationSlider = control.querySelector('.rotation-slider');
-      const countField = control.querySelector('.count-field');
-
-      if (sizeSlider) {
-        sizeSlider.addEventListener('input', (e) => {
-          element.radius = parseInt(e.target.value, 10);
-          const sizeLabel = control.querySelector('.size-value');
-          if (sizeLabel) sizeLabel.textContent = e.target.value;
-        });
-      }
-
-      if (rotationSlider) {
-        rotationSlider.addEventListener('input', (e) => {
-          element.angle = parseFloat(e.target.value);
-          const rotationLabel = control.querySelector('label .value');
-          if (rotationLabel) rotationLabel.textContent = e.target.value;
-        });
-      }
-
-      // Initialize count field if present
-      if (countField) {
-        countField.value = element.currentCount || 0;
       }
     }
   });
@@ -827,6 +796,26 @@ function initializeControls() {
     }
   });
 
+  // Photo sensor controls
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (!control) return;
+    if (key.startsWith('photoSensor')) {
+      const element =
+        key === 'photoSensor' ? photoSensor :
+        key === 'photoSensor2' ? photoSensor2 :
+        photoSensor3;
+
+      const sizeSlider = control.querySelector('.size-slider');
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value, 10);
+          const sizeLabel = control.querySelector('.size-value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+    }
+  });
+
   // For tinted glass
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('tintedGlass')) {
@@ -992,9 +981,6 @@ const toggleVisibility = {
   tintedGlass: document.getElementById('tintedGlassToggle'),
   tintedGlass2: document.getElementById('tintedGlass2Toggle'),
   tintedGlass3: document.getElementById('tintedGlass3Toggle'),
-  photoSensor: document.getElementById('photoSensorToggle'),
-  photoSensor2: document.getElementById('photoSensor2Toggle'),
-  photoSensor3: document.getElementById('photoSensor3Toggle'),
 };
 
 // Add visibility toggle event listeners
@@ -1161,15 +1147,20 @@ function update(currentTime) {
   updateAttachedElement(waterTube);
   updateAttachedElement(waterTube2);
   updateAttachedElement(waterTube3);
-  updateAttachedElement(tintedGlass);
-  updateAttachedElement(tintedGlass2);
-  updateAttachedElement(tintedGlass3);
   updateAttachedElement(photoSensor);
   updateAttachedElement(photoSensor2);
   updateAttachedElement(photoSensor3);
+  updateAttachedElement(tintedGlass);
+  updateAttachedElement(tintedGlass2);
+  updateAttachedElement(tintedGlass3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Reset photo sensor counts each frame
+  photoSensor.currentCount = 0;
+  photoSensor2.currentCount = 0;
+  photoSensor3.currentCount = 0;
   
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
@@ -1191,30 +1182,6 @@ function update(currentTime) {
     // When trails are off, keep the trail canvas clean
     trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
-
-  // Reset and update photo sensor counts based on current particle positions
-  const photoSensors = [
-    { element: photoSensor, visible: elementVisibility.photoSensor, controls: elementControls.photoSensor },
-    { element: photoSensor2, visible: elementVisibility.photoSensor2, controls: elementControls.photoSensor2 },
-    { element: photoSensor3, visible: elementVisibility.photoSensor3, controls: elementControls.photoSensor3 }
-  ];
-
-  photoSensors.forEach(({ element, visible, controls }) => {
-    if (!element) return;
-    element.currentCount = 0;
-    if (!visible) return;
-    particles.forEach((p) => {
-      if (element.containsPoint(p.x, p.y)) {
-        element.currentCount++;
-      }
-    });
-    if (controls) {
-      const countField = controls.querySelector('.count-field');
-      if (countField) {
-        countField.value = element.currentCount;
-      }
-    }
-  });
 
   // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
@@ -1374,6 +1341,16 @@ function update(currentTime) {
     magnifyingGlass3.radius = magnifyingGlassAngleSlider3 ? parseInt(magnifyingGlassAngleSlider3.value) : 50;
     magnifyingGlass3.draw(ctx);
   }
+
+  if (elementVisibility.photoSensor) {
+    photoSensor.draw(ctx);
+  }
+  if (elementVisibility.photoSensor2) {
+    photoSensor2.draw(ctx);
+  }
+  if (elementVisibility.photoSensor3) {
+    photoSensor3.draw(ctx);
+  }
   
   if (elementVisibility.waterTube) {
     waterTube.draw(ctx);
@@ -1409,16 +1386,6 @@ function update(currentTime) {
   
   if (elementVisibility.tintedGlass3) {
     tintedGlass3.draw(ctx);
-  }
-
-  if (elementVisibility.photoSensor) {
-    photoSensor.draw(ctx);
-  }
-  if (elementVisibility.photoSensor2) {
-    photoSensor2.draw(ctx);
-  }
-  if (elementVisibility.photoSensor3) {
-    photoSensor3.draw(ctx);
   }
 
   // Update particles speed from slider
@@ -1928,6 +1895,17 @@ function update(currentTime) {
       }
     }
 
+    // Photo sensor counting (current particles inside)
+    if (elementVisibility.photoSensor && photoSensor.isInside(particle.x, particle.y)) {
+      photoSensor.currentCount += 1;
+    }
+    if (elementVisibility.photoSensor2 && photoSensor2.isInside(particle.x, particle.y)) {
+      photoSensor2.currentCount += 1;
+    }
+    if (elementVisibility.photoSensor3 && photoSensor3.isInside(particle.x, particle.y)) {
+      photoSensor3.currentCount += 1;
+    }
+
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
@@ -2199,6 +2177,27 @@ canvas.addEventListener('mousedown', (e) => {
     magnifyingGlass3.attachedTo = null;  // Detach when starting to drag
   }
 
+  if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor = true;
+    dragOffset.x = point.x - photoSensor.x;
+    dragOffset.y = point.y - photoSensor.y;
+    photoSensor.attachedTo = null;
+  }
+
+  if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor2 = true;
+    dragOffset.x = point.x - photoSensor2.x;
+    dragOffset.y = point.y - photoSensor2.y;
+    photoSensor2.attachedTo = null;
+  }
+
+  if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+    isDraggingPhotoSensor3 = true;
+    dragOffset.x = point.x - photoSensor3.x;
+    dragOffset.y = point.y - photoSensor3.y;
+    photoSensor3.attachedTo = null;
+  }
+
   if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
     isDraggingWaterTube = true;
     dragOffset.x = point.x - waterTube.x;
@@ -2260,27 +2259,6 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.x = point.x - tintedGlass3.x;
     dragOffset.y = point.y - tintedGlass3.y;
     tintedGlass3.attachedTo = null;  // Detach when starting to drag
-  }
-
-  if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
-    isDraggingPhotoSensor = true;
-    dragOffset.x = point.x - photoSensor.x;
-    dragOffset.y = point.y - photoSensor.y;
-    photoSensor.attachedTo = null;
-  }
-
-  if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
-    isDraggingPhotoSensor2 = true;
-    dragOffset.x = point.x - photoSensor2.x;
-    dragOffset.y = point.y - photoSensor2.y;
-    photoSensor2.attachedTo = null;
-  }
-
-  if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
-    isDraggingPhotoSensor3 = true;
-    dragOffset.x = point.x - photoSensor3.x;
-    dragOffset.y = point.y - photoSensor3.y;
-    photoSensor3.attachedTo = null;
   }
   
   updateCursor(point.x, point.y);
@@ -2428,6 +2406,21 @@ canvas.addEventListener('mousemove', (e) => {
     waterTube.x = point.x - dragOffset.x;
     waterTube.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingPhotoSensor) {
+    photoSensor.x = point.x - dragOffset.x;
+    photoSensor.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingPhotoSensor2) {
+    photoSensor2.x = point.x - dragOffset.x;
+    photoSensor2.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingPhotoSensor3) {
+    photoSensor3.x = point.x - dragOffset.x;
+    photoSensor3.y = point.y - dragOffset.y;
+  }
   
   if (isDraggingWaterTube2) {
     waterTube2.x = point.x - dragOffset.x;
@@ -2467,21 +2460,6 @@ canvas.addEventListener('mousemove', (e) => {
   if (isDraggingTintedGlass3) {
     tintedGlass3.x = point.x - dragOffset.x;
     tintedGlass3.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingPhotoSensor) {
-    photoSensor.x = point.x - dragOffset.x;
-    photoSensor.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingPhotoSensor2) {
-    photoSensor2.x = point.x - dragOffset.x;
-    photoSensor2.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingPhotoSensor3) {
-    photoSensor3.x = point.x - dragOffset.x;
-    photoSensor3.y = point.y - dragOffset.y;
   }
   
   // If mouse has moved while button is down, it's a drag
@@ -2564,6 +2542,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
     } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
       showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
+    } else if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+      showControls(photoSensor, elementControls.photoSensor, e);
+    } else if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+      showControls(photoSensor2, elementControls.photoSensor2, e);
+    } else if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+      showControls(photoSensor3, elementControls.photoSensor3, e);
     } else if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
       showControls(waterTube, elementControls.waterTube, e);
     } else if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
@@ -2699,6 +2683,18 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(waterTube); 
     isDraggingWaterTube = false;
   }
+  if (isDraggingPhotoSensor) {
+    checkAttachment(photoSensor);
+    isDraggingPhotoSensor = false;
+  }
+  if (isDraggingPhotoSensor2) {
+    checkAttachment(photoSensor2);
+    isDraggingPhotoSensor2 = false;
+  }
+  if (isDraggingPhotoSensor3) {
+    checkAttachment(photoSensor3);
+    isDraggingPhotoSensor3 = false;
+  }
   if (isDraggingWaterTube2) { 
     checkAttachment(waterTube2); 
     isDraggingWaterTube2 = false;
@@ -2718,30 +2714,6 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingTintedGlass3) { 
     checkAttachment(tintedGlass3); 
     isDraggingTintedGlass3 = false;
-  }
-  if (isDraggingPhotoSensor) { 
-    checkAttachment(photoSensor); 
-    isDraggingPhotoSensor = false;
-  }
-  if (isDraggingPhotoSensor2) { 
-    checkAttachment(photoSensor2); 
-    isDraggingPhotoSensor2 = false;
-  }
-  if (isDraggingPhotoSensor3) { 
-    checkAttachment(photoSensor3); 
-    isDraggingPhotoSensor3 = false;
-  }
-  if (isDraggingPhotoSensor) {
-    checkAttachment(photoSensor);
-    isDraggingPhotoSensor = false;
-  }
-  if (isDraggingPhotoSensor2) {
-    checkAttachment(photoSensor2);
-    isDraggingPhotoSensor2 = false;
-  }
-  if (isDraggingPhotoSensor3) {
-    checkAttachment(photoSensor3);
-    isDraggingPhotoSensor3 = false;
   }
 
   // Reset all dragging states
@@ -2781,9 +2753,6 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingTintedGlass = false;
   isDraggingTintedGlass2 = false;
   isDraggingTintedGlass3 = false;
-  isDraggingPhotoSensor = false;
-  isDraggingPhotoSensor2 = false;
-  isDraggingPhotoSensor3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -2801,10 +2770,10 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingTriangularMirror && !isDraggingTriangularMirror2 && !isDraggingTriangularMirror3 &&
     !isDraggingColoredWall && !isDraggingColoredWall2 && !isDraggingColoredWall3 &&
     !isDraggingMagnifyingGlass && !isDraggingMagnifyingGlass2 && !isDraggingMagnifyingGlass3 &&
+    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3 &&
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
-    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
-    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3
+    !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3
   ) {
     return;
   }
@@ -2955,17 +2924,6 @@ canvas.addEventListener('wheel', (e) => {
   if (isDraggingSpinningCircle3) {
     spinningCircle3.angle += stepRad;
   }
-
-  // Photo sensors: adjust rotation sliders when dragged
-  if (isDraggingPhotoSensor) {
-    adjustSlider('#photoSensorControls .rotation-slider', stepDeg);
-  }
-  if (isDraggingPhotoSensor2) {
-    adjustSlider('#photoSensor2Controls .rotation-slider', stepDeg);
-  }
-  if (isDraggingPhotoSensor3) {
-    adjustSlider('#photoSensor3Controls .rotation-slider', stepDeg);
-  }
 });
 
 // Add event listener for mouse leaving canvas
@@ -3000,15 +2958,15 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingWaterTube = false;
   isDraggingWaterTube2 = false;
   isDraggingWaterTube3 = false;
+  isDraggingPhotoSensor = false;
+  isDraggingPhotoSensor2 = false;
+  isDraggingPhotoSensor3 = false;
   isDraggingSpinningCircle = false;
   isDraggingSpinningCircle2 = false;
   isDraggingSpinningCircle3 = false;
   isDraggingTintedGlass = false;
   isDraggingTintedGlass2 = false;
   isDraggingTintedGlass3 = false;
-  isDraggingPhotoSensor = false;
-  isDraggingPhotoSensor2 = false;
-  isDraggingPhotoSensor3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -3052,15 +3010,15 @@ function updateCursor(x, y) {
   const isWaterTubeHovered = elementVisibility.waterTube && waterTube.containsPoint(x, y);
   const isWaterTube2Hovered = elementVisibility.waterTube2 && waterTube2.containsPoint(x, y);
   const isWaterTube3Hovered = elementVisibility.waterTube3 && waterTube3.containsPoint(x, y);
+  const isPhotoSensorHovered = elementVisibility.photoSensor && photoSensor.containsPoint(x, y);
+  const isPhotoSensor2Hovered = elementVisibility.photoSensor2 && photoSensor2.containsPoint(x, y);
+  const isPhotoSensor3Hovered = elementVisibility.photoSensor3 && photoSensor3.containsPoint(x, y);
   const isSpinningCircleHovered = elementVisibility.spinningCircle && spinningCircle.containsPoint(x, y);
   const isSpinningCircle2Hovered = elementVisibility.spinningCircle2 && spinningCircle2.containsPoint(x, y);
   const isSpinningCircle3Hovered = elementVisibility.spinningCircle3 && spinningCircle3.containsPoint(x, y);
   const isTintedGlassHovered = elementVisibility.tintedGlass && tintedGlass.containsPoint(x, y);
   const isTintedGlass2Hovered = elementVisibility.tintedGlass2 && tintedGlass2.containsPoint(x, y);
   const isTintedGlass3Hovered = elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(x, y);
-  const isPhotoSensorHovered = elementVisibility.photoSensor && photoSensor.containsPoint(x, y);
-  const isPhotoSensor2Hovered = elementVisibility.photoSensor2 && photoSensor2.containsPoint(x, y);
-  const isPhotoSensor3Hovered = elementVisibility.photoSensor3 && photoSensor3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -3073,10 +3031,9 @@ function updateCursor(x, y) {
       isDraggingMagnifyingGlass || isDraggingMagnifyingGlass2 || isDraggingMagnifyingGlass3 ||
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
-      isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
-      isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3) {
+      isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -3379,6 +3336,27 @@ if (isMobile()) {
       dragOffset.y = point.y - magnifyingGlass3.y;
       magnifyingGlass3.attachedTo = null;  // Detach when starting to drag
     }
+
+    if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor = true;
+      dragOffset.x = point.x - photoSensor.x;
+      dragOffset.y = point.y - photoSensor.y;
+      photoSensor.attachedTo = null;
+    }
+
+    if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor2 = true;
+      dragOffset.x = point.x - photoSensor2.x;
+      dragOffset.y = point.y - photoSensor2.y;
+      photoSensor2.attachedTo = null;
+    }
+
+    if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+      isDraggingPhotoSensor3 = true;
+      dragOffset.x = point.x - photoSensor3.x;
+      dragOffset.y = point.y - photoSensor3.y;
+      photoSensor3.attachedTo = null;
+    }
     
     if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
       isDraggingWaterTube = true;
@@ -3441,27 +3419,6 @@ if (isMobile()) {
       dragOffset.x = point.x - tintedGlass3.x;
       dragOffset.y = point.y - tintedGlass3.y;
       tintedGlass3.attachedTo = null;  // Detach when starting to drag
-    }
-
-    if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
-      isDraggingPhotoSensor = true;
-      dragOffset.x = point.x - photoSensor.x;
-      dragOffset.y = point.y - photoSensor.y;
-      photoSensor.attachedTo = null;
-    }
-
-    if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
-      isDraggingPhotoSensor2 = true;
-      dragOffset.x = point.x - photoSensor2.x;
-      dragOffset.y = point.y - photoSensor2.y;
-      photoSensor2.attachedTo = null;
-    }
-
-    if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
-      isDraggingPhotoSensor3 = true;
-      dragOffset.x = point.x - photoSensor3.x;
-      dragOffset.y = point.y - photoSensor3.y;
-      photoSensor3.attachedTo = null;
     }
     
     updateCursor(point.x, point.y);
@@ -3623,6 +3580,21 @@ if (isMobile()) {
       waterTube.x = point.x - dragOffset.x;
       waterTube.y = point.y - dragOffset.y;
     }
+
+    if (isDraggingPhotoSensor) {
+      photoSensor.x = point.x - dragOffset.x;
+      photoSensor.y = point.y - dragOffset.y;
+    }
+
+    if (isDraggingPhotoSensor2) {
+      photoSensor2.x = point.x - dragOffset.x;
+      photoSensor2.y = point.y - dragOffset.y;
+    }
+
+    if (isDraggingPhotoSensor3) {
+      photoSensor3.x = point.x - dragOffset.x;
+      photoSensor3.y = point.y - dragOffset.y;
+    }
     
     if (isDraggingWaterTube2) {
       waterTube2.x = point.x - dragOffset.x;
@@ -3662,21 +3634,6 @@ if (isMobile()) {
     if (isDraggingTintedGlass3) {
       tintedGlass3.x = point.x - dragOffset.x;
       tintedGlass3.y = point.y - dragOffset.y;
-    }
-
-    if (isDraggingPhotoSensor) {
-      photoSensor.x = point.x - dragOffset.x;
-      photoSensor.y = point.y - dragOffset.y;
-    }
-
-    if (isDraggingPhotoSensor2) {
-      photoSensor2.x = point.x - dragOffset.x;
-      photoSensor2.y = point.y - dragOffset.y;
-    }
-
-    if (isDraggingPhotoSensor3) {
-      photoSensor3.x = point.x - dragOffset.x;
-      photoSensor3.y = point.y - dragOffset.y;
     }
     
     updateCursor(point.x, point.y);
@@ -3749,6 +3706,12 @@ if (isMobile()) {
         showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
       } else if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.containsPoint(point.x, point.y)) {
         showControls(magnifyingGlass3, elementControls.magnifyingGlass3, e);
+      } else if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
+        showControls(photoSensor, elementControls.photoSensor, e);
+      } else if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
+        showControls(photoSensor2, elementControls.photoSensor2, e);
+      } else if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
+        showControls(photoSensor3, elementControls.photoSensor3, e);
       } else if (elementVisibility.waterTube && waterTube.containsPoint(point.x, point.y)) {
         showControls(waterTube, elementControls.waterTube, e);
       } else if (elementVisibility.waterTube2 && waterTube2.containsPoint(point.x, point.y)) {
@@ -3767,12 +3730,6 @@ if (isMobile()) {
         showControls(tintedGlass2, elementControls.tintedGlass2, e);
       } else if (elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(point.x, point.y)) {
         showControls(tintedGlass3, elementControls.tintedGlass3, e);
-      } else if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
-        showControls(photoSensor, elementControls.photoSensor, e);
-      } else if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
-        showControls(photoSensor2, elementControls.photoSensor2, e);
-      } else if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
-        showControls(photoSensor3, elementControls.photoSensor3, e);
       } else {
         hideAllControls();
       }
@@ -3809,15 +3766,15 @@ if (isMobile()) {
     isDraggingWaterTube = false;
     isDraggingWaterTube2 = false;
     isDraggingWaterTube3 = false;
+    isDraggingPhotoSensor = false;
+    isDraggingPhotoSensor2 = false;
+    isDraggingPhotoSensor3 = false;
     isDraggingSpinningCircle = false;
     isDraggingSpinningCircle2 = false;
     isDraggingSpinningCircle3 = false;
     isDraggingTintedGlass = false;
     isDraggingTintedGlass2 = false;
     isDraggingTintedGlass3 = false;
-    isDraggingPhotoSensor = false;
-    isDraggingPhotoSensor2 = false;
-    isDraggingPhotoSensor3 = false;
     
     updateCursor(point.x, point.y);
   });

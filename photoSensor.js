@@ -16,29 +16,30 @@ export class PhotoSensor {
     // Outer circle
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(80, 80, 80, 0.6)';
+    ctx.fillStyle = 'rgba(50, 150, 255, 0.15)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.strokeStyle = 'rgba(80, 180, 255, 0.9)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Inner sensor disc
+    // Inner ring
     ctx.beginPath();
-    ctx.arc(0, 0, this.radius * 0.7, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(20, 20, 20, 0.9)';
-    ctx.fill();
+    ctx.arc(0, 0, this.radius * 0.6, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(120, 220, 255, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
     // Count text
-    ctx.fillStyle = 'white';
-    ctx.font = `${Math.max(10, this.radius * 0.4)}px Arial`;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '12px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(this.currentCount || 0), 0, 0);
+    ctx.fillText(this.currentCount.toString(), 0, 0);
 
-    // Socket marker if connections visible
+    // Socket marker
     if (!window.hideConnections) {
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
       ctx.fill();
     }
@@ -54,6 +55,13 @@ export class PhotoSensor {
     const dx = x - this.x;
     const dy = y - this.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    return dist <= this.radius + 10; // small grab buffer
+    return dist <= this.radius + 10;
+  }
+
+  isInside(x, y) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    return dist <= this.radius;
   }
 }
