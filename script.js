@@ -2644,6 +2644,7 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingSegmentedWall && !isDraggingSegmentedWall2 && !isDraggingSegmentedWall3 &&
     !isDraggingTriangularMirror && !isDraggingTriangularMirror2 && !isDraggingTriangularMirror3 &&
     !isDraggingColoredWall && !isDraggingColoredWall2 && !isDraggingColoredWall3 &&
+    !isDraggingMagnifyingGlass && !isDraggingMagnifyingGlass2 && !isDraggingMagnifyingGlass3 &&
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
     !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3
@@ -2774,6 +2775,17 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingTintedGlass3) {
     adjustSlider('#tintedGlass3Controls .rotation-slider', stepDeg);
+  }
+
+  // Magnifying glasses: change size via size slider
+  if (isDraggingMagnifyingGlass) {
+    adjustSlider('#magnifyingGlassControls .size-slider', stepDeg);
+  }
+  if (isDraggingMagnifyingGlass2) {
+    adjustSlider('#magnifyingGlass2Controls .size-slider', stepDeg);
+  }
+  if (isDraggingMagnifyingGlass3) {
+    adjustSlider('#magnifyingGlass3Controls .size-slider', stepDeg);
   }
 
   // Spinning circles: rotate their angle directly (no rotation slider)
