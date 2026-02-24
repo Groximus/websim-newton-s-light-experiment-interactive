@@ -64,6 +64,10 @@ export class MagnifyingGlass {
   }
 
   checkCollision(particle) {
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      return false;
+    }
+
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
 
@@ -73,67 +77,76 @@ export class MagnifyingGlass {
   }
 
   handleParticle(particle) {
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      return { remove: false };
+    }
+
+    particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
     const sizeRatio = this.radius / 50;
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; 
 
-    const centerX = this.x + scaledOffsetX;
-    const centerY = this.y + scaledOffsetY;
-    const dx = centerX - particle.x;
-    const dy = centerY - particle.y;
+    const targetX = this.x + scaledOffsetX;
+    const targetY = this.y + scaledOffsetY;
+
+    const dx = targetX - particle.x;
+    const dy = targetY - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const dirX = dx / distance;
     const dirY = dy / distance;
 
+    // Always redirect particle toward the focal center immediately
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    // Only change colors when particle is close to the center (within 5 pixels)
-    const centerThreshold = 5;
-    if (distance <= centerThreshold) {
-      const timestamp = performance.now();
+    // Only run color mixing / conversion once the particle is near the focal center
+    const centerThreshold = this.radius * 0.15; // small region around the focal point
+    if (distance > centerThreshold) {
+      return { remove: false };
+    }
 
-      if (particle.color === 'white' && !particle.isRefracted) {
-        this.touchedColors = []; 
-        const whiteColors = [
-          '#FF0000', 
-          '#FF7F00', 
-          '#FFFF00', 
-          '#00FF00', 
-          '#0000FF', 
-          '#4B0082', 
-          '#8B00FF'  
-        ];
-        whiteColors.forEach(color => {
-          this.touchedColors.push({ color: color, timestamp: timestamp });
-        });
-      } else {
-        this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+    const timestamp = performance.now();
+
+    if (particle.color === 'white' && !particle.isRefracted) {
+      this.touchedColors = []; 
+      const whiteColors = [
+        '#FF0000', 
+        '#FF7F00', 
+        '#FFFF00', 
+        '#00FF00', 
+        '#0000FF', 
+        '#4B0082', 
+        '#8B00FF'  
+      ];
+      whiteColors.forEach(color => {
+        this.touchedColors.push({ color: color, timestamp: timestamp });
+      });
+    } else {
+      this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+    }
+
+    const recentTime = timestamp - 200;
+    this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
+
+    const combinedColor = this.computeCombinedColor();
+
+    const isWhiteLight = this.isWhiteLight(combinedColor);
+
+    if (isWhiteLight && particle.color !== 'white') {
+      this.particleCounter = (this.particleCounter + 1) % 7;
+      if (this.particleCounter >= 1) {
+        return { remove: true };
       }
+    }
 
-      const recentTime = timestamp - 200;
-      this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
-
-      const combinedColor = this.computeCombinedColor();
-
-      const isWhiteLight = this.isWhiteLight(combinedColor);
-
-      if (isWhiteLight && particle.color !== 'white') {
-        this.particleCounter = (this.particleCounter + 1) % 7;
-        if (this.particleCounter >= 1) {
-          return { remove: true };
-        }
-      }
-
-      particle.color = combinedColor;
-      
-      // Set isRefracted to false if the particle becomes white
-      if (this.isWhiteLight(combinedColor)) {
-        particle.isRefracted = false;
-      }
+    particle.color = combinedColor;
+    
+    // Set isRefracted to false if the particle becomes white
+    if (this.isWhiteLight(combinedColor)) {
+      particle.isRefracted = false;
     }
 
     return { remove: false };
