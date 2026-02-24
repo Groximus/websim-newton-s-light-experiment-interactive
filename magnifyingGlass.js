@@ -88,8 +88,10 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; 
 
-    const dx = (this.x + scaledOffsetX) - particle.x;
-    const dy = (this.y + scaledOffsetY) - particle.y;
+    const centerX = this.x + scaledOffsetX;
+    const centerY = this.y + scaledOffsetY;
+    const dx = centerX - particle.x;
+    const dy = centerY - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const dirX = dx / distance;
@@ -98,17 +100,9 @@ export class MagnifyingGlass {
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    // Only perform color combination when the particle reaches the focal center
-    const centerX = this.x + scaledOffsetX;
-    const centerY = this.y + scaledOffsetY;
-    const centerDx = centerX - particle.x;
-    const centerDy = centerY - particle.y;
-    const centerDistance = Math.sqrt(centerDx * centerDx + centerDy * centerDy);
-
-    // Threshold: small region around the focal point
-    const focalThreshold = this.radius * 0.15;
-
-    if (centerDistance <= focalThreshold) {
+    // Only change colors when particle is close to the center (within 5 pixels)
+    const centerThreshold = 5;
+    if (distance <= centerThreshold) {
       const timestamp = performance.now();
 
       if (particle.color === 'white' && !particle.isRefracted) {
