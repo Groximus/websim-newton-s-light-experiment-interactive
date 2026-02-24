@@ -1070,8 +1070,12 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
   }
 }
 
+let lastUpdateTime = performance.now();
+
 // Update function with null checks
 function update(currentTime) {
+  const deltaTime = currentTime - lastUpdateTime;
+  lastUpdateTime = currentTime;
   Matter.Engine.update(engine);
   
   // Update attached elements
@@ -1115,17 +1119,19 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  // Fade trails over time (classic trail effect)
-  function fadeTrails() {
+  // Fade trails over time so they fully disappear within ~1 second
+  function fadeTrails(dt) {
     trailCtx.save();
     trailCtx.globalCompositeOperation = 'source-over';
-    trailCtx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // slight fade to black
+    // Use time-based alpha so fade is independent of frame rate
+    const alpha = Math.min(1, dt / 1000);
+    trailCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
     trailCtx.restore();
   }
 
   if (trailToggle.checked) {
-    fadeTrails();
+    fadeTrails(deltaTime);
     // Draw trails canvas onto main canvas
     ctx.drawImage(trailCanvas, 0, 0);
   } else {
