@@ -1115,16 +1115,10 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  // Fade trails
+  // Clear trails every frame so the background stays pitch black
   function fadeTrails() {
-    if (!trailToggle.checked) {
-      trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
-      return;
-    }
-    const hq = window.highQualityGraphics;
-    // In high quality mode, trails fade a bit slower for a smoother glow
-    trailCtx.fillStyle = hq ? 'rgba(0, 0, 0, 0.03)' : 'rgba(0, 0, 0, 0.05)';
-    trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+    // Always clear the trail canvas fully; no accumulated fading
+    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
   fadeTrails();
   
