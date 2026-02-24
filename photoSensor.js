@@ -1,10 +1,10 @@
 export class PhotoSensor {
-  constructor(x, y, radius = 40) {
+  constructor(x, y, radius = 60) {
     this.x = x;
     this.y = y;
     this.radius = radius;
     this.angle = 0;
-    this.currentCount = 0;
+    this.particleCount = 0;
     this.attachedTo = null;
   }
 
@@ -13,33 +13,28 @@ export class PhotoSensor {
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
 
-    // Outer circle
+    // Draw outer circle
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(50, 150, 255, 0.15)';
+    ctx.strokeStyle = 'rgba(100, 200, 255, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Draw semi-transparent fill
+    ctx.fillStyle = 'rgba(100, 200, 255, 0.1)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(80, 180, 255, 0.9)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
 
-    // Inner ring
-    ctx.beginPath();
-    ctx.arc(0, 0, this.radius * 0.6, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(120, 220, 255, 0.9)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Count text
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '12px Arial';
+    // Draw particle count text
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.font = '20px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(this.currentCount.toString(), 0, 0);
+    ctx.fillText(this.particleCount.toString(), 0, 0);
 
-    // Socket marker
+    // Draw 'place for socket' if not hidden
     if (!window.hideConnections) {
       ctx.beginPath();
-      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
       ctx.fill();
     }
@@ -51,17 +46,19 @@ export class PhotoSensor {
     return { x: this.x, y: this.y };
   }
 
+  updateParticleCount(particles) {
+    this.particleCount = 0;
+    particles.forEach(particle => {
+      if (this.containsPoint(particle.x, particle.y)) {
+        this.particleCount++;
+      }
+    });
+  }
+
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    return dist <= this.radius + 10;
-  }
-
-  isInside(x, y) {
-    const dx = x - this.x;
-    const dy = y - this.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    return dist <= this.radius;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance <= this.radius;
   }
 }
