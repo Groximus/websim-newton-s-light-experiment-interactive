@@ -1115,15 +1115,23 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  // Clear trails every frame so the background stays pitch black
+  // Fade trails over time (classic trail effect)
   function fadeTrails() {
-    // Always clear the trail canvas fully; no accumulated fading
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'source-over';
+    trailCtx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // slight fade to black
+    trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+    trailCtx.restore();
+  }
+
+  if (trailToggle.checked) {
+    fadeTrails();
+    // Draw trails canvas onto main canvas
+    ctx.drawImage(trailCanvas, 0, 0);
+  } else {
+    // When trails are off, keep the trail canvas clean
     trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
-  fadeTrails();
-  
-  // Draw trails canvas onto main canvas
-  ctx.drawImage(trailCanvas, 0, 0);
 
   // Find relevant control elements
   const angleSlider = document.querySelector('#prismControls .rotation-slider');
