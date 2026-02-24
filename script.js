@@ -1078,6 +1078,8 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 
 let lastUpdateTime = performance.now();
 
+let lastTrailClear = performance.now();
+
 // Update function with null checks
 function update(currentTime) {
   const deltaTime = currentTime - lastUpdateTime;
@@ -1125,32 +1127,29 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  // Fade trails over time using destination-out so pixels are fully erased
-  function fadeTrails(dt) {
-    trailCtx.save();
-    // Erase existing trail alpha instead of painting darker colors
-    trailCtx.globalCompositeOperation = 'destination-out';
-    // Choose fade such that trails are effectively gone within ~1 second
-    const fade = Math.min(1, dt / 250); // stronger fade per frame
-    trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
-    trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
-    trailCtx.restore();
-
-    // After erasing, draw future strokes normally
-    trailCtx.globalCompositeOperation = 'source-over';
-  }
-
   if (trailToggle.checked) {
-    fadeTrails(deltaTime);
+    // Periodically do a complete clear to eliminate staining artifacts
+    if (currentTime - lastTrailClear > 2000) {
+      trailCtx.fillStyle = '#000';
+      trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+      lastTrailClear = currentTime;
+    } else {
+      // Fade trails aggressively
+      trailCtx.save();
+      trailCtx.globalCompositeOperation = 'destination-out';
+      const fade = Math.min(1, deltaTime / 200);
+      trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
+      trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+      trailCtx.restore();
+    }
+    
     // Draw trails canvas onto main canvas
     ctx.drawImage(trailCanvas, 0, 0);
   } else {
     // When trails are off, reset trail canvas to solid black
-    trailCtx.save();
-    trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.fillStyle = '#000';
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
-    trailCtx.restore();
+    lastTrailClear = currentTime;
   }
 
   // Find relevant control elements
