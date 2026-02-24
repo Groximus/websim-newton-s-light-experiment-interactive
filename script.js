@@ -1134,18 +1134,18 @@ function update(currentTime) {
     // Erase existing trail alpha instead of painting darker colors
     trailCtx.globalCompositeOperation = 'destination-out';
     // More aggressive fade for complete erasure within ~1 second
-    const fade = Math.min(1, dt / 125);
+    const fade = Math.min(1, dt / 80);
     trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
     trailCtx.restore();
 
     // Periodically overlay pure black to eliminate any faint residue
     fadeAccumulator += dt;
-    if (fadeAccumulator > 1500) {
+    if (fadeAccumulator > 600) {
       fadeAccumulator = 0;
       trailCtx.save();
       trailCtx.globalCompositeOperation = 'source-over';
-      trailCtx.globalAlpha = 0.03;
+      trailCtx.globalAlpha = 0.08;
       trailCtx.fillStyle = '#000';
       trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
       trailCtx.restore();
