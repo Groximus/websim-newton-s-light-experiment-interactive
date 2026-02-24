@@ -64,10 +64,6 @@ export class MagnifyingGlass {
   }
 
   checkCollision(particle) {
-    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
-      return false;
-    }
-
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
 
@@ -77,11 +73,6 @@ export class MagnifyingGlass {
   }
 
   handleParticle(particle) {
-    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
-      return { remove: false };
-    }
-
-    particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
     const sizeRatio = this.radius / 50;
