@@ -119,9 +119,11 @@ export class MagnifyingGlass {
   /**
    * Test if a particle is currently inside the magnifying glass.
    *
-   * We intentionally always return true whenever the particle is within the
-   * circular area so that the glass can keep updating its color logic while
-   * the particle travels toward and through the center.
+   * NOTE:
+   *  - We now always return true whenever the particle is geometrically
+   *    inside the lens. Repeated calls are safe because handleParticle()
+   *    itself only applies color changes when the particle is near the
+   *    focal center region, and otherwise does nothing.
    */
   checkCollision(particle) {
     const dx = particle.x - this.x;
@@ -138,12 +140,6 @@ export class MagnifyingGlass {
    * reaches the center region of the glass.
    */
   redirectParticle(particle) {
-    // Mark that the last element we touched is the magnifying glass.
-    // As soon as the particle hits something else, script.js resets
-    // touchedOtherElement, allowing the next magnifier interaction.
-    particle.touchedOtherElement = false;
-    particle.touchedMagnifyingGlass = true;
-
     // Scale the user-defined offset by the current radius so that the same
     // slider values feel consistent across glass sizes.
     const sizeRatio = this.radius / 50;

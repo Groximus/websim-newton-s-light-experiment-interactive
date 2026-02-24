@@ -1745,45 +1745,66 @@ function update(currentTime) {
       }
     }
     
-    // Track if this particle is inside any magnifying glass this frame
-    let insideAnyMagnifier = false;
-
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
-      insideAnyMagnifier = true;
+      // Mark that this frame's interaction is with the magnifying glass
+      particle.touchedOtherElement = true;
+      particle.touchedMagnifyingGlass = true;
 
-      // First, geometrically bend the ray toward the focal point
+      // First: geometrically redirect the particle toward the focal point
       magnifyingGlass.redirectParticle(particle);
 
-      // Then, if the particle has reached the inner center region,
-      // handle color capture / recombination there.
+      // Then: apply the color capture / recombination logic,
+      // which only does anything when the particle is near the center.
       const result = magnifyingGlass.handleParticle(particle);
       if (result.remove) {
         return false;
       }
-    }
 
+      // Lifetime bookkeeping for particles inside the lens
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false; // Remove particle after ~1s inside the glass
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
+    }
+    
     if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
-      insideAnyMagnifier = true;
-
-      magnifyingGlass2.redirectParticle(particle);
+      particle.touchedOtherElement = true;
       const result = magnifyingGlass2.handleParticle(particle);
+
       if (result.remove) {
         return false;
       }
-    }
 
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
+        }
+      }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
+    }
+    
     if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
-      insideAnyMagnifier = true;
-
-      magnifyingGlass3.redirectParticle(particle);
+      particle.touchedOtherElement = true;
       const result = magnifyingGlass3.handleParticle(particle);
+
       if (result.remove) {
         return false;
       }
-    }
 
-    // Simple lifetime limit while a particle is trapped in any magnifier
-    if (insideAnyMagnifier) {
       if (!particle.inMagnifyingGlass) {
         particle.inMagnifyingGlass = true;
         particle.entryTimeInMagnifyingGlass = performance.now();
