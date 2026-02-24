@@ -88,22 +88,23 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; 
 
-    const targetX = this.x + scaledOffsetX;
-    const targetY = this.y + scaledOffsetY;
+    // Focal center, including offsets
+    const centerX = this.x + scaledOffsetX;
+    const centerY = this.y + scaledOffsetY;
 
-    const dx = targetX - particle.x;
-    const dy = targetY - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const dx = centerX - particle.x;
+    const dy = centerY - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
+    // Always redirect toward the focal center
     const dirX = dx / distance;
     const dirY = dy / distance;
 
-    // Always redirect particle toward the focal center immediately
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    // Only run color mixing / conversion once the particle is near the focal center
-    const centerThreshold = this.radius * 0.15; // small region around the focal point
+    // Only do color mixing/conversion once the particle reaches the focal center
+    const centerThreshold = 10; // pixels around the focal point
     if (distance > centerThreshold) {
       return { remove: false };
     }
