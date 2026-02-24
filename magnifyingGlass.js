@@ -158,22 +158,18 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Main interaction function:
-   *  - PULLS the particle toward the focal point (simulates focusing).
-   *  - RECORDS the particle's color into the recent color list.
-   *  - COMPUTES a combined color from all recent colors.
-   *  - RECOLORS the particle to that combined color.
-   *  - When enough different colors pass through (full spectrum),
-   *    the magnifying glass emits white light and starts absorbing
-   *    some of the decomposed colored particles.
+   * Main interaction function (only called when the particle is inside
+   * the small focal core area of the magnifying glass):
+   *  - pulls the particle toward the focal point (focusing),
+   *  - records its color in the recent-color memory,
+   *  - computes the combined color and recolors the particle.
    *
    * Returns:
    *  - { remove: true }  -> caller should delete this particle.
    *  - { remove: false } -> particle stays in the simulation.
    */
-  handleParticle(particle, inCore = this.isInFocalArea(particle)) {
+  handleParticle(particle) {
     // --- 1. Pull particle toward focal point (geometric part) ---
-    // This always happens when the glass is hit, even outside the core.
 
     // Scale the user-defined offset by the current radius so that the same
     // slider values feel consistent across glass sizes.
@@ -194,11 +190,6 @@ export class MagnifyingGlass {
     // but keep the same speed so it doesn't suddenly slow down/speed up.
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
-
-    // If the particle is not inside the small core, only redirect it.
-    if (!inCore) {
-      return { remove: false };
-    }
 
     // From this point on, we are inside the focal core and apply color logic.
 

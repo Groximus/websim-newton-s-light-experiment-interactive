@@ -1339,6 +1339,11 @@ function update(currentTime) {
   particles = particles.filter(particle => {
     particle.update();
     particle.speed = newSpeed;
+
+    // Track whether this particle touched the focal core of any magnifying glass
+    // during this frame. We use this to avoid resetting its "inMagnifyingGlass"
+    // state while it is still inside a core.
+    let inMagnifierCoreThisFrame = false;
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
       particle.touchedOtherElement = true;
@@ -1745,60 +1750,46 @@ function update(currentTime) {
       }
     }
     
-    if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.isInFocalArea(particle)) {
       particle.touchedOtherElement = true;
+      inMagnifierCoreThisFrame = true;
 
-      // Determine if the particle is inside the small focal core of the glass.
-      const inCore = magnifyingGlass.isInFocalArea(particle);
-
-      // Handle redirection for the whole glass, but color logic only in the core.
-      const result = magnifyingGlass.handleParticle(particle, inCore);
+      const result = magnifyingGlass.handleParticle(particle);
 
       if (result.remove) {
         return false; // Remove the particle
       }
 
-      // Time‑based removal only applies while inside the focal core.
-      if (inCore) {
-        if (!particle.inMagnifyingGlass) {
-          particle.inMagnifyingGlass = true;
-          particle.entryTimeInMagnifyingGlass = performance.now();
-        } else {
-          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-          if (timeInMagnifyingGlass >= 1000) {
-            return false; // Remove particle
-          }
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false; // Remove particle after 1s in core
         }
       }
-    } else if (particle.inMagnifyingGlass) {
-      particle.inMagnifyingGlass = false;
-      particle.entryTimeInMagnifyingGlass = null;
     }
     
-    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.isInFocalArea(particle)) {
       particle.touchedOtherElement = true;
+      inMagnifierCoreThisFrame = true;
 
-      const inCore = magnifyingGlass2.isInFocalArea(particle);
-      const result = magnifyingGlass2.handleParticle(particle, inCore);
+      const result = magnifyingGlass2.handleParticle(particle);
 
       if (result.remove) {
         return false;
       }
 
-      if (inCore) {
-        if (!particle.inMagnifyingGlass) {
-          particle.inMagnifyingGlass = true;
-          particle.entryTimeInMagnifyingGlass = performance.now();
-        } else {
-          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-          if (timeInMagnifyingGlass >= 1000) {
-            return false;
-          }
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
         }
       }
-    } else if (particle.inMagnifyingGlass) {
-      particle.inMagnifyingGlass = false;
-      particle.entryTimeInMagnifyingGlass = null;
     }
     
     if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
