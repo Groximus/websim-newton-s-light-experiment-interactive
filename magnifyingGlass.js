@@ -140,12 +140,9 @@ export class MagnifyingGlass {
   /**
    * Main interaction function:
    *  - PULLS the particle toward the focal point (simulates focusing).
-   *  - RECORDS the particle's color into the recent color list.
-   *  - COMPUTES a combined color from all recent colors.
-   *  - RECOLORS the particle to that combined color.
-   *  - When enough different colors pass through (full spectrum),
-   *    the magnifying glass emits white light and starts absorbing
-   *    some of the decomposed colored particles.
+   *  - When the particle reaches the focal center (including offsets),
+   *    then it RECORDS the particle's color, COMPUTES a combined color,
+   *    and optionally absorbs or recolors the particle.
    *
    * Returns:
    *  - { remove: true }  -> caller should delete this particle.
@@ -172,10 +169,14 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
 
+    // Focal point position (center of magnifying glass + offset)
+    const focalX = this.x + scaledOffsetX;
+    const focalY = this.y + scaledOffsetY;
+
     // Compute vector from particle to focal point
-    const dx = (this.x + scaledOffsetX) - particle.x;
-    const dy = (this.y + scaledOffsetY) - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const dx = focalX - particle.x;
+    const dy = focalY - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
     // Direction toward focal point
     const dirX = dx / distance;
@@ -185,6 +186,14 @@ export class MagnifyingGlass {
     // but keep the same speed so it doesn't suddenly slow down/speed up.
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
+
+    // Only perform color capture / recombination when the particle is
+    // very close to the focal center (not just when it first touches the glass).
+    const captureRadius = Math.max(12, this.radius * 0.18);
+    if (distance > captureRadius) {
+      // Still traveling toward the center; do not modify its color yet.
+      return { remove: false };
+    }
 
     // --- 2. Remember which colors have entered recently (color memory) ---
 
