@@ -117,19 +117,13 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Test if a particle is currently colliding with the magnifying glass.
+   * Test if a particle is currently inside the magnifying glass.
    *
-   * Important rule:
-   *   - If the particle has already touched this magnifying glass and has not
-   *     touched any *other* element afterwards, we ignore the collision.
-   *     This avoids the particle repeatedly triggering handleParticle()
-   *     while it sits inside the lens.
+   * We intentionally always return true whenever the particle is within the
+   * circular area so that the glass can keep updating its color logic while
+   * the particle travels toward and through the center.
    */
   checkCollision(particle) {
-    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
-      return false;
-    }
-
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
