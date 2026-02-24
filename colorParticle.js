@@ -60,11 +60,11 @@ export class ColorParticle {
       const c = (this.color || '').toUpperCase();
       // Make orange appear more reddish
       if (c === '#FF7F00') {
-        displayColor = '#FF5A00';
+        displayColor = '#FF3000';
       }
       // Make indigo look more between blue and violet (more bluish than violet)
       if (c === '#4B0082') {
-        displayColor = '#3A00A8';
+        displayColor = '#1A00D0';
       }
 
       ctx.fillStyle = displayColor;
