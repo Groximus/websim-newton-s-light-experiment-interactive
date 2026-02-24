@@ -98,45 +98,57 @@ export class MagnifyingGlass {
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    const timestamp = performance.now();
+    // Only perform color combination when the particle reaches the focal center
+    const centerX = this.x + scaledOffsetX;
+    const centerY = this.y + scaledOffsetY;
+    const centerDx = centerX - particle.x;
+    const centerDy = centerY - particle.y;
+    const centerDistance = Math.sqrt(centerDx * centerDx + centerDy * centerDy);
 
-    if (particle.color === 'white' && !particle.isRefracted) {
-      this.touchedColors = []; 
-      const whiteColors = [
-        '#FF0000', 
-        '#FF7F00', 
-        '#FFFF00', 
-        '#00FF00', 
-        '#0000FF', 
-        '#4B0082', 
-        '#8B00FF'  
-      ];
-      whiteColors.forEach(color => {
-        this.touchedColors.push({ color: color, timestamp: timestamp });
-      });
-    } else {
-      this.touchedColors.push({ color: particle.color, timestamp: timestamp });
-    }
+    // Threshold: small region around the focal point
+    const focalThreshold = this.radius * 0.15;
 
-    const recentTime = timestamp - 200;
-    this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
+    if (centerDistance <= focalThreshold) {
+      const timestamp = performance.now();
 
-    const combinedColor = this.computeCombinedColor();
-
-    const isWhiteLight = this.isWhiteLight(combinedColor);
-
-    if (isWhiteLight && particle.color !== 'white') {
-      this.particleCounter = (this.particleCounter + 1) % 7;
-      if (this.particleCounter >= 1) {
-        return { remove: true };
+      if (particle.color === 'white' && !particle.isRefracted) {
+        this.touchedColors = []; 
+        const whiteColors = [
+          '#FF0000', 
+          '#FF7F00', 
+          '#FFFF00', 
+          '#00FF00', 
+          '#0000FF', 
+          '#4B0082', 
+          '#8B00FF'  
+        ];
+        whiteColors.forEach(color => {
+          this.touchedColors.push({ color: color, timestamp: timestamp });
+        });
+      } else {
+        this.touchedColors.push({ color: particle.color, timestamp: timestamp });
       }
-    }
 
-    particle.color = combinedColor;
-    
-    // Set isRefracted to false if the particle becomes white
-    if (this.isWhiteLight(combinedColor)) {
-      particle.isRefracted = false;
+      const recentTime = timestamp - 200;
+      this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
+
+      const combinedColor = this.computeCombinedColor();
+
+      const isWhiteLight = this.isWhiteLight(combinedColor);
+
+      if (isWhiteLight && particle.color !== 'white') {
+        this.particleCounter = (this.particleCounter + 1) % 7;
+        if (this.particleCounter >= 1) {
+          return { remove: true };
+        }
+      }
+
+      particle.color = combinedColor;
+      
+      // Set isRefracted to false if the particle becomes white
+      if (this.isWhiteLight(combinedColor)) {
+        particle.isRefracted = false;
+      }
     }
 
     return { remove: false };
