@@ -103,7 +103,8 @@ export class TintedGlass {
     const maxDiff = 320; // ~range 400–720 nm
     const diff = Math.min(maxDiff, Math.abs(glassWavelength - particleWavelength));
     const similarity = 1 - diff / maxDiff;      // 1 when identical, ~0 for far apart
-    const passChance = similarity * similarity; // strong preference for close colors
+    // Make the curve steeper so only very close wavelengths pass often
+    const passChance = Math.pow(similarity, 3); // stronger preference for very close colors
 
     if (Math.random() < passChance) {
       // Particle passes and is "painted" to the glass color
