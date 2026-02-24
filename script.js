@@ -1760,15 +1760,32 @@ function update(currentTime) {
         return false;
       }
 
-      // Lifetime bookkeeping for particles inside the lens
-      if (!particle.inMagnifyingGlass) {
-        particle.inMagnifyingGlass = true;
-        particle.entryTimeInMagnifyingGlass = performance.now();
-      } else {
-        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-        if (timeInMagnifyingGlass >= 1000) {
-          return false; // Remove particle after ~1s inside the glass
+      // Lifetime bookkeeping ONLY for particles that are actually near the focal center
+      const sizeRatio = magnifyingGlass.radius / 50;
+      const scaledOffsetX = magnifyingGlass.offsetX * sizeRatio;
+      const scaledOffsetY = -magnifyingGlass.offsetY * sizeRatio; // Y inverted like in the lens code
+
+      const centerX = magnifyingGlass.x + scaledOffsetX;
+      const centerY = magnifyingGlass.y + scaledOffsetY;
+      const dxCenter = centerX - particle.x;
+      const dyCenter = centerY - particle.y;
+      const distToCenter = Math.sqrt(dxCenter * dxCenter + dyCenter * dyCenter);
+      const centerRadius = magnifyingGlass.radius * 0.2;
+
+      if (distToCenter <= centerRadius) {
+        if (!particle.inMagnifyingGlass) {
+          particle.inMagnifyingGlass = true;
+          particle.entryTimeInMagnifyingGlass = performance.now();
+        } else {
+          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+          if (timeInMagnifyingGlass >= 1000) {
+            return false; // Remove particle after ~1s inside the focal center
+          }
         }
+      } else if (particle.inMagnifyingGlass) {
+        // Particle moved away from the focal center: reset lens lifetime tracking
+        particle.inMagnifyingGlass = false;
+        particle.entryTimeInMagnifyingGlass = null;
       }
     } else if (particle.inMagnifyingGlass) {
       particle.inMagnifyingGlass = false;

@@ -265,7 +265,10 @@ export class MagnifyingGlass {
      *     current particle is *not* originally a white source particle,
      *     then we let some of these colored particles be absorbed.
      */
-    if (isWhiteLight && particle.color !== 'white') {
+    // Only absorb colored fragments that contributed to white.
+    // If the particle is already white (either 'white' or '#FFFFFF'),
+    // we let it pass so the recombined beam is not eaten by the lens.
+    if (isWhiteLight && particle.color !== 'white' && particle.color !== '#FFFFFF') {
       // Increment a small counter mod 7 so that we only occasionally
       // remove a particle (not every single one).
       this.particleCounter = (this.particleCounter + 1) % 7;
