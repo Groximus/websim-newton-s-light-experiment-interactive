@@ -138,30 +138,17 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Main interaction function:
-   *  - PULLS the particle toward the focal point (simulates focusing).
-   *  - When the particle reaches the focal center (including offsets),
-   *    then it RECORDS the particle's color, COMPUTES a combined color,
-   *    and optionally absorbs or recolors the particle.
-   *
-   * Returns:
-   *  - { remove: true }  -> caller should delete this particle.
-   *  - { remove: false } -> particle stays in the simulation.
+   * Redirect the particle toward the focal point (geometric part only).
+   * This is called as soon as the particle hits the magnifying glass edge.
+   * Color capture / recombination is handled separately when the particle
+   * reaches the center region of the glass.
    */
-  handleParticle(particle) {
-    // If it has already interacted with this glass and did not
-    // touch any other element since then, don't process again.
-    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
-      return { remove: false };
-    }
-
+  redirectParticle(particle) {
     // Mark that the last element we touched is the magnifying glass.
     // As soon as the particle hits something else, script.js resets
     // touchedOtherElement, allowing the next magnifier interaction.
     particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
-
-    // --- 1. Pull particle toward focal point (geometric part) ---
 
     // Scale the user-defined offset by the current radius so that the same
     // slider values feel consistent across glass sizes.
@@ -169,13 +156,11 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
 
-    // Focal point position (center of magnifying glass + offset)
-    const focalX = this.x + scaledOffsetX;
-    const focalY = this.y + scaledOffsetY;
-
     // Compute vector from particle to focal point
-    const dx = focalX - particle.x;
-    const dy = focalY - particle.y;
+    const targetX = this.x + scaledOffsetX;
+    const targetY = this.y + scaledOffsetY;
+    const dx = targetX - particle.x;
+    const dy = targetY - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
     // Direction toward focal point
@@ -186,16 +171,46 @@ export class MagnifyingGlass {
     // but keep the same speed so it doesn't suddenly slow down/speed up.
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
+  }
 
-    // Only perform color capture / recombination when the particle is
-    // very close to the focal center (not just when it first touches the glass).
-    const captureRadius = Math.max(12, this.radius * 0.18);
-    if (distance > captureRadius) {
-      // Still traveling toward the center; do not modify its color yet.
+  /**
+   * Main color interaction function:
+   *  - RUNS ONLY when the particle is near the focal center of the glass
+   *    (including user-defined offsets).
+   *  - RECORDS the particle's color into the recent color list.
+   *  - COMPUTES a combined color from all recent colors.
+   *  - RECOLORS the particle to that combined color.
+   *  - When enough different colors pass through (full spectrum),
+   *    the magnifying glass emits white light and starts absorbing
+   *    some of the decomposed colored particles.
+   *
+   * Returns:
+   *  - { remove: true }  -> caller should delete this particle.
+   *  - { remove: false } -> particle stays in the simulation.
+   */
+  handleParticle(particle) {
+    // Color logic should only happen when the particle is close to the
+    // focal center of the magnifying glass, not just when it touches the rim.
+
+    // Scale the user-defined offset by the current radius so that the same
+    // slider values feel consistent across glass sizes.
+    const sizeRatio = this.radius / 50;
+    const scaledOffsetX = this.offsetX * sizeRatio;
+    const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
+
+    const centerX = this.x + scaledOffsetX;
+    const centerY = this.y + scaledOffsetY;
+
+    const dx = centerX - particle.x;
+    const dy = centerY - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    // Only apply color capture / recombination when the particle is
+    // inside a small inner circle around the focal point.
+    const centerRadius = this.radius * 0.2;
+    if (distance > centerRadius) {
       return { remove: false };
     }
-
-    // --- 2. Remember which colors have entered recently (color memory) ---
 
     const timestamp = performance.now();
 

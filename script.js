@@ -1747,11 +1747,8 @@ function update(currentTime) {
     
     if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-      const result = magnifyingGlass.handleParticle(particle);
-
-      if (result.remove) {
-        return false; // Remove the particle
-      }
+      // On rim hit: only redirect toward focal center, no color recombination yet
+      magnifyingGlass.redirectParticle(particle);
 
       if (!particle.inMagnifyingGlass) {
         particle.inMagnifyingGlass = true;
