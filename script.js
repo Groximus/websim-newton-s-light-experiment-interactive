@@ -43,6 +43,12 @@ function resizeCanvas() {
     if (trailCanvas) {
       trailCanvas.width = newWidth;
       trailCanvas.height = newHeight;
+      // Ensure trail canvas starts as solid black (no residual transparency)
+      trailCtx.save();
+      trailCtx.globalCompositeOperation = 'source-over';
+      trailCtx.fillStyle = '#000';
+      trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+      trailCtx.restore();
     }
   }
 }
@@ -1119,15 +1125,19 @@ function update(currentTime) {
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
-  // Fade trails over time so they fully disappear within ~1 second
+  // Fade trails over time using destination-out so pixels are fully erased
   function fadeTrails(dt) {
     trailCtx.save();
-    trailCtx.globalCompositeOperation = 'source-over';
-    // Use time-based alpha so fade is independent of frame rate
-    const alpha = Math.min(1, dt / 1000);
-    trailCtx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+    // Erase existing trail alpha instead of painting darker colors
+    trailCtx.globalCompositeOperation = 'destination-out';
+    // Choose fade such that trails are effectively gone within ~1 second
+    const fade = Math.min(1, dt / 250); // stronger fade per frame
+    trailCtx.fillStyle = `rgba(0, 0, 0, ${fade})`;
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
     trailCtx.restore();
+
+    // After erasing, draw future strokes normally
+    trailCtx.globalCompositeOperation = 'source-over';
   }
 
   if (trailToggle.checked) {
@@ -1135,8 +1145,12 @@ function update(currentTime) {
     // Draw trails canvas onto main canvas
     ctx.drawImage(trailCanvas, 0, 0);
   } else {
-    // When trails are off, keep the trail canvas clean
-    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+    // When trails are off, reset trail canvas to solid black
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'source-over';
+    trailCtx.fillStyle = '#000';
+    trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+    trailCtx.restore();
   }
 
   // Find relevant control elements
