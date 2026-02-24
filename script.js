@@ -1278,6 +1278,9 @@ function update(currentTime) {
   }
   
   if (elementVisibility.magnifyingGlass) {
+    // The size slider directly changes the radius of the lens, which in turn:
+    //  - changes the physical grab/collision size,
+    //  - scales the internal focal offset used in handleParticle().
     magnifyingGlass.radius = magnifyingGlassAngleSlider ? parseInt(magnifyingGlassAngleSlider.value) : 50;
     magnifyingGlass.draw(ctx);
   }
@@ -1339,11 +1342,6 @@ function update(currentTime) {
   particles = particles.filter(particle => {
     particle.update();
     particle.speed = newSpeed;
-
-    // Track whether this particle touched the focal core of any magnifying glass
-    // during this frame. We use this to avoid resetting its "inMagnifyingGlass"
-    // state while it is still inside a core.
-    let inMagnifierCoreThisFrame = false;
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
       particle.touchedOtherElement = true;
@@ -1750,31 +1748,48 @@ function update(currentTime) {
       }
     }
     
-    if (elementVisibility.magnifyingGlass && magnifyingGlass.isInFocalArea(particle)) {
+    // --- Magnifying Glass 1 interaction ---
+    // When a particle enters the magnifying glass:
+    //  - checkCollision() filters out repeated hits while it sits inside,
+    //  - handleParticle() pulls the particle toward the internal focal point,
+    //    records its color into the glass's "recent colors" memory,
+    //    computes a combined color (or recombined white) and recolors it,
+    //    and may request removal when the glass is emitting clean white light.
+    if (elementVisibility.magnifyingGlass && magnifyingGlass.checkCollision(particle)) {
+      // Mark that this particle just touched *some* element;
+      // MagnifyingGlass uses touchedOtherElement to avoid re-processing
+      // the same particle frame after frame while it is still inside.
       particle.touchedOtherElement = true;
-      inMagnifierCoreThisFrame = true;
-
       const result = magnifyingGlass.handleParticle(particle);
 
+      // If the magnifying glass decides this fragment has been "absorbed"
+      // after contributing to white light, it asks us to remove it.
       if (result.remove) {
         return false; // Remove the particle
       }
 
+      // These flags are used purely for timing / lifetime inside the glass.
       if (!particle.inMagnifyingGlass) {
         particle.inMagnifyingGlass = true;
         particle.entryTimeInMagnifyingGlass = performance.now();
       } else {
         const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
         if (timeInMagnifyingGlass >= 1000) {
-          return false; // Remove particle after 1s in core
+          return false; // Remove particle after staying too long in the lens
         }
       }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
     }
     
-    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.isInFocalArea(particle)) {
+    // --- Magnifying Glass 2 interaction (same behavior as 1) ---
+    // This instance has its own focal offsets but shares the same particle flags:
+    //  - touchedMagnifyingGlass (set inside handleParticle),
+    //  - touchedOtherElement     (set here),
+    //  - inMagnifyingGlass / entryTimeInMagnifyingGlass (lifetime inside).
+    if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-      inMagnifierCoreThisFrame = true;
-
       const result = magnifyingGlass2.handleParticle(particle);
 
       if (result.remove) {
@@ -1790,27 +1805,32 @@ function update(currentTime) {
           return false;
         }
       }
+    } else if (particle.inMagnifyingGlass) {
+      particle.inMagnifyingGlass = false;
+      particle.entryTimeInMagnifyingGlass = null;
     }
     
+    // --- Magnifying Glass 3 interaction (same logic again) ---
+    // All three magnifiers share the same conceptual model:
+    //  - concentrate particles toward a focal point,
+    //  - blend the colors they "absorb" over a short time window,
+    //  - output recombined or averaged color back into the scene,
+    //  - optionally clean up extra decomposed fragments.
     if (elementVisibility.magnifyingGlass3 && magnifyingGlass3.checkCollision(particle)) {
       particle.touchedOtherElement = true;
-
-      const inCore = magnifyingGlass3.isInFocalArea(particle);
-      const result = magnifyingGlass3.handleParticle(particle, inCore);
+      const result = magnifyingGlass3.handleParticle(particle);
 
       if (result.remove) {
         return false;
       }
 
-      if (inCore) {
-        if (!particle.inMagnifyingGlass) {
-          particle.inMagnifyingGlass = true;
-          particle.entryTimeInMagnifyingGlass = performance.now();
-        } else {
-          const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
-          if (timeInMagnifyingGlass >= 1000) {
-            return false;
-          }
+      if (!particle.inMagnifyingGlass) {
+        particle.inMagnifyingGlass = true;
+        particle.entryTimeInMagnifyingGlass = performance.now();
+      } else {
+        const timeInMagnifyingGlass = performance.now() - particle.entryTimeInMagnifyingGlass;
+        if (timeInMagnifyingGlass >= 1000) {
+          return false;
         }
       }
     } else if (particle.inMagnifyingGlass) {
@@ -2096,6 +2116,8 @@ canvas.addEventListener('mousedown', (e) => {
     isDraggingMagnifyingGlass = true;
     dragOffset.x = point.x - magnifyingGlass.x;
     dragOffset.y = point.y - magnifyingGlass.y;
+    // When you grab the magnifying glass, detach it from any spinning-circle socket
+    // so the lens can be freely repositioned before it starts recombining colors again.
     magnifyingGlass.attachedTo = null;  // Detach when starting to drag
   }
 
@@ -2437,6 +2459,9 @@ canvas.addEventListener('mouseup', (e) => {
     } else if (elementVisibility.coloredWall3 && coloredWall3.containsPoint(point.x, point.y)) {
       showControls(coloredWall3, elementControls.coloredWall3, e);
     } else if (elementVisibility.magnifyingGlass && magnifyingGlass.containsPoint(point.x, point.y)) {
+      // Opening the magnifying glass controls not only lets you change size/offset,
+      // but also flips controlsVisible inside the glass so it can draw the focal marker
+      // (the small target circle where particles are pulled and colors are combined).
       showControls(magnifyingGlass, elementControls.magnifyingGlass, e);
     } else if (elementVisibility.magnifyingGlass2 && magnifyingGlass2.containsPoint(point.x, point.y)) {
       showControls(magnifyingGlass2, elementControls.magnifyingGlass2, e);
@@ -2785,6 +2810,8 @@ canvas.addEventListener('wheel', (e) => {
   }
 
   // Magnifying glasses: change size via size slider
+  // Mouse wheel + drag over a magnifying glass changes its size,
+  // which also scales the focal offset inside MagnifyingGlass.handleParticle().
   if (isDraggingMagnifyingGlass) {
     adjustSlider('#magnifyingGlassControls .size-slider', stepDeg);
   }

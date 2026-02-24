@@ -16,6 +16,25 @@ export class ColorParticle {
     this.fadeStartTime = 0;
     this.opacity = 1;
     this.setZIndex(color);
+
+    /**
+     * These flags are used by MagnifyingGlass and the main update loop to
+     * coordinate color mixing and avoid double-processing:
+     *
+     *  - inMagnifyingGlass / entryTimeInMagnifyingGlass:
+     *      track how long a particle has been sitting inside a lens so we
+     *      can optionally delete it after a short stay.
+     *
+     *  - touchedMagnifyingGlass:
+     *      set by MagnifyingGlass.handleParticle() to mark that this particle
+     *      has just been processed by a lens. checkCollision() uses this to
+     *      ignore repeated collisions until the particle hits something else.
+     *
+     *  - touchedOtherElement:
+     *      set in script.js whenever the particle interacts with any other
+     *      optical element. As soon as this flips to true, the next time the
+     *      particle passes a magnifying glass it is allowed to be processed again.
+     */
     this.inMagnifyingGlass = false;
     this.entryTimeInMagnifyingGlass = null;
     this.touchedMagnifyingGlass = false;

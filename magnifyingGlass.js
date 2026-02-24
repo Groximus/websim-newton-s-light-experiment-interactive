@@ -6,13 +6,6 @@ export class MagnifyingGlass {
     this.angle = 0;
 
     /**
-     * Radius factor for the small "focal core" area in the center.
-     * All color‑mixing and absorption effects are confined to this area;
-     * outside of it, the glass only redirects particles toward the center.
-     */
-    this.coreRadiusFactor = 0.3;
-
-    /**
      * Array of "recently seen" colors.
      * Each entry is { color: '#RRGGBB' | 'white', timestamp: number }.
      *
@@ -126,10 +119,17 @@ export class MagnifyingGlass {
   /**
    * Test if a particle is currently colliding with the magnifying glass.
    *
-   * This uses the full outer radius and is used for geometric redirection,
-   * regardless of whether the particle is inside the small focal core.
+   * Important rule:
+   *   - If the particle has already touched this magnifying glass and has not
+   *     touched any *other* element afterwards, we ignore the collision.
+   *     This avoids the particle repeatedly triggering handleParticle()
+   *     while it sits inside the lens.
    */
   checkCollision(particle) {
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      return false;
+    }
+
     const dx = particle.x - this.x;
     const dy = particle.y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -138,37 +138,32 @@ export class MagnifyingGlass {
   }
 
   /**
-   * Test if a particle is inside the small focal core (where color effects apply).
-   * The core is centered at the focal point (offset X/Y) and scaled with radius.
-   */
-  isInFocalArea(particle) {
-    const sizeRatio = this.radius / 50;
-    const scaledOffsetX = this.offsetX * sizeRatio;
-    const scaledOffsetY = -this.offsetY * sizeRatio; // Y inverted for UI
-
-    const cx = this.x + scaledOffsetX;
-    const cy = this.y + scaledOffsetY;
-
-    const dx = particle.x - cx;
-    const dy = particle.y - cy;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    const coreRadius = this.radius * this.coreRadiusFactor;
-    return distance <= coreRadius;
-  }
-
-  /**
-   * Main interaction function (only called when the particle is inside
-   * the small focal core area of the magnifying glass):
-   *  - pulls the particle toward the focal point (focusing),
-   *  - records its color in the recent-color memory,
-   *  - computes the combined color and recolors the particle.
+   * Main interaction function:
+   *  - PULLS the particle toward the focal point (simulates focusing).
+   *  - RECORDS the particle's color into the recent color list.
+   *  - COMPUTES a combined color from all recent colors.
+   *  - RECOLORS the particle to that combined color.
+   *  - When enough different colors pass through (full spectrum),
+   *    the magnifying glass emits white light and starts absorbing
+   *    some of the decomposed colored particles.
    *
    * Returns:
    *  - { remove: true }  -> caller should delete this particle.
    *  - { remove: false } -> particle stays in the simulation.
    */
   handleParticle(particle) {
+    // If it has already interacted with this glass and did not
+    // touch any other element since then, don't process again.
+    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      return { remove: false };
+    }
+
+    // Mark that the last element we touched is the magnifying glass.
+    // As soon as the particle hits something else, script.js resets
+    // touchedOtherElement, allowing the next magnifier interaction.
+    particle.touchedOtherElement = false;
+    particle.touchedMagnifyingGlass = true;
+
     // --- 1. Pull particle toward focal point (geometric part) ---
 
     // Scale the user-defined offset by the current radius so that the same
@@ -180,7 +175,7 @@ export class MagnifyingGlass {
     // Compute vector from particle to focal point
     const dx = (this.x + scaledOffsetX) - particle.x;
     const dy = (this.y + scaledOffsetY) - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
     // Direction toward focal point
     const dirX = dx / distance;
@@ -190,20 +185,6 @@ export class MagnifyingGlass {
     // but keep the same speed so it doesn't suddenly slow down/speed up.
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
-
-    // From this point on, we are inside the focal core and apply color logic.
-
-    // If it has already interacted with this glass and did not
-    // touch any other element since then, don't process again.
-    if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
-      return { remove: false };
-    }
-
-    // Mark that the last element we touched is the magnifying glass.
-    // As soon as the particle hits something else, script.js sets
-    // touchedOtherElement when another element is processed.
-    particle.touchedOtherElement = false;
-    particle.touchedMagnifyingGlass = true;
 
     // --- 2. Remember which colors have entered recently (color memory) ---
 
@@ -238,11 +219,10 @@ export class MagnifyingGlass {
       this.touchedColors.push({ color: particle.color, timestamp: timestamp });
     }
 
-    // Only keep colors that are recent (within the last 600 ms).
-    // This gives a slightly longer "memory window", so the combined color
-    // actually has time to accumulate multiple different hues before
-    // deciding what the mix looks like.
-    const recentTime = timestamp - 600;
+    // Only keep colors that are very recent (within the last 200 ms).
+    // This gives a short "memory window", so the combined color reflects
+    // what's currently going through the lens, not the distant past.
+    const recentTime = timestamp - 200;
     this.touchedColors = this.touchedColors.filter(
       entry => entry.timestamp >= recentTime
     );
@@ -255,27 +235,33 @@ export class MagnifyingGlass {
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
     /**
-     * --- 4. (Disabled) Absorb extra decomposed particles when emitting white ---
+     * --- 4. Absorb extra decomposed particles when emitting white ---
      *
-     * Originally, once the combined color was considered "white",
-     * the lens would occasionally delete colored particles that had
-     * contributed to that white beam (simulating absorption).
+     * When the combined color becomes white, it means:
+     *   - either a pure white particle came in,
+     *   - or enough different rainbow colors passed through in a short time.
      *
-     * In practice this caused particles to disappear too aggressively,
-     * especially when the focal offset was (0, 0), so you rarely saw
-     * colors actually mix.
+     * At this point we want the magnifying glass to:
+     *   - output a clean white particle stream, and
+     *   - gradually remove the extra colored particles that contributed
+     *     to that white (so they don't visually pile up).
      *
-     * To keep behavior intuitive:
-     *  - We no longer remove particles here.
-     *  - Cleanup is handled only by the general timeout in script.js
-     *    (the "1 second inside magnifying glass" rule).
+     * Logic:
+     *   - If we are now emitting white (combinedColor is white) and the
+     *     current particle is *not* originally a white source particle,
+     *     then we let some of these colored particles be absorbed.
      */
-    // if (isWhiteLight && particle.color !== 'white') {
-    //   this.particleCounter = (this.particleCounter + 1) % 7;
-    //   if (this.particleCounter >= 1) {
-    //     return { remove: true };
-    //   }
-    // }
+    if (isWhiteLight && particle.color !== 'white') {
+      // Increment a small counter mod 7 so that we only occasionally
+      // remove a particle (not every single one).
+      this.particleCounter = (this.particleCounter + 1) % 7;
+      if (this.particleCounter >= 1) {
+        // Tell the caller to remove this particle.
+        // This simulates "the lens absorbed the colored fragments
+        // and now emits a simpler white beam".
+        return { remove: true };
+      }
+    }
 
     // --- 5. Recolor the particle to the combined color ---
 
