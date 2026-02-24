@@ -9,7 +9,8 @@ export class MagnifyingGlass {
     this.offsetX = 0;  
     this.offsetY = 0;
     this.controlsVisible = false; 
-    this.attachedTo = null;  
+    this.attachedTo = null;
+    this.particleOriginalColors = new Map(); // Track original colors of particles
   }
 
   draw(ctx) {
@@ -65,6 +66,14 @@ export class MagnifyingGlass {
 
   checkCollision(particle) {
     if (particle.touchedMagnifyingGlass && !particle.touchedOtherElement) {
+      // If particle has left the magnifying glass, clean up its tracking
+      const dx = particle.x - this.x;
+      const dy = particle.y - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      if (distance > this.radius) {
+        this.particleOriginalColors.delete(particle.id);
+      }
       return false;
     }
 
@@ -88,66 +97,75 @@ export class MagnifyingGlass {
     const scaledOffsetX = this.offsetX * sizeRatio;
     const scaledOffsetY = -this.offsetY * sizeRatio; 
 
-    // Focal center, including offsets
-    const centerX = this.x + scaledOffsetX;
-    const centerY = this.y + scaledOffsetY;
+    const focalX = this.x + scaledOffsetX;
+    const focalY = this.y + scaledOffsetY;
+    
+    const dx = focalX - particle.x;
+    const dy = focalY - particle.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
-    const dx = centerX - particle.x;
-    const dy = centerY - particle.y;
-    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
-
-    // Always redirect toward the focal center
     const dirX = dx / distance;
     const dirY = dy / distance;
 
+    // Always redirect particle toward focal point
     particle.velocity.x = dirX * particle.speed;
     particle.velocity.y = dirY * particle.speed;
 
-    // Only do color mixing/conversion once the particle reaches the focal center
-    const centerThreshold = 10; // pixels around the focal point
-    if (distance > centerThreshold) {
-      return { remove: false };
+    // Store original color when particle first enters (if not already stored)
+    if (!this.particleOriginalColors.has(particle.id)) {
+      this.particleOriginalColors.set(particle.id, particle.color);
     }
 
-    const timestamp = performance.now();
-
-    if (particle.color === 'white' && !particle.isRefracted) {
-      this.touchedColors = []; 
-      const whiteColors = [
-        '#FF0000', 
-        '#FF7F00', 
-        '#FFFF00', 
-        '#00FF00', 
-        '#0000FF', 
-        '#4B0082', 
-        '#8B00FF'  
-      ];
-      whiteColors.forEach(color => {
-        this.touchedColors.push({ color: color, timestamp: timestamp });
-      });
-    } else {
-      this.touchedColors.push({ color: particle.color, timestamp: timestamp });
-    }
-
-    const recentTime = timestamp - 200;
-    this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
-
-    const combinedColor = this.computeCombinedColor();
-
-    const isWhiteLight = this.isWhiteLight(combinedColor);
-
-    if (isWhiteLight && particle.color !== 'white') {
-      this.particleCounter = (this.particleCounter + 1) % 7;
-      if (this.particleCounter >= 1) {
-        return { remove: true };
-      }
-    }
-
-    particle.color = combinedColor;
+    const threshold = 10; // Distance threshold to consider "at center"
     
-    // Set isRefracted to false if the particle becomes white
-    if (this.isWhiteLight(combinedColor)) {
-      particle.isRefracted = false;
+    // Only process color conversion when particle reaches the focal point
+    if (distance < threshold) {
+      const timestamp = performance.now();
+      const originalColor = this.particleOriginalColors.get(particle.id);
+
+      if (originalColor === 'white' && !particle.isRefracted) {
+        this.touchedColors = []; 
+        const whiteColors = [
+          '#FF0000', 
+          '#FF7F00', 
+          '#FFFF00', 
+          '#00FF00', 
+          '#0000FF', 
+          '#4B0082', 
+          '#8B00FF'  
+        ];
+        whiteColors.forEach(color => {
+          this.touchedColors.push({ color: color, timestamp: timestamp });
+        });
+      } else {
+        this.touchedColors.push({ color: originalColor, timestamp: timestamp });
+      }
+
+      const recentTime = timestamp - 200;
+      this.touchedColors = this.touchedColors.filter(entry => entry.timestamp >= recentTime);
+
+      const combinedColor = this.computeCombinedColor();
+
+      const isWhiteLight = this.isWhiteLight(combinedColor);
+
+      if (isWhiteLight && originalColor !== 'white') {
+        this.particleCounter = (this.particleCounter + 1) % 7;
+        if (this.particleCounter >= 1) {
+          // Remove from tracking map before removing particle
+          this.particleOriginalColors.delete(particle.id);
+          return { remove: true };
+        }
+      }
+
+      particle.color = combinedColor;
+      
+      // Set isRefracted to false if the particle becomes white
+      if (this.isWhiteLight(combinedColor)) {
+        particle.isRefracted = false;
+      }
+      
+      // Update the stored color to the new combined color
+      this.particleOriginalColors.set(particle.id, combinedColor);
     }
 
     return { remove: false };
