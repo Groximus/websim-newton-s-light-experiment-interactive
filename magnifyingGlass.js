@@ -247,10 +247,11 @@ export class MagnifyingGlass {
       this.touchedColors.push({ color: particle.color, timestamp: timestamp });
     }
 
-    // Only keep colors that are very recent (within the last 200 ms).
-    // This gives a short "memory window", so the combined color reflects
-    // what's currently going through the lens, not the distant past.
-    const recentTime = timestamp - 200;
+    // Only keep colors that are recent (within the last 600 ms).
+    // This gives a slightly longer "memory window", so the combined color
+    // actually has time to accumulate multiple different hues before
+    // deciding what the mix looks like.
+    const recentTime = timestamp - 600;
     this.touchedColors = this.touchedColors.filter(
       entry => entry.timestamp >= recentTime
     );
@@ -263,33 +264,27 @@ export class MagnifyingGlass {
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
     /**
-     * --- 4. Absorb extra decomposed particles when emitting white ---
+     * --- 4. (Disabled) Absorb extra decomposed particles when emitting white ---
      *
-     * When the combined color becomes white, it means:
-     *   - either a pure white particle came in,
-     *   - or enough different rainbow colors passed through in a short time.
+     * Originally, once the combined color was considered "white",
+     * the lens would occasionally delete colored particles that had
+     * contributed to that white beam (simulating absorption).
      *
-     * At this point we want the magnifying glass to:
-     *   - output a clean white particle stream, and
-     *   - gradually remove the extra colored particles that contributed
-     *     to that white (so they don't visually pile up).
+     * In practice this caused particles to disappear too aggressively,
+     * especially when the focal offset was (0, 0), so you rarely saw
+     * colors actually mix.
      *
-     * Logic:
-     *   - If we are now emitting white (combinedColor is white) and the
-     *     current particle is *not* originally a white source particle,
-     *     then we let some of these colored particles be absorbed.
+     * To keep behavior intuitive:
+     *  - We no longer remove particles here.
+     *  - Cleanup is handled only by the general timeout in script.js
+     *    (the "1 second inside magnifying glass" rule).
      */
-    if (isWhiteLight && particle.color !== 'white') {
-      // Increment a small counter mod 7 so that we only occasionally
-      // remove a particle (not every single one).
-      this.particleCounter = (this.particleCounter + 1) % 7;
-      if (this.particleCounter >= 1) {
-        // Tell the caller to remove this particle.
-        // This simulates "the lens absorbed the colored fragments
-        // and now emits a simpler white beam".
-        return { remove: true };
-      }
-    }
+    // if (isWhiteLight && particle.color !== 'white') {
+    //   this.particleCounter = (this.particleCounter + 1) % 7;
+    //   if (this.particleCounter >= 1) {
+    //     return { remove: true };
+    //   }
+    // }
 
     // --- 5. Recolor the particle to the combined color ---
 
