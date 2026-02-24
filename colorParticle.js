@@ -55,13 +55,13 @@ export class ColorParticle {
       // Adjust render color in HQ so hues read correctly on screen
       let renderColor = this.color;
       const lc = (this.color || '').toLowerCase();
-      // Orange: push a bit more toward red so it doesn't look like yellow
+      // Orange: push further toward saturated red-orange so it doesn't drift toward yellow
       if (lc === '#ff7f00') {
-        renderColor = '#ff6a00';
+        renderColor = '#ff5500';
       }
-      // Indigo: push between blue and violet so it isn't identical to violet
+      // Indigo: shift closer to blue so it reads as between blue and violet, not like violet
       if (lc === '#4b0082') {
-        renderColor = '#3a2aa8';
+        renderColor = '#2f3cff';
       }
 
       ctx.globalAlpha = this.opacity * 0.7 * glowFactor;
