@@ -1628,6 +1628,13 @@ function update(currentTime) {
   // Apply camera transform so all world elements/particles are zoomed/panned
   ctx.save();
   ctx.setTransform(cameraScale, 0, 0, cameraScale, cameraOffsetX, cameraOffsetY);
+
+  // Draw white border around the playable area (world bounds)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.lineWidth = 2 / cameraScale; // keep border visually constant when zooming
+  ctx.strokeRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
   
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
