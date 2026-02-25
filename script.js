@@ -38,7 +38,7 @@ let panStartOffsetY = 0;
 // Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
 
-// Setup canvas size
+ // Setup canvas size
 function resizeCanvas() {
   const parent = canvas.parentElement;
   if (!parent) return;
@@ -47,17 +47,22 @@ function resizeCanvas() {
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 
-  // Set new dimensions
+  // Compute new dimensions from parent
   const newWidth = parent.clientWidth;
   const newHeight = parent.clientHeight;
-  
-  // Only update if dimensions actually changed
+
+  // Always sync CSS size to avoid browser scaling (which causes stretching)
+  canvas.style.width = `${newWidth}px`;
+  canvas.style.height = `${newHeight}px`;
+
+  // Only update backing store if dimensions actually changed
   if (canvas.width !== newWidth || canvas.height !== newHeight) {
     canvas.width = newWidth;
     canvas.height = newHeight;
-    
-    // Also update trail canvas dimensions
+
     if (trailCanvas) {
+      trailCanvas.style.width = `${newWidth}px`;
+      trailCanvas.style.height = `${newHeight}px`;
       trailCanvas.width = newWidth;
       trailCanvas.height = newHeight;
     }
