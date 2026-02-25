@@ -4627,6 +4627,13 @@ function isCircleCollision(x1, y1, r1, x2, y2, r2) {
 }
 
 function checkAttachment(element) {
+  // Optical mounts themselves should not auto-attach to sockets;
+  // they must stay exactly where the user drops them.
+  if (element instanceof OpticalMount) {
+    element.attachedTo = null;
+    return;
+  }
+
   const placePos = element.getPlaceForSocketPosition();
   const socketRadius = 10;
 
