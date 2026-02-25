@@ -70,30 +70,28 @@ export class ColorParticle {
           // Treat white light as at least infrared, and give it a small extra boost
           let extraBoost = 0;
           const c = String(this.color || '').toLowerCase();
-          if (c === 'white' || c === '#ffffff') {
+          const isWhiteColor = (c === 'white' || c === '#ffffff');
+          if (isWhiteColor) {
             wl = 800;          // same as infrared base wavelength
             extraBoost = 0.15; // make it even brighter if possible
           }
 
-          // Map wavelength 400–800 nm to intensity 0–1 with a progressive falloff toward infrared.
-          // 800nm (infrared / white) must remain fully white; wavelengths closer to 800 become
-          // brighter progressively, while shorter wavelengths become noticeably darker.
+          // Map wavelength 400–800 nm to intensity 0–1
+          // 800nm (infrared / white) = brightest
+          // 400nm (violet) = darkest
           const clamped = Math.max(400, Math.min(800, wl));
-          // normalized 0..1 (400->0, 800->1)
-          const t = (clamped - 400) / 400;
+          let intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
 
-          let intensity;
-          if (clamped >= 800) {
-            // Pure infrared or forced-white case stays fully white
-            intensity = 1;
-          } else {
-            // Use an easing curve (exponent > 1) so mid/short wavelengths map to darker levels,
-            // while values near 1 remain close to white — producing a progressive ramp.
-            intensity = Math.pow(t, 1.6);
-
-            // Apply a modest boost for white/infrared preference but not enough to make non-IR fully white
-            intensity = Math.min(1, intensity + extraBoost * 0.6);
+          // For non-white colors near infrared, make brightness more restrictive:
+          // wavelengths >= 700nm get progressively dimmer toward 700nm,
+          // while 800nm stays at full brightness.
+          if (!isWhiteColor && clamped >= 700) {
+            const t = (clamped - 700) / 100;   // 700 -> 0, 800 -> 1
+            const scale = 0.4 + 0.6 * t;       // 700 -> 0.4, 800 -> 1
+            intensity *= scale;
           }
+
+          intensity = Math.min(1, intensity + extraBoost); // boost whites a bit
 
           const level = Math.round(255 * intensity);
           return `rgb(${level}, ${level}, ${level})`;
