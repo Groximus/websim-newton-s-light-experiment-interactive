@@ -325,6 +325,63 @@ const elementVisibility = {
   photoSensor3: false,
 };
 
+const elementInstances = {
+  lightSource,
+  lightSource2,
+  lightSource3,
+  prism,
+  prism2,
+  prism3,
+  wall,
+  wall2,
+  wall3,
+  segmentedWall,
+  segmentedWall2,
+  segmentedWall3,
+  rectangularMirror,
+  rectangularMirror2,
+  rectangularMirror3,
+  mirrorDome,
+  mirrorDome2,
+  mirrorDome3,
+  triangularMirror,
+  triangularMirror2,
+  triangularMirror3,
+  coloredWall,
+  coloredWall2,
+  coloredWall3,
+  magnifyingGlass,
+  magnifyingGlass2,
+  magnifyingGlass3,
+  waterTube,
+  waterTube2,
+  waterTube3,
+  spinningCircle,
+  spinningCircle2,
+  spinningCircle3,
+  tintedGlass,
+  tintedGlass2,
+  tintedGlass3,
+  photoSensor,
+  photoSensor2,
+  photoSensor3,
+};
+
+function ensureElementInView(element) {
+  if (!element || typeof element.x !== 'number' || typeof element.y !== 'number') return;
+
+  const margin = 50;
+  const minX = margin;
+  const maxX = Math.max(margin, canvas.width - margin);
+  const minY = margin;
+  const maxY = Math.max(margin, canvas.height - margin);
+
+  if (element.x < minX) element.x = minX;
+  if (element.x > maxX) element.x = maxX;
+  if (element.y < minY) element.y = minY;
+  if (element.y > maxY) element.y = maxY;
+}
+
 // Initialize controls panels with null checks
 const elementControls = {
   light: document.querySelector('#lightControls'),
@@ -981,11 +1038,19 @@ const toggleVisibility = {
   photoSensor3: document.getElementById('photoSensor3Toggle'),
 };
 
-// Add visibility toggle event listeners
+ // Add visibility toggle event listeners
 Object.entries(toggleVisibility).forEach(([key, element]) => {
   if (element) {
     element.addEventListener('click', () => {
       elementVisibility[key] = element.checked;
+
+      // When an element is enabled, ensure it is positioned within the visible viewport
+      if (element.checked) {
+        const instance = elementInstances[key];
+        if (instance) {
+          ensureElementInView(instance);
+        }
+      }
     });
   }
 });
