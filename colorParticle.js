@@ -46,15 +46,13 @@ export class ColorParticle {
     this.y += this.velocity.y;
   }
 
-  draw(ctx) {
-    const hq = typeof window !== 'undefined' && window.highQualityGraphics;
-
-    // Determine display color, possibly overridden by thermal vision
+  getDisplayColor(highQuality = false) {
+    // Determine base color
     let baseColor = this.color;
     const cUpper = (this.color || '').toUpperCase();
 
     // High quality display color tweaks (before thermal)
-    if (hq) {
+    if (highQuality) {
       if (cUpper === '#FF7F00') {
         baseColor = '#FF3000';
       }
@@ -63,21 +61,28 @@ export class ColorParticle {
       }
     }
 
-    // Apply thermal vision tint if inside any active thermal region
-    let displayColor = baseColor;
+    // Apply thermal vision monochrome filter if inside any active thermal region
     if (typeof window !== 'undefined' && Array.isArray(window.activeThermalVisionRects)) {
       for (const tv of window.activeThermalVisionRects) {
         if (tv && typeof tv.containsPoint === 'function' && tv.containsPoint(this.x, this.y)) {
           const wl = this.getApproxWavelength(this.color);
           // Map wavelength 400–800 nm to intensity 0–1
+          // 800nm (infrared) = brightest (white)
+          // 400nm (violet) = darkest (black)
           const clamped = Math.max(400, Math.min(800, wl));
           const intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
           const level = Math.round(255 * intensity);
-          displayColor = `rgb(${level}, ${level}, ${level})`;
-          break;
+          return `rgb(${level}, ${level}, ${level})`;
         }
       }
     }
+
+    return baseColor;
+  }
+
+  draw(ctx) {
+    const hq = typeof window !== 'undefined' && window.highQualityGraphics;
+    const displayColor = this.getDisplayColor(hq);
 
     ctx.save();
     if (hq) {

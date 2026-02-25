@@ -2029,8 +2029,8 @@ function update(currentTime) {
       trailCtx.globalCompositeOperation = hq ? 'lighter' : 'source-over';
       trailCtx.beginPath();
       trailCtx.arc(particle.x, particle.y, hq ? 2.5 : 1.5, 0, Math.PI * 2);
-      trailCtx.fillStyle = particle.color;
-      // Keep a brighter trail in high quality mode, but avoid heavy shadows
+      // Use thermal-filtered color if applicable
+      trailCtx.fillStyle = particle.getDisplayColor(hq);
       trailCtx.fill();
       trailCtx.restore();
     }
