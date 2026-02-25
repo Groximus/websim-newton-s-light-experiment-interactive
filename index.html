@@ -165,6 +165,18 @@
           <label for="tintedGlass3Toggle">Tinted Glass 3</label>
         </div>
         <div class="element-toggle">
+          <input type="checkbox" id="infraredFilterToggle">
+          <label for="infraredFilterToggle">Infrared Filter</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="infraredFilter2Toggle">
+          <label for="infraredFilter2Toggle">Infrared Filter 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="infraredFilter3Toggle">
+          <label for="infraredFilter3Toggle">Infrared Filter 3</label>
+        </div>
+        <div class="element-toggle">
           <input type="checkbox" id="photoSensorToggle" checked>
           <label for="photoSensorToggle">Photo Sensor</label>
         </div>
@@ -997,6 +1009,69 @@
           <option value="#4B0082">Indigo</option>
           <option value="#8B00FF">Violet</option>
         </select>
+      </div>
+    </div>
+
+    <!-- Infrared Filter Controls -->
+    <div id="infraredFilterControls" class="popup-controls infrared-filter-controls hidden">
+      <h3>Infrared Filter</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">360</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="360">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value width-value">40</span></label>
+        <input type="range" class="width-slider" min="20" max="100" value="40">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">200</span></label>
+        <input type="range" class="height-slider" min="50" max="400" value="200">
+      </div>
+      <div class="slider-group">
+        <label>Opacity <span class="value opacity-value">0</span>%</label>
+        <input type="range" class="opacity-slider" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <!-- Infrared Filter 2 Controls -->
+    <div id="infraredFilter2Controls" class="popup-controls infrared-filter-controls hidden">
+      <h3>Infrared Filter 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">360</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="360">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value width-value">40</span></label>
+        <input type="range" class="width-slider" min="20" max="100" value="40">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">200</span></label>
+        <input type="range" class="height-slider" min="50" max="400" value="200">
+      </div>
+      <div class="slider-group">
+        <label>Opacity <span class="value opacity-value">0</span>%</label>
+        <input type="range" class="opacity-slider" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <!-- Infrared Filter 3 Controls -->
+    <div id="infraredFilter3Controls" class="popup-controls infrared-filter-controls hidden">
+      <h3>Infrared Filter 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">360</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="360">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value width-value">40</span></label>
+        <input type="range" class="width-slider" min="20" max="100" value="40">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">200</span></label>
+        <input type="range" class="height-slider" min="50" max="400" value="200">
+      </div>
+      <div class="slider-group">
+        <label>Opacity <span class="value opacity-value">0</span>%</label>
+        <input type="range" class="opacity-slider" min="0" max="100" value="0">
       </div>
     </div>
 
