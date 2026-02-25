@@ -153,14 +153,18 @@ export class Prism {
 
     this.isRefracted = true;
 
+    const referenceAngle = -0.032; // Cyan as reference (middle color)
+    const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
+
     const colors = [
-      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.058, gravity: 0.001 },
-      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.050, gravity: 0.0010002 },
-      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.042, gravity: 0.001004 },
-      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.036, gravity: 0.001006 },
-      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.028, gravity: 0.001008 },
-      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
-      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
+      { name: 'Red', hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, baseAngle: -0.058, gravity: 0.001 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, baseAngle: -0.050, gravity: 0.0010002 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, baseAngle: -0.042, gravity: 0.001004 },
+      { name: 'Green', hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, baseAngle: -0.036, gravity: 0.001006 },
+      { name: 'Cyan', hex: '#00FFFF', wavelength: 490, refractionIndex: 1.05185, baseAngle: -0.032, gravity: 0.001007 },
+      { name: 'Blue', hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, baseAngle: -0.028, gravity: 0.001008 },
+      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, baseAngle: -0.020, gravity: 0.001010 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, baseAngle: -0.012, gravity: 0.001012 }
     ];
 
     if (typeof window !== 'undefined' && window.enableInfrared) {
@@ -169,10 +173,16 @@ export class Prism {
         hex: '#000000',
         wavelength: 800,
         refractionIndex: 1.0514,
-        angle: -0.176,
+        baseAngle: -0.066,
         gravity: 0.001
       });
     }
+
+    // Apply angle differentiation multiplier
+    colors.forEach(color => {
+      const diff = color.baseAngle - referenceAngle;
+      color.angle = referenceAngle + (diff * multiplier);
+    });
 
     const clonedParticles = [];
     colors.forEach((colorInfo) => {

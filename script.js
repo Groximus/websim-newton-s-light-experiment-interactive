@@ -61,6 +61,11 @@ window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 
 // Add resize handling for drag and drop
+// Global flags
+window.enableInfrared = false;
+window.activeThermalVisionRects = [];
+window.angleDifferentiation = 1.0; // Default multiplier for angle spread
+
 window.addEventListener('resize', () => {
   resizeCanvas();
   // Update all object positions relative to new canvas size
@@ -1233,8 +1238,36 @@ function makeValuesEditable() {
 document.addEventListener('DOMContentLoaded', () => {
   window.hideConnections = false; // Default to showing connections
   window.highQualityGraphics = false; // Default to low quality graphics
+  window.angleDifferentiation = 1.0; // Initialize angle differentiation
   initializeControls();
   makeValuesEditable();
+
+  // Settings modal handling
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsModal = document.querySelector('.settings-modal');
+  const angleDiffSlider = document.getElementById('angleDiffSlider');
+  const angleDiffValue = document.querySelector('.angle-diff-value');
+
+  if (settingsBtn && settingsModal) {
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsModal.classList.remove('hidden');
+    });
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        settingsModal.classList.add('hidden');
+      }
+    });
+  }
+
+  if (angleDiffSlider && angleDiffValue) {
+    angleDiffSlider.addEventListener('input', (e) => {
+      const value = parseFloat(e.target.value);
+      window.angleDifferentiation = value;
+      angleDiffValue.textContent = value.toFixed(1);
+    });
+  }
 
   const hideConnectionsToggle = document.getElementById('hideConnectionsToggle');
   if (hideConnectionsToggle) {
