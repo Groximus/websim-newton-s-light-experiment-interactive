@@ -105,6 +105,10 @@ export class ColorParticle {
   draw(ctx) {
     const hq = typeof window !== 'undefined' && window.highQualityGraphics;
     const displayColor = this.getDisplayColor(hq);
+    const sizeMul =
+      typeof window !== 'undefined' && window.particleSizeMultiplier
+        ? window.particleSizeMultiplier
+        : 1.0;
 
     ctx.save();
     if (hq) {
@@ -118,20 +122,23 @@ export class ColorParticle {
 
       ctx.fillStyle = displayColor;
 
+      const coreRadius = 2.5 * sizeMul;
+      const glowRadius = 8 * sizeMul;
+
       // Core
       ctx.beginPath();
-      ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, coreRadius, 0, Math.PI * 2);
       ctx.fill();
 
       // Soft outer glow
       const gradient = ctx.createRadialGradient(
         this.x, this.y, 0,
-        this.x, this.y, 8
+        this.x, this.y, glowRadius
       );
       gradient.addColorStop(0, displayColor);
       gradient.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.beginPath();
-      ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
       ctx.fillStyle = gradient;
       ctx.fill();
     } else {
@@ -139,7 +146,7 @@ export class ColorParticle {
       ctx.globalAlpha = this.opacity * 0.1; 
       ctx.globalCompositeOperation = 'source-over';
       ctx.beginPath();
-      ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, 2 * sizeMul, 0, Math.PI * 2);
       ctx.fillStyle = displayColor;
       ctx.fill();
     }
@@ -239,7 +246,7 @@ export class ColorParticle {
 
       const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
       const n1 = 1.0;  
-      const n2 = colorInfo.refractionIndex * (((typeof window !== 'undefined') && window.refractionIndexMultiplier) || 1.0);
+      const n2 = colorInfo.refractionIndex;
 
       const theta1 = incidentAngle - prismAngle;
       const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);

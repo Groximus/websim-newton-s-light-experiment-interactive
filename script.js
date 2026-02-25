@@ -56,17 +56,16 @@ let previousWidth = canvas.width;
 let previousHeight = canvas.height;
 resizeCanvas();
 
- // Global flags
+// Global flags
 window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 
 // Add resize handling for drag and drop
-// Global flags
+ // Global flags
 window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
-window.refractionIndexMultiplier = 1.0; // Default multiplier for refraction index
-window.wavelengthDiffMultiplier = 1.0; // Default multiplier for wavelength distance
+window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1249,10 +1248,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const settingsModal = document.querySelector('.settings-modal');
   const angleDiffSlider = document.getElementById('angleDiffSlider');
   const angleDiffValue = document.querySelector('.angle-diff-value');
-  const refractionIndexSlider = document.getElementById('refractionIndexSlider');
-  const refractionIndexValue = document.querySelector('.refraction-index-value');
-  const wavelengthDiffSlider = document.getElementById('wavelengthDiffSlider');
-  const wavelengthDiffValue = document.querySelector('.wavelength-diff-value');
+  const particleSizeSlider = document.getElementById('particleSizeSlider');
+  const particleSizeValue = document.querySelector('.particle-size-value');
 
   if (settingsBtn && settingsModal) {
     settingsBtn.addEventListener('click', (e) => {
@@ -1275,23 +1272,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (particleSizeSlider && particleSizeValue) {
+    particleSizeSlider.value = window.particleSizeMultiplier.toString();
+    particleSizeValue.textContent = window.particleSizeMultiplier.toFixed(1);
+
+    particleSizeSlider.addEventListener('input', (e) => {
+      const value = parseFloat(e.target.value) || 1.0;
+      window.particleSizeMultiplier = Math.max(0.1, Math.min(10, value));
+      particleSizeValue.textContent = window.particleSizeMultiplier.toFixed(1);
+    });
+  }
+
   const hideConnectionsToggle = document.getElementById('hideConnectionsToggle');
-
-  if (refractionIndexSlider && refractionIndexValue) {
-    refractionIndexSlider.addEventListener('input', (e) => {
-      const value = parseFloat(e.target.value);
-      window.refractionIndexMultiplier = value;
-      refractionIndexValue.textContent = value.toFixed(1);
-    });
-  }
-
-  if (wavelengthDiffSlider && wavelengthDiffValue) {
-    wavelengthDiffSlider.addEventListener('input', (e) => {
-      const value = parseFloat(e.target.value);
-      window.wavelengthDiffMultiplier = value;
-      wavelengthDiffValue.textContent = value.toFixed(1);
-    });
-  }
   if (hideConnectionsToggle) {
     hideConnectionsToggle.addEventListener('change', (e) => {
       window.hideConnections = e.target.checked;
@@ -2467,11 +2459,13 @@ function update(currentTime) {
     // Only draw trails if enabled
     if (trailToggle.checked) {
       const hq = window.highQualityGraphics;
+      const sizeMul = window.particleSizeMultiplier || 1.0;
       trailCtx.save();
       trailCtx.globalAlpha = hq ? 0.5 * particle.opacity : 0.3 * particle.opacity;
       trailCtx.globalCompositeOperation = hq ? 'lighter' : 'source-over';
       trailCtx.beginPath();
-      trailCtx.arc(particle.x, particle.y, hq ? 2.5 : 1.5, 0, Math.PI * 2);
+      const trailRadius = (hq ? 2.5 : 1.5) * sizeMul;
+      trailCtx.arc(particle.x, particle.y, trailRadius, 0, Math.PI * 2);
       // Use thermal-filtered color if applicable
       trailCtx.fillStyle = particle.getDisplayColor(hq);
       trailCtx.fill();

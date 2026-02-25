@@ -192,7 +192,7 @@ export class Prism {
 
       const incidentAngle = Math.atan2(this.velocity.y, this.velocity.x);
       const n1 = 1.0;  
-      const n2 = colorInfo.refractionIndex * (((typeof window !== 'undefined') && window.refractionIndexMultiplier) || 1.0);
+      const n2 = colorInfo.refractionIndex;
 
       const theta1 = incidentAngle - prismAngle;
       const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
