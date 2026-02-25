@@ -109,8 +109,14 @@ export class ColorParticle {
       typeof window !== 'undefined' && window.particleSizeMultiplier
         ? window.particleSizeMultiplier
         : 1.0;
+    const blurMul =
+      typeof window !== 'undefined' && typeof window.particleBlurMultiplier === 'number'
+        ? window.particleBlurMultiplier
+        : 0.0;
+    const blurPx = blurMul > 0 ? blurMul * 2.0 : 0;
 
     ctx.save();
+    ctx.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
     if (hq) {
       // Scale glow: full for non-refracted white, 1/7 for refracted/decomposed and colored particles
       const isWhiteNotRefracted =

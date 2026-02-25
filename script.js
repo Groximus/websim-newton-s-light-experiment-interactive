@@ -56,16 +56,12 @@ let previousWidth = canvas.width;
 let previousHeight = canvas.height;
 resizeCanvas();
 
-// Global flags
-window.enableInfrared = false;
-window.activeThermalVisionRects = [];
-
-// Add resize handling for drag and drop
  // Global flags
 window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
 window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
+window.particleBlurMultiplier = 0.0; // Default multiplier for particle & trail blur
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1250,6 +1246,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const angleDiffValue = document.querySelector('.angle-diff-value');
   const particleSizeSlider = document.getElementById('particleSizeSlider');
   const particleSizeValue = document.querySelector('.particle-size-value');
+  const particleBlurSlider = document.getElementById('particleBlurSlider');
+  const particleBlurValue = document.querySelector('.particle-blur-value');
 
   if (settingsBtn && settingsModal) {
     settingsBtn.addEventListener('click', (e) => {
@@ -1280,6 +1278,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const value = parseFloat(e.target.value) || 1.0;
       window.particleSizeMultiplier = Math.max(0.1, Math.min(10, value));
       particleSizeValue.textContent = window.particleSizeMultiplier.toFixed(1);
+    });
+  }
+
+  if (particleBlurSlider && particleBlurValue) {
+    particleBlurSlider.value = window.particleBlurMultiplier.toString();
+    particleBlurValue.textContent = window.particleBlurMultiplier.toFixed(1);
+
+    particleBlurSlider.addEventListener('input', (e) => {
+      const raw = parseFloat(e.target.value) || 0.0;
+      const clamped = Math.max(0, Math.min(10, raw));
+      window.particleBlurMultiplier = clamped;
+      particleBlurValue.textContent = clamped.toFixed(1);
     });
   }
 
@@ -2460,9 +2470,12 @@ function update(currentTime) {
     if (trailToggle.checked) {
       const hq = window.highQualityGraphics;
       const sizeMul = window.particleSizeMultiplier || 1.0;
+      const blurMul = window.particleBlurMultiplier || 0.0;
+      const blurPx = blurMul > 0 ? blurMul * 2.0 : 0;
       trailCtx.save();
       trailCtx.globalAlpha = hq ? 0.5 * particle.opacity : 0.3 * particle.opacity;
       trailCtx.globalCompositeOperation = hq ? 'lighter' : 'source-over';
+      trailCtx.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
       trailCtx.beginPath();
       const trailRadius = (hq ? 2.5 : 1.5) * sizeMul;
       trailCtx.arc(particle.x, particle.y, trailRadius, 0, Math.PI * 2);
