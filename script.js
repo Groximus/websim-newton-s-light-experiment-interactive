@@ -64,6 +64,7 @@ window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail 
 window.particleBlurMultiplier = 0.0; // Default multiplier for particle & trail blur
 window.particleWavyness = 0.0; // Default waviness (no zigzag)
 window.particleWavynessUnion = 0.0; // Default union waviness (no shared zigzag)
+window.particleBorderOpacity = 1.0; // Default opacity for outer particle border (1 = fully visible)
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1250,6 +1251,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const particleSizeValue = document.querySelector('.particle-size-value');
   const particleBlurSlider = document.getElementById('particleBlurSlider');
   const particleBlurValue = document.querySelector('.particle-blur-value');
+  const particleBorderOpacitySlider = document.getElementById('particleBorderOpacitySlider');
+  const particleBorderOpacityValue = document.querySelector('.particle-border-opacity-value');
   const particleWavynessSlider = document.getElementById('particleWavynessSlider');
   const particleWavynessValue = document.querySelector('.particle-wavyness-value');
   const particleWavynessUnionSlider = document.getElementById('particleWavynessUnionSlider');
@@ -1296,6 +1299,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const clamped = Math.max(0, Math.min(10, raw));
       window.particleBlurMultiplier = clamped;
       particleBlurValue.textContent = clamped.toFixed(1);
+    });
+  }
+
+  if (particleBorderOpacitySlider && particleBorderOpacityValue) {
+    particleBorderOpacitySlider.value = window.particleBorderOpacity.toString();
+    particleBorderOpacityValue.textContent = window.particleBorderOpacity.toFixed(2);
+
+    particleBorderOpacitySlider.addEventListener('input', (e) => {
+      const raw = parseFloat(e.target.value);
+      const clamped = isNaN(raw) ? 1.0 : Math.max(0, Math.min(1, raw));
+      window.particleBorderOpacity = clamped;
+      particleBorderOpacityValue.textContent = clamped.toFixed(2);
     });
   }
 
