@@ -65,12 +65,23 @@ export class ColorParticle {
     if (typeof window !== 'undefined' && Array.isArray(window.activeThermalVisionRects)) {
       for (const tv of window.activeThermalVisionRects) {
         if (tv && typeof tv.containsPoint === 'function' && tv.containsPoint(this.x, this.y)) {
-          const wl = this.getApproxWavelength(this.color);
+          let wl = this.getApproxWavelength(this.color);
+
+          // Treat white light as at least infrared, and give it a small extra boost
+          let extraBoost = 0;
+          const c = String(this.color || '').toLowerCase();
+          if (c === 'white' || c === '#ffffff') {
+            wl = 800;          // same as infrared base wavelength
+            extraBoost = 0.15; // make it even brighter if possible
+          }
+
           // Map wavelength 400–800 nm to intensity 0–1
-          // 800nm (infrared) = brightest (white)
-          // 400nm (violet) = darkest (black)
+          // 800nm (infrared / white) = brightest
+          // 400nm (violet) = darkest
           const clamped = Math.max(400, Math.min(800, wl));
-          const intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
+          let intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
+          intensity = Math.min(1, intensity + extraBoost); // boost whites a bit
+
           const level = Math.round(255 * intensity);
           return `rgb(${level}, ${level}, ${level})`;
         }
