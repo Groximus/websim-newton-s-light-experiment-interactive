@@ -114,16 +114,16 @@ export class TintedGlass {
     let effectiveOpacity;
 
     if (p <= 0.2) {
-      // Even softer start: at 20% slider, only 5% effective opacity
-      effectiveOpacity = p * 0.25;
+      // Make the very low range extremely weak: at 20% slider, only ~4% effective opacity
+      effectiveOpacity = p * 0.2; // 0 -> 0.04 over [0,0.2]
     } else if (p <= 0.7) {
-      // From 20%–70% slider, grow from 0.05 -> 0.45 effective opacity
+      // From 20%–70% slider, grow from 0.04 -> 0.30 effective opacity (still quite weak)
       const t = (p - 0.2) / 0.5; // 0..1 over [0.2,0.7]
-      effectiveOpacity = 0.05 + t * 0.4;
+      effectiveOpacity = 0.04 + t * 0.26;
     } else {
-      // From 70%–100% slider, grow from 0.45 -> 1.0 effective opacity
+      // From 70%–100% slider, grow aggressively from 0.30 -> 1.0 effective opacity
       const t = (p - 0.7) / 0.3; // 0..1 over [0.7,1.0]
-      effectiveOpacity = 0.45 + t * 0.55;
+      effectiveOpacity = 0.30 + t * 0.70;
     }
 
     const opacityFactor = 1 - effectiveOpacity;
