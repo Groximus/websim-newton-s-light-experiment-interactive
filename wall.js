@@ -255,24 +255,64 @@ export class ColoredWall {
       'white':   560   // White as mid-spectrum
     };
 
-    // Get particle wavelength; default to mid-spectrum if unknown
-    const normalizedColor = String(particle.color || '').toUpperCase();
-    let particleWavelength = wavelengthMap[normalizedColor];
-    if (particleWavelength == null) {
-      // Try lowercase key (for 'white')
-      const lower = String(particle.color || '').toLowerCase();
-      particleWavelength = wavelengthMap[lower] || 560;
-    }
+    const normalizedColorUpper = String(particle.color || '').toUpperCase();
+    const normalizedColorLower = String(particle.color || '').toLowerCase();
+    const isWhiteParticle =
+      normalizedColorUpper === '#FFFFFF' ||
+      normalizedColorLower === 'white';
 
     // this.wavelength is assigned when the wall color is selected
     const wallWavelength = this.wavelength != null ? this.wavelength : 560;
+    const sigma = 100; // controls wavelength falloff
+    const brightness = this.brightness != null ? this.brightness : 1;
+    const randomFactor = 0.05;
+
+    // Special handling for white particles: treat them as being decomposed
+    // into 7 (or 8 with infrared) component wavelengths and aggregate the
+    // reflection probability over all components.
+    if (isWhiteParticle) {
+      // Base spectrum: R,O,Y,G,B,Indigo,Violet
+      const componentWavelengths = [700, 620, 580, 530, 470, 420, 400];
+
+      // Optionally include an infrared component around 800nm
+      if (typeof window !== 'undefined' && window.enableInfrared) {
+        componentWavelengths.push(800);
+      }
+
+      // Combine probabilities: chance that at least one component reflects
+      let combinedNoReflectProb = 1.0;
+
+      componentWavelengths.forEach((wl) => {
+        const diff = Math.abs(wallWavelength - wl);
+        let p = Math.exp(-Math.pow(diff / sigma, 2)); // wavelength-based
+        p = Math.max(0, Math.min(1, p));
+        p *= brightness; // scale by wall brightness
+        combinedNoReflectProb *= (1 - p);
+      });
+
+      let combinedReflectProb = 1 - combinedNoReflectProb;
+
+      // Small random variation to avoid perfectly deterministic behavior
+      combinedReflectProb *= (1 + (Math.random() * 2 - 1) * randomFactor);
+      combinedReflectProb = Math.max(0, Math.min(1, combinedReflectProb));
+
+      return Math.random() < combinedReflectProb ? 'reflect' : 'absorb';
+    }
+
+    // --- Original behaviour for non-white particles (unchanged) ---
+
+    // Get particle wavelength; default to mid-spectrum if unknown
+    let particleWavelength = wavelengthMap[normalizedColorUpper];
+    if (particleWavelength == null) {
+      particleWavelength = wavelengthMap[normalizedColorLower] || 560;
+    }
+
     const diff = Math.abs(wallWavelength - particleWavelength);
 
     // Base reflection probability purely from wavelength distance:
     // - 100% when wavelengths match
     // - falls off sharply with distance (Gaussian-like)
     //   σ ~ 100nm makes red reflect green ~5%, blue ~0.4%, violet ~0.01% at max brightness
-    const sigma = 100;
     let reflectionProb = Math.exp(-Math.pow(diff / sigma, 2));
 
     // Clamp to [0,1]
@@ -280,11 +320,9 @@ export class ColoredWall {
 
     // Brightness scales the overall reflectivity:
     // 0% brightness => 0% reflection; 100% brightness => full reflectionProb
-    const brightness = this.brightness != null ? this.brightness : 1;
     reflectionProb *= brightness;
 
     // Small random variation to avoid perfectly deterministic behavior
-    const randomFactor = 0.05;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
     return Math.random() < finalProb ? 'reflect' : 'absorb';
