@@ -169,7 +169,7 @@ export class Prism {
         hex: '#000000',
         wavelength: 800,
         refractionIndex: 1.0514,
-        angle: -0.066,
+        angle: -0.176,
         gravity: 0.001
       });
     }
