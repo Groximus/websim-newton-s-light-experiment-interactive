@@ -81,6 +81,10 @@ export class MagnifyingGlass {
       return { remove: false };
     }
 
+    // Remember if this particle has touched another element since last time
+    const hadOtherElement = particle.touchedOtherElement;
+
+    // Reset for the new interaction with this magnifying glass
     particle.touchedOtherElement = false;
     particle.touchedMagnifyingGlass = true;
 
@@ -102,10 +106,12 @@ export class MagnifyingGlass {
     const previousColor = particle.color;
 
     // When gathering colors, ignore particles that were recolored by this magnifier
-    // more than 1 ms ago, so they don't feed back indefinitely.
+    // more than 1 ms ago, so they don't feed back indefinitely – unless they have
+    // since interacted with another element (mirror, wall, prism, tinted glass, etc.).
     const isOldMagnifierColor =
       particle.wasTransformedByMagnifier &&
-      timestamp - particle.lastMagnifierTransformTime > 1;
+      timestamp - particle.lastMagnifierTransformTime > 1 &&
+      !hadOtherElement;
 
     if (!isOldMagnifierColor) {
       if (particle.color === 'white' && !particle.isRefracted) {
