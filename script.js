@@ -56,7 +56,7 @@ let previousWidth = canvas.width;
 let previousHeight = canvas.height;
 resizeCanvas();
 
-// Global flags
+ // Global flags
 window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 
@@ -65,6 +65,8 @@ window.activeThermalVisionRects = [];
 window.enableInfrared = false;
 window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
+window.refractionIndexMultiplier = 1.0; // Default multiplier for refraction index
+window.wavelengthDiffMultiplier = 1.0; // Default multiplier for wavelength distance
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1247,6 +1249,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const settingsModal = document.querySelector('.settings-modal');
   const angleDiffSlider = document.getElementById('angleDiffSlider');
   const angleDiffValue = document.querySelector('.angle-diff-value');
+  const refractionIndexSlider = document.getElementById('refractionIndexSlider');
+  const refractionIndexValue = document.querySelector('.refraction-index-value');
+  const wavelengthDiffSlider = document.getElementById('wavelengthDiffSlider');
+  const wavelengthDiffValue = document.querySelector('.wavelength-diff-value');
 
   if (settingsBtn && settingsModal) {
     settingsBtn.addEventListener('click', (e) => {
@@ -1270,6 +1276,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const hideConnectionsToggle = document.getElementById('hideConnectionsToggle');
+
+  if (refractionIndexSlider && refractionIndexValue) {
+    refractionIndexSlider.addEventListener('input', (e) => {
+      const value = parseFloat(e.target.value);
+      window.refractionIndexMultiplier = value;
+      refractionIndexValue.textContent = value.toFixed(1);
+    });
+  }
+
+  if (wavelengthDiffSlider && wavelengthDiffValue) {
+    wavelengthDiffSlider.addEventListener('input', (e) => {
+      const value = parseFloat(e.target.value);
+      window.wavelengthDiffMultiplier = value;
+      wavelengthDiffValue.textContent = value.toFixed(1);
+    });
+  }
   if (hideConnectionsToggle) {
     hideConnectionsToggle.addEventListener('change', (e) => {
       window.hideConnections = e.target.checked;

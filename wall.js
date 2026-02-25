@@ -304,7 +304,8 @@ export class ColoredWall {
 
     // this.wavelength is assigned when the wall color is selected
     const wallWavelength = this.wavelength != null ? this.wavelength : 560;
-    const diff = Math.abs(wallWavelength - particleWavelength);
+    const wlMult = (typeof window !== 'undefined' && window.wavelengthDiffMultiplier) || 1.0;
+    const diff = Math.abs(wallWavelength - particleWavelength) * wlMult;
 
     // Base reflection probability purely from wavelength distance:
     // - 100% when wavelengths match
