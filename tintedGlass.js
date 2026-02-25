@@ -201,6 +201,7 @@ export class TintedGlass {
       '#ff7f00': 620, // Orange
       '#ffff00': 580, // Yellow
       '#00ff00': 530, // Green
+      '#00ffff': 490, // Cyan
       '#0000ff': 470, // Blue
       '#4b0082': 420, // Indigo
       '#8b00ff': 400, // Violet

@@ -155,6 +155,7 @@ export class ColorParticle {
       '#ff7f00': 620,
       '#ffff00': 580,
       '#00ff00': 530,
+      '#00ffff': 490,
       '#0000ff': 470,
       '#4b0082': 420,
       '#8b00ff': 400,
@@ -204,6 +205,7 @@ export class ColorParticle {
       { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.116, gravity: 0.00 },
       { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.096, gravity: 0.00 },
       { name: 'Green',  hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.076, gravity: 0.00 },
+      { name: 'Cyan',   hex: '#00FFFF', wavelength: 490, refractionIndex: 1.05185, angle: -0.066, gravity: 0.00 },
       { name: 'Blue',   hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.056, gravity: 0.00 },
       { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.036, gravity: 0.00 },
       { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.016, gravity: 0.00 }

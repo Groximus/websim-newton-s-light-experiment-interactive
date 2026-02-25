@@ -93,6 +93,7 @@ export class WavelengthDetector {
       '#ff7f00': 620,
       '#ffff00': 580,
       '#00ff00': 530,
+      '#00ffff': 490,
       '#0000ff': 470,
       '#4b0082': 420,
       '#8b00ff': 400,

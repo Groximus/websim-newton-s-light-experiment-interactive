@@ -242,6 +242,7 @@ export class ColoredWall {
       { name: 'Orange', hex: '#FF7F00', wavelength: 620 },
       { name: 'Yellow', hex: '#FFFF00', wavelength: 580 },
       { name: 'Green', hex: '#00FF00', wavelength: 530 },
+      { name: 'Cyan', hex: '#00FFFF', wavelength: 490 },
       { name: 'Blue', hex: '#0000FF', wavelength: 470 },
       { name: 'Indigo', hex: '#4B0082', wavelength: 420 },
       { name: 'Violet', hex: '#8B00FF', wavelength: 400 }
