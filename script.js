@@ -38,7 +38,7 @@ let panStartOffsetY = 0;
 // Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
 
- // Setup canvas size
+ /* Setup canvas size ensuring world space keeps a 9:16 aspect ratio */
 function resizeCanvas() {
   const parent = canvas.parentElement;
   if (!parent) return;
@@ -47,15 +47,29 @@ function resizeCanvas() {
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 
-  // Compute new dimensions from parent
-  const newWidth = parent.clientWidth;
-  const newHeight = parent.clientHeight;
+  // Parent available drawing area
+  const parentW = parent.clientWidth;
+  const parentH = parent.clientHeight;
 
-  // Always sync CSS size to avoid browser scaling (which causes stretching)
+  // Desired aspect ratio: width / height = 9 / 16
+  const targetAspect = 9 / 16;
+
+  // Compute the largest size that fits inside parent while preserving 9:16
+  let newWidth = parentW;
+  let newHeight = Math.round(newWidth / targetAspect);
+
+  if (newHeight > parentH) {
+    newHeight = parentH;
+    newWidth = Math.round(newHeight * targetAspect);
+  }
+
+  // Center the canvas visually inside the parent by setting CSS size and margins
   canvas.style.width = `${newWidth}px`;
   canvas.style.height = `${newHeight}px`;
+  canvas.style.marginLeft = `${Math.round((parentW - newWidth) / 2)}px`;
+  canvas.style.marginTop = `${Math.round((parentH - newHeight) / 2)}px`;
 
-  // Only update backing store if dimensions actually changed
+  // Only update backing store if dimensions actually changed (avoid unnecessary reallocation)
   if (canvas.width !== newWidth || canvas.height !== newHeight) {
     canvas.width = newWidth;
     canvas.height = newHeight;
