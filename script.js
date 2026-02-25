@@ -897,7 +897,7 @@ function initializeControls() {
       const speedSlider = control.querySelector('.speed-slider');
       const reverseToggle = control.querySelector('.reverse-toggle'); 
       const sizeSlider = control.querySelector('.size-slider');
-      const attachedRotationToggle = control.querySelector('.attached-rotation-toggle');
+      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -921,10 +921,10 @@ function initializeControls() {
         });
       }
 
-      if (attachedRotationToggle) {
-        attachedRotationToggle.checked = element.prioritizeAttachedRotation;
-        attachedRotationToggle.addEventListener('change', (e) => {
-          element.prioritizeAttachedRotation = e.target.checked;
+      if (rotateAttachmentsToggle) {
+        rotateAttachmentsToggle.checked = element.rotatingAttachments;
+        rotateAttachmentsToggle.addEventListener('change', (e) => {
+          element.rotatingAttachments = e.target.checked;
         });
       }
 
@@ -4691,10 +4691,10 @@ function updateAttachedElement(element) {
       element.x = socketPos.x;
       element.y = socketPos.y;
       
-      // Only update the angle if the element is not a TintedGlass, ThermalVision, or InfraredFilter
-      // and the spinning circle is allowed to override attached element rotation
+      // When rotatingAttachments is enabled, overwrite element rotation;
+      // otherwise keep the element's own rotation.
       if (
-        !spinningCircle.prioritizeAttachedRotation &&
+        spinningCircle.rotatingAttachments &&
         !(element instanceof TintedGlass) &&
         !(element instanceof ThermalVision) &&
         !(element instanceof InfraredFilter)
