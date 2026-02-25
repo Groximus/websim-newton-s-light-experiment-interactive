@@ -4693,20 +4693,48 @@ function updateAttachedElement(element) {
       
       // When rotatingAttachments is enabled, overwrite element rotation with attachment rotation
       if (spinningCircle.rotatingAttachments) {
-        element.angle = spinningCircle.attachmentRotation;
-        
-        // Update the rotation slider in the controls panel if it exists
-        const elementKey = Object.keys(elementInstances).find(key => elementInstances[key] === element);
-        if (elementKey) {
-          const controlsKey = elementKey.replace(/\d+$/, match => match === '2' ? '2' : match === '3' ? '3' : '');
-          const controls = elementControls[controlsKey];
+        const attachedAngleDeg = spinningCircle.attachmentRotation;
+
+        // Special handling for light sources: overwrite "Direction" stat
+        if (element instanceof LightSource) {
+          element.angle = attachedAngleDeg;
+
+          // Find the correct light controls panel
+          let controls = null;
+          if (element === lightSource) {
+            controls = elementControls.light;
+          } else if (element === lightSource2) {
+            controls = elementControls.light2;
+          } else if (element === lightSource3) {
+            controls = elementControls.light3;
+          }
+
           if (controls) {
-            const rotationSlider = controls.querySelector('.rotation-slider');
-            if (rotationSlider) {
-              rotationSlider.value = spinningCircle.attachmentRotation;
-              const rotationLabel = controls.querySelector('label .value');
-              if (rotationLabel) {
-                rotationLabel.textContent = Math.round(spinningCircle.attachmentRotation);
+            const directionSlider = controls.querySelector('.direction-slider');
+            if (directionSlider) {
+              directionSlider.value = attachedAngleDeg;
+              // Trigger the existing input handler so any linked UI/stat stays in sync
+              directionSlider.dispatchEvent(new Event('input'));
+            }
+          }
+        } else {
+          // Default: overwrite generic rotation stat for non-light elements
+          element.angle = attachedAngleDeg;
+
+          // Update the rotation slider in the controls panel if it exists
+          const elementKey = Object.keys(elementInstances).find(
+            key => elementInstances[key] === element
+          );
+          if (elementKey) {
+            const controls = elementControls[elementKey];
+            if (controls) {
+              const rotationSlider = controls.querySelector('.rotation-slider');
+              if (rotationSlider) {
+                rotationSlider.value = attachedAngleDeg;
+                const rotationLabel = controls.querySelector('label .value');
+                if (rotationLabel) {
+                  rotationLabel.textContent = Math.round(attachedAngleDeg);
+                }
               }
             }
           }
