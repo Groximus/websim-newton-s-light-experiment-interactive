@@ -3193,7 +3193,8 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
     !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
     !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3 &&
-    !isDraggingThermalVision && !isDraggingThermalVision2 && !isDraggingThermalVision3
+    !isDraggingThermalVision && !isDraggingThermalVision2 && !isDraggingThermalVision3 &&
+    !isDraggingInfraredFilter && !isDraggingInfraredFilter2 && !isDraggingInfraredFilter3
   ) {
     return;
   }
@@ -3498,9 +3499,10 @@ function updateCursor(x, y) {
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
       isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
-      isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3) {
+      isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
+      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
