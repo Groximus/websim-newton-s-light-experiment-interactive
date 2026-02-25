@@ -45,30 +45,41 @@ export class ColorParticle {
     this.x += this.velocity.x;
     this.y += this.velocity.y;
 
-    // Apply smooth perpendicular waviness based on global setting
-    if (typeof window !== 'undefined' && window.particleWavyness && window.particleWavyness > 0) {
-      const wavyness = window.particleWavyness; // 0–100
-      const angle = Math.atan2(this.velocity.y, this.velocity.x) || 0;
+    // Apply smooth perpendicular waviness based on global settings
+    if (typeof window !== 'undefined') {
+      const wavyness = window.particleWavyness || 0;          // per-particle rhythm (0–100)
+      const unionWavyness = window.particleWavynessUnion || 0; // shared rhythm (0–100)
+      const totalWavyness = wavyness + unionWavyness;
 
-      // Perpendicular unit vector to current direction
-      const nx = -Math.sin(angle);
-      const ny = Math.cos(angle);
+      if (totalWavyness > 0) {
+        const angle = Math.atan2(this.velocity.y, this.velocity.x) || 0;
 
-      // Amplitude grows with wavyness (0px–10px)
-      const amplitude = wavyness * 0.1;
+        // Perpendicular unit vector to current direction
+        const nx = -Math.sin(angle);
+        const ny = Math.cos(angle);
 
-      // Frequency scales gently with wavyness to keep it smooth
-      const baseFreq = 0.003;            // rad/ms
-      const extraFreq = 0.00007 * wavyness;
-      const freq = baseFreq + extraFreq;
+        // Amplitude grows with combined wavyness (0px–20px at 200 total, effectively 0–10 in normal use)
+        const amplitude = totalWavyness * 0.1;
 
-      const t = (currentTime || performance.now());
-      const phase = t * freq + this.id * 0.5;
+        // Frequency scales gently with total wavyness to keep it smooth
+        const baseFreq = 0.003;                  // rad/ms
+        const extraFreq = 0.00007 * totalWavyness;
+        const freq = baseFreq + extraFreq;
 
-      const offset = Math.sin(phase) * amplitude;
+        const t = (currentTime || performance.now());
 
-      this.x += nx * offset;
-      this.y += ny * offset;
+        // Union wavyness: all particles share the same phase when union slider > 0
+        // Per-particle wavyness: only when union is 0, keep old independent rhythm.
+        let phase = t * freq;
+        if (unionWavyness === 0 && wavyness > 0) {
+          phase += this.id * 0.5;
+        }
+
+        const offset = Math.sin(phase) * amplitude;
+
+        this.x += nx * offset;
+        this.y += ny * offset;
+      }
     }
   }
 

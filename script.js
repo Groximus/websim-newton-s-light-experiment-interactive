@@ -63,6 +63,7 @@ window.angleDifferentiation = 1.0; // Default multiplier for angle spread
 window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
 window.particleBlurMultiplier = 0.0; // Default multiplier for particle & trail blur
 window.particleWavyness = 0.0; // Default waviness (no zigzag)
+window.particleWavynessUnion = 0.0; // Default union waviness (no shared zigzag)
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1251,6 +1252,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const particleBlurValue = document.querySelector('.particle-blur-value');
   const particleWavynessSlider = document.getElementById('particleWavynessSlider');
   const particleWavynessValue = document.querySelector('.particle-wavyness-value');
+  const particleWavynessUnionSlider = document.getElementById('particleWavynessUnionSlider');
+  const particleWavynessUnionValue = document.querySelector('.particle-wavyness-union-value');
 
   if (settingsBtn && settingsModal) {
     settingsBtn.addEventListener('click', (e) => {
@@ -1305,6 +1308,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const clamped = Math.max(0, Math.min(100, raw));
       window.particleWavyness = clamped;
       particleWavynessValue.textContent = Math.round(clamped).toString();
+    });
+  }
+
+  if (particleWavynessUnionSlider && particleWavynessUnionValue) {
+    particleWavynessUnionSlider.value = (window.particleWavynessUnion || 0).toString();
+    particleWavynessUnionValue.textContent = Math.round(window.particleWavynessUnion || 0).toString();
+
+    particleWavynessUnionSlider.addEventListener('input', (e) => {
+      const raw = parseFloat(e.target.value) || 0;
+      const clamped = Math.max(0, Math.min(100, raw));
+      window.particleWavynessUnion = clamped;
+      particleWavynessUnionValue.textContent = Math.round(clamped).toString();
     });
   }
 
