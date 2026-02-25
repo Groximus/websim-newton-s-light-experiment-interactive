@@ -279,6 +279,13 @@ coloredWall2.brightness = 0.2;
 const coloredWall3 = new ColoredWall(canvas.width - 150, canvas.height / 4 - 170);
 coloredWall3.brightness = 0.2;
 const magnifyingGlass = new MagnifyingGlass(canvas.width - 550, canvas.height / 3 - 50);
+
+// Place the primary segmented wall to the left and slightly down from the magnifying glass
+// (left by ~120px, down by ~40px)
+if (typeof segmentedWall !== 'undefined' && segmentedWall !== null) {
+  segmentedWall.x = magnifyingGlass.x - 120;
+  segmentedWall.y = magnifyingGlass.y + 40;
+}
 const magnifyingGlass2 = new MagnifyingGlass(canvas.width - 450, canvas.height / 3 - 50);
 const magnifyingGlass3 = new MagnifyingGlass(canvas.width - 350, canvas.height / 4 - 50);
 const waterTube = new WaterTube(400, canvas.height / 2);
