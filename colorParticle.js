@@ -20,6 +20,9 @@ export class ColorParticle {
     this.entryTimeInMagnifyingGlass = null;
     this.touchedMagnifyingGlass = false;
     this.touchedOtherElement = false; 
+    // Tracking for magnifying glass color feedback
+    this.wasTransformedByMagnifier = false;
+    this.lastMagnifierTransformTime = 0;
   }
 
   setZIndex(color) {

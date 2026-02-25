@@ -99,23 +99,32 @@ export class MagnifyingGlass {
     particle.velocity.y = dirY * particle.speed;
 
     const timestamp = performance.now();
+    const previousColor = particle.color;
 
-    if (particle.color === 'white' && !particle.isRefracted) {
-      this.touchedColors = []; 
-      const whiteColors = [
-        '#FF0000', 
-        '#FF7F00', 
-        '#FFFF00', 
-        '#00FF00', 
-        '#0000FF', 
-        '#4B0082', 
-        '#8B00FF'  
-      ];
-      whiteColors.forEach(color => {
-        this.touchedColors.push({ color: color, timestamp: timestamp });
-      });
-    } else {
-      this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+    // When gathering colors, ignore particles that were recolored by this magnifier
+    // more than 1 ms ago, so they don't feed back indefinitely.
+    const isOldMagnifierColor =
+      particle.wasTransformedByMagnifier &&
+      timestamp - particle.lastMagnifierTransformTime > 1;
+
+    if (!isOldMagnifierColor) {
+      if (particle.color === 'white' && !particle.isRefracted) {
+        this.touchedColors = []; 
+        const whiteColors = [
+          '#FF0000', 
+          '#FF7F00', 
+          '#FFFF00', 
+          '#00FF00', 
+          '#0000FF', 
+          '#4B0082', 
+          '#8B00FF'  
+        ];
+        whiteColors.forEach(color => {
+          this.touchedColors.push({ color: color, timestamp: timestamp });
+        });
+      } else {
+        this.touchedColors.push({ color: particle.color, timestamp: timestamp });
+      }
     }
 
     const recentTime = timestamp - 200;
@@ -137,6 +146,13 @@ export class MagnifyingGlass {
     // Set isRefracted to false if the particle becomes white
     if (this.isWhiteLight(combinedColor)) {
       particle.isRefracted = false;
+    }
+
+    // Mark particles whose color was actually changed by this magnifier,
+    // so their contribution to future averages is limited in time.
+    if (combinedColor !== previousColor) {
+      particle.wasTransformedByMagnifier = true;
+      particle.lastMagnifierTransformTime = timestamp;
     }
 
     return { remove: false };
