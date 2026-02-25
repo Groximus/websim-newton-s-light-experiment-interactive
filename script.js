@@ -38,7 +38,7 @@ let panStartOffsetY = 0;
 // Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
 
- // Setup canvas size (always enforce world aspect ratio 9:16)
+  // Setup canvas size
 function resizeCanvas() {
   const parent = canvas.parentElement;
   if (!parent) return;
@@ -47,35 +47,22 @@ function resizeCanvas() {
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 
-  // Parent available drawing area
-  const parentW = parent.clientWidth;
-  const parentH = parent.clientHeight;
+  // Determine new height from parent (use vertical size as basis)
+  const parentHeight = parent.clientHeight;
+  const newHeight = Math.max(1, Math.round(parentHeight)); // ensure at least 1px
 
-  // Desired world aspect ratio: width / height = 9 / 16
-  const desiredRatio = 9 / 16;
+  // Compute width to enforce a 16:9 aspect ratio based on the vertical size
+  const aspectRatio = 16 / 9;
+  const newWidth = Math.max(1, Math.round(newHeight * aspectRatio));
 
-  // Compute the largest canvas size that fits inside the parent while preserving 9:16
-  let newWidth, newHeight;
-  if (parentW / parentH > desiredRatio) {
-    // Parent is wider than desired -> limit by height
-    newHeight = Math.floor(parentH);
-    newWidth = Math.floor(newHeight * desiredRatio);
-  } else {
-    // Parent is taller (or equal) -> limit by width
-    newWidth = Math.floor(parentW);
-    newHeight = Math.floor(newWidth / desiredRatio);
-  }
-
-  // Apply CSS pixel size (keeps the canvas visually sized)
+  // Set CSS size to the computed 16:9 box and center it horizontally within the parent
   canvas.style.width = `${newWidth}px`;
   canvas.style.height = `${newHeight}px`;
-
-  // Center the canvas within its parent to avoid it hugging one side
   canvas.style.display = 'block';
-  canvas.style.marginLeft = `${Math.max(0, Math.floor((parentW - newWidth) / 2))}px`;
-  canvas.style.marginTop = `${Math.max(0, Math.floor((parentH - newHeight) / 2))}px`;
+  canvas.style.marginLeft = 'auto';
+  canvas.style.marginRight = 'auto';
 
-  // Only update backing store if dimensions actually changed to avoid expensive reallocation
+  // Only update backing store if dimensions actually changed
   if (canvas.width !== newWidth || canvas.height !== newHeight) {
     canvas.width = newWidth;
     canvas.height = newHeight;
@@ -85,14 +72,6 @@ function resizeCanvas() {
       trailCanvas.style.height = `${newHeight}px`;
       trailCanvas.width = newWidth;
       trailCanvas.height = newHeight;
-      // Ensure the trail canvas shares same CSS centering as the main canvas
-      trailCanvas.style.display = 'block';
-      trailCanvas.style.marginLeft = canvas.style.marginLeft;
-      trailCanvas.style.marginTop = canvas.style.marginTop;
-      // Place trail canvas behind main canvas (if it's appended later ensure stacking order)
-      trailCanvas.style.position = 'absolute';
-      trailCanvas.style.left = canvas.style.marginLeft;
-      trailCanvas.style.top = canvas.style.marginTop;
     }
   }
 }
