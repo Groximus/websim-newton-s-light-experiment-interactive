@@ -133,7 +133,9 @@ export class ColorParticle {
       '#8b00ff': 400,
       '#ffffff': 550,
       'white': 550,
-      '#000000': 800 // infrared pseudo-color
+      '#000000': 800,    // infrared pseudo-color (black hex)
+      'black': 800,      // infrared when specified as named color
+      'infrared': 800    // explicit infrared label
     };
     if (map[c] !== undefined) return map[c];
 
