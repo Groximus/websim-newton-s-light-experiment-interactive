@@ -20,13 +20,17 @@ export class TintedGlass {
     ctx.beginPath();
     ctx.rect(-this.width/2, -this.height/2, this.width, this.height);
     
-    // Create gradient with glass-like effect and use the current color
+    // Create gradient with glass-like effect and use the current color.
+    // Visual alpha reacts gently to opacity:
+    //   opacity 0   -> alpha ~0.30 (current look)
+    //   opacity 1.0 -> alpha ~0.45 (still far from fully opaque)
     const gradient = ctx.createLinearGradient(
       -this.width/2, 0,
       this.width/2, 0
     );
-    const baseColor = this.hexToRgba(this.color, 0.3);
-    const highlightColor = this.hexToRgba(this.color, 0.4);
+    const visualAlpha = 0.3 + this.opacity * 0.15;
+    const baseColor = this.hexToRgba(this.color, visualAlpha);
+    const highlightColor = this.hexToRgba(this.color, visualAlpha + 0.05);
     gradient.addColorStop(0, baseColor);
     gradient.addColorStop(0.5, highlightColor);
     gradient.addColorStop(1, baseColor);
