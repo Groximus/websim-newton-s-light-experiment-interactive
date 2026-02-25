@@ -142,7 +142,9 @@ export class MagnifyingGlass {
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
     if (isWhiteLight && particle.color !== 'white') {
-      this.particleCounter = (this.particleCounter + 1) % 7;
+      const cycleSize =
+        (typeof window !== 'undefined' && window.enableInfrared) ? 9 : 8;
+      this.particleCounter = (this.particleCounter + 1) % cycleSize;
       if (this.particleCounter >= 1) {
         return { remove: true };
       }
