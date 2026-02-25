@@ -11,6 +11,7 @@ import { WaterTube } from './waterTube.js';
 import { SpinningCircle } from './spinningCircle.js';
 import { TintedGlass } from './tintedGlass.js';
 import { PhotoSensor } from './photoSensor.js';
+import { ThermalVision } from './thermalVision.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -51,6 +52,10 @@ function resizeCanvas() {
 let previousWidth = canvas.width;
 let previousHeight = canvas.height;
 resizeCanvas();
+
+// Global flags
+window.enableInfrared = false;
+window.activeThermalVisionRects = [];
 
 // Add resize handling for drag and drop
 window.addEventListener('resize', () => {
@@ -165,6 +170,11 @@ window.addEventListener('resize', () => {
   photoSensor2.y *= heightRatio;
   photoSensor3.x *= widthRatio;
   photoSensor3.y *= heightRatio;
+
+  if (typeof thermalVision !== 'undefined') {
+    thermalVision.x *= widthRatio;
+    thermalVision.y *= heightRatio;
+  }
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -224,6 +234,7 @@ const tintedGlass3 = new TintedGlass(canvas.width - 300, canvas.height / 4);
 const photoSensor = new PhotoSensor(canvas.width - 400, canvas.height / 2);
 const photoSensor2 = new PhotoSensor(canvas.width - 450, canvas.height / 3);
 const photoSensor3 = new PhotoSensor(canvas.width - 500, canvas.height / 4);
+const thermalVision = new ThermalVision(canvas.width / 2, canvas.height / 2);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -274,6 +285,7 @@ let isDraggingTintedGlass3 = false;
 let isDraggingPhotoSensor = false;
 let isDraggingPhotoSensor2 = false;
 let isDraggingPhotoSensor3 = false;
+let isDraggingThermalVision = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -323,6 +335,7 @@ const elementVisibility = {
   photoSensor: true,
   photoSensor2: false,
   photoSensor3: false,
+  thermalVision: false,
 };
 
 const elementInstances = {
@@ -365,6 +378,7 @@ const elementInstances = {
   photoSensor,
   photoSensor2,
   photoSensor3,
+  thermalVision,
 };
 
 function ensureElementInView(element) {
@@ -423,6 +437,7 @@ const elementControls = {
   photoSensor: document.querySelector('#photoSensorControls'),
   photoSensor2: document.querySelector('#photoSensor2Controls'),
   photoSensor3: document.querySelector('#photoSensor3Controls'),
+  thermalVision: document.querySelector('#thermalVisionControls'),
 };
 
 // Initialize sliders
@@ -1014,6 +1029,14 @@ document.addEventListener('DOMContentLoaded', () => {
       window.highQualityGraphics = e.target.checked;
     });
   }
+
+  const infraredToggle = document.getElementById('infraredToggle');
+  if (infraredToggle) {
+    infraredToggle.checked = false;
+    infraredToggle.addEventListener('change', (e) => {
+      window.enableInfrared = e.target.checked;
+    });
+  }
 });
 
 // Element controls toggles
@@ -1057,6 +1080,7 @@ const toggleVisibility = {
   photoSensor: document.getElementById('photoSensorToggle'),
   photoSensor2: document.getElementById('photoSensor2Toggle'),
   photoSensor3: document.getElementById('photoSensor3Toggle'),
+  thermalVision: document.getElementById('thermalVisionToggle'),
 };
 
  // Add visibility toggle event listeners
@@ -1237,6 +1261,7 @@ function update(currentTime) {
   updateAttachedElement(photoSensor);
   updateAttachedElement(photoSensor2);
   updateAttachedElement(photoSensor3);
+  updateAttachedElement(thermalVision);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1471,6 +1496,13 @@ function update(currentTime) {
     photoSensor3.updateParticleCount(particles);
     photoSensor3.draw(ctx);
   }
+
+  if (elementVisibility.thermalVision) {
+    thermalVision.draw(ctx);
+  }
+
+  // Update active thermal vision regions for particle rendering
+  window.activeThermalVisionRects = elementVisibility.thermalVision ? [thermalVision] : [];
 
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 20;
@@ -2333,6 +2365,13 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.y = point.y - photoSensor3.y;
     photoSensor3.attachedTo = null;
   }
+
+  if (elementVisibility.thermalVision && thermalVision.containsPoint(point.x, point.y)) {
+    isDraggingThermalVision = true;
+    dragOffset.x = point.x - thermalVision.x;
+    dragOffset.y = point.y - thermalVision.y;
+    thermalVision.attachedTo = null;
+  }
   
   updateCursor(point.x, point.y);
 });
@@ -2534,6 +2573,11 @@ canvas.addEventListener('mousemove', (e) => {
     photoSensor3.x = point.x - dragOffset.x;
     photoSensor3.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingThermalVision) {
+    thermalVision.x = point.x - dragOffset.x;
+    thermalVision.y = point.y - dragOffset.y;
+  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -2640,6 +2684,8 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(photoSensor2, elementControls.photoSensor2, e);
     } else if (elementVisibility.photoSensor3 && photoSensor3.containsPoint(point.x, point.y)) {
       showControls(photoSensor3, elementControls.photoSensor3, e);
+    } else if (elementVisibility.thermalVision && thermalVision.containsPoint(point.x, point.y)) {
+      showControls(thermalVision, elementControls.thermalVision, e);
     } else {
       hideAllControls();
     }
@@ -2789,6 +2835,10 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(photoSensor3); 
     isDraggingPhotoSensor3 = false;
   }
+  if (isDraggingThermalVision) {
+    checkAttachment(thermalVision);
+    isDraggingThermalVision = false;
+  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -2830,6 +2880,7 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingPhotoSensor = false;
   isDraggingPhotoSensor2 = false;
   isDraggingPhotoSensor3 = false;
+  isDraggingThermalVision = false;
   
   updateCursor(point.x, point.y);
 });
@@ -2850,7 +2901,8 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
     !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
-    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3
+    !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3 &&
+    !isDraggingThermalVision
   ) {
     return;
   }
@@ -3107,6 +3159,7 @@ function updateCursor(x, y) {
   const isPhotoSensorHovered = elementVisibility.photoSensor && photoSensor.containsPoint(x, y);
   const isPhotoSensor2Hovered = elementVisibility.photoSensor2 && photoSensor2.containsPoint(x, y);
   const isPhotoSensor3Hovered = elementVisibility.photoSensor3 && photoSensor3.containsPoint(x, y);
+  const isThermalVisionHovered = elementVisibility.thermalVision && thermalVision.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 

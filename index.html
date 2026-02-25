@@ -176,10 +176,20 @@
           <input type="checkbox" id="photoSensor3Toggle">
           <label for="photoSensor3Toggle">Photo Sensor 3</label>
         </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="thermalVisionToggle">
+          <label for="thermalVisionToggle">Termal Vision</label>
+        </div>
       </div>
     </div>
 
     <div class="attribution">By Groximus</div>
+
+    <!-- Infrared Toggle -->
+    <label class="infrared-btn" for="infraredToggle">
+      <input type="checkbox" id="infraredToggle">
+      Enable Infrared
+    </label>
 
     <!-- Trails Toggle -->
     <label class="trail-btn" for="trailToggle">
@@ -1006,6 +1016,23 @@
       <div class="slider-group">
         <label>Size <span class="value size-value">60</span></label>
         <input type="range" class="size-slider" min="30" max="150" value="60">
+      </div>
+    </div>
+
+    <!-- Termal Vision Controls -->
+    <div id="thermalVisionControls" class="popup-controls thermal-vision-controls hidden">
+      <h3>Termal Vision</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">360</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="360">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value width-value">120</span></label>
+        <input type="range" class="width-slider" min="40" max="400" value="120">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">200</span></label>
+        <input type="range" class="height-slider" min="40" max="400" value="200">
       </div>
     </div>
   </div>

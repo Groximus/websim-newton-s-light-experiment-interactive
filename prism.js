@@ -163,6 +163,17 @@ export class Prism {
       { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
     ];
 
+    if (typeof window !== 'undefined' && window.enableInfrared) {
+      colors.push({
+        name: 'Infrared',
+        hex: '#000000',
+        wavelength: 800,
+        refractionIndex: 1.0514,
+        angle: -0.066,
+        gravity: 0.001
+      });
+    }
+
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);

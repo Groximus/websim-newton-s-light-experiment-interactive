@@ -71,6 +71,17 @@ export class MirrorDome {
         { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
         { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
       ];
+
+      if (typeof window !== 'undefined' && window.enableInfrared) {
+        colors.push({
+          name: 'Infrared',
+          hex: '#000000',
+          wavelength: 800,
+          refractionIndex: 1.0514,
+          angle: -0.066,
+          gravity: 0.001
+        });
+      }
       
       return {
         decompose: true,
@@ -198,6 +209,17 @@ export class RectangularMirror {
         { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
         { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
       ];
+
+      if (typeof window !== 'undefined' && window.enableInfrared) {
+        colors.push({
+          name: 'Infrared',
+          hex: '#000000',
+          wavelength: 800,
+          refractionIndex: 1.0514,
+          angle: -0.066,
+          gravity: 0.001
+        });
+      }
       
       return {
         decompose: true,
@@ -361,6 +383,17 @@ export class TriangularMirror {
         { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.020, gravity: 0.001010 },
         { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.012, gravity: 0.001012 }
       ];
+
+      if (typeof window !== 'undefined' && window.enableInfrared) {
+        colors.push({
+          name: 'Infrared',
+          hex: '#000000',
+          wavelength: 800,
+          refractionIndex: 1.0514,
+          angle: -0.066,
+          gravity: 0.001
+        });
+      }
       
       return {
         decompose: true,

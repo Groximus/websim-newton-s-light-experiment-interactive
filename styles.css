@@ -419,6 +419,12 @@ label {
   gap: 10px;
 }
 
+.thermal-vision-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .instructions {
   position: fixed;
   top: 20px;
@@ -456,6 +462,32 @@ label {
 
 .hide-connections-btn:hover {
   background: rgba(53, 122, 189, 0.8);
+}
+
+.infrared-btn {
+  position: fixed;
+  bottom: 160px;
+  right: 10px;
+  padding: 5px 10px;
+  background: rgba(200, 80, 80, 0.7);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  transition: background 0.3s;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+.infrared-btn input[type="checkbox"] {
+  margin-right: 5px;
+}
+
+.infrared-btn:hover {
+  background: rgba(170, 60, 60, 0.8);
 }
 
 .trail-btn {

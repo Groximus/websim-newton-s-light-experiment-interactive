@@ -48,6 +48,37 @@ export class ColorParticle {
 
   draw(ctx) {
     const hq = typeof window !== 'undefined' && window.highQualityGraphics;
+
+    // Determine display color, possibly overridden by thermal vision
+    let baseColor = this.color;
+    const cUpper = (this.color || '').toUpperCase();
+
+    // High quality display color tweaks (before thermal)
+    if (hq) {
+      if (cUpper === '#FF7F00') {
+        baseColor = '#FF3000';
+      }
+      if (cUpper === '#4B0082') {
+        baseColor = '#1A00D0';
+      }
+    }
+
+    // Apply thermal vision tint if inside any active thermal region
+    let displayColor = baseColor;
+    if (typeof window !== 'undefined' && Array.isArray(window.activeThermalVisionRects)) {
+      for (const tv of window.activeThermalVisionRects) {
+        if (tv && typeof tv.containsPoint === 'function' && tv.containsPoint(this.x, this.y)) {
+          const wl = this.getApproxWavelength(this.color);
+          // Map wavelength 400–800 nm to intensity 0–1
+          const clamped = Math.max(400, Math.min(800, wl));
+          const intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
+          const level = Math.round(255 * intensity);
+          displayColor = `rgb(${level}, ${level}, ${level})`;
+          break;
+        }
+      }
+    }
+
     ctx.save();
     if (hq) {
       // Scale glow: full for non-refracted white, 1/7 for refracted/decomposed and colored particles
@@ -57,18 +88,6 @@ export class ColorParticle {
 
       ctx.globalAlpha = this.opacity * 0.7 * glowFactor;
       ctx.globalCompositeOperation = 'lighter';
-
-      // Adjust display color for better hue perception in HQ mode
-      let displayColor = this.color;
-      const c = (this.color || '').toUpperCase();
-      // Make orange appear more reddish
-      if (c === '#FF7F00') {
-        displayColor = '#FF3000';
-      }
-      // Make indigo look more between blue and violet (more bluish than violet)
-      if (c === '#4B0082') {
-        displayColor = '#1A00D0';
-      }
 
       ctx.fillStyle = displayColor;
 
@@ -94,10 +113,56 @@ export class ColorParticle {
       ctx.globalCompositeOperation = 'source-over';
       ctx.beginPath();
       ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
-      ctx.fillStyle = this.color;
+      ctx.fillStyle = displayColor;
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  getApproxWavelength(color) {
+    if (!color) return 550;
+    const c = String(color).toLowerCase();
+
+    const map = {
+      '#ff0000': 700,
+      '#ff7f00': 620,
+      '#ffff00': 580,
+      '#00ff00': 530,
+      '#0000ff': 470,
+      '#4b0082': 420,
+      '#8b00ff': 400,
+      '#ffffff': 550,
+      'white': 550,
+      '#000000': 800 // infrared pseudo-color
+    };
+    if (map[c] !== undefined) return map[c];
+
+    // Fallback: approximate from RGB
+    const { r, g, b } = this.hexToRgbSafe(color);
+    const sum = r + g + b || 1;
+    const rRatio = r / sum;
+    const gRatio = g / sum;
+    const bRatio = b / sum;
+    return (
+      rRatio * 700 +
+      gRatio * 530 +
+      bRatio * 470
+    );
+  }
+
+  hexToRgbSafe(hex) {
+    let c = (hex || '').replace('#', '');
+    if (c.length === 3) {
+      c = c.split('').map(ch => ch + ch).join('');
+    }
+    if (c.length !== 6 || /[^0-9a-f]/i.test(c)) {
+      return { r: 255, g: 255, b: 255 };
+    }
+    const bigint = parseInt(c, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return { r, g, b };
   }
 
   refract(prismAngle) {
@@ -106,14 +171,25 @@ export class ColorParticle {
     this.isRefracted = true;
 
     const colors = [
-{ name: 'Red',    hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.136, gravity: 0.00 },
-{ name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.116, gravity: 0.00 },
-{ name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.096, gravity: 0.00 },
-{ name: 'Green',  hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.076, gravity: 0.00 },
-{ name: 'Blue',   hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.056, gravity: 0.00 },
-{ name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.036, gravity: 0.00 },
-{ name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.016, gravity: 0.00 }
+      { name: 'Red',    hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515, angle: -0.136, gravity: 0.00 },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516, angle: -0.116, gravity: 0.00 },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517, angle: -0.096, gravity: 0.00 },
+      { name: 'Green',  hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518, angle: -0.076, gravity: 0.00 },
+      { name: 'Blue',   hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519, angle: -0.056, gravity: 0.00 },
+      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520, angle: -0.036, gravity: 0.00 },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521, angle: -0.016, gravity: 0.00 }
     ];
+
+    if (typeof window !== 'undefined' && window.enableInfrared) {
+      colors.push({
+        name: 'Infrared',
+        hex: '#000000',
+        wavelength: 800,
+        refractionIndex: 1.0514,
+        angle: -0.156,
+        gravity: 0.00
+      });
+    }
 
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
