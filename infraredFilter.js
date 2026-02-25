@@ -6,7 +6,6 @@ export class InfraredFilter {
     this.height = height;
     this.angle = 360;
     this.attachedTo = null;
-    // Opacity: 0 = fully transparent (no blocking), 1 = strongest blocking
     this.opacity = 0;
   }
 
@@ -14,19 +13,18 @@ export class InfraredFilter {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle * Math.PI / 180);
-
-    // Filter body
+    
     ctx.beginPath();
-    ctx.rect(-this.width / 2, -this.height / 2, this.width, this.height);
-
-    // Visual: reddish-transparent pane, slightly affected by opacity
+    ctx.rect(-this.width/2, -this.height/2, this.width, this.height);
+    
+    // Create gradient with dark red tint for IR filter
     const gradient = ctx.createLinearGradient(
-      -this.width / 2, 0,
-      this.width / 2, 0
+      -this.width/2, 0,
+      this.width/2, 0
     );
-    const visualAlpha = 0.25 + this.opacity * 0.2; // 0.25–0.45
-    const baseColor = `rgba(200, 50, 50, ${visualAlpha})`;
-    const highlightColor = `rgba(255, 120, 120, ${visualAlpha + 0.05})`;
+    const visualAlpha = 0.3 + this.opacity * 0.15;
+    const baseColor = this.hexToRgba('#440000', visualAlpha);
+    const highlightColor = this.hexToRgba('#550000', visualAlpha + 0.05);
     gradient.addColorStop(0, baseColor);
     gradient.addColorStop(0.5, highlightColor);
     gradient.addColorStop(1, baseColor);
@@ -34,11 +32,10 @@ export class InfraredFilter {
     ctx.fillStyle = gradient;
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255, 120, 120, 0.9)';
+    ctx.strokeStyle = 'rgba(200, 100, 100, 0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Socket indicator
     if (!window.hideConnections) {
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
@@ -49,6 +46,13 @@ export class InfraredFilter {
     ctx.restore();
   }
 
+  hexToRgba(hex, alpha) {
+    const r = parseInt(hex.substr(1,2), 16);
+    const g = parseInt(hex.substr(3,2), 16);
+    const b = parseInt(hex.substr(5,2), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
   getPlaceForSocketPosition() {
     return { x: this.x, y: this.y };
   }
@@ -56,15 +60,16 @@ export class InfraredFilter {
   containsPoint(x, y) {
     const dx = x - this.x;
     const dy = y - this.y;
+    
     const angle = -this.angle * Math.PI / 180;
     const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
-
+    
     return (
-      rotatedX >= -this.width / 2 &&
-      rotatedX <= this.width / 2 &&
-      rotatedY >= -this.height / 2 &&
-      rotatedY <= this.height / 2
+      rotatedX >= -this.width/2 &&
+      rotatedX <= this.width/2 &&
+      rotatedY >= -this.height/2 &&
+      rotatedY <= this.height/2
     );
   }
 
@@ -72,74 +77,105 @@ export class InfraredFilter {
     return this.containsPoint(particle.x, particle.y);
   }
 
-  /**
-   * Decide if a particle passes or is absorbed.
-   * Rules:
-   * - Infrared (black) passes 100% (ignores opacity).
-   * - Red passes a lot.
-   * - Orange barely.
-   * - Yellow minimal.
-   * - Below yellow (green/blue/indigo/violet/white) => nothing.
-   * Opacity scales blocking for non-infrared particles.
-   */
   handleParticleCollision(particle) {
-    if (!particle || !particle.color) return 'transmit';
-
-    const c = String(particle.color).toLowerCase();
-
-    // Map our colors
-    const isInfrared =
-      c === '#000000' || c === 'black' || c === 'infrared';
-    const isRed = c === '#ff0000';
-    const isOrange = c === '#ff7f00';
-    const isYellow = c === '#ffff00';
-
-    // Infrared: always pass, regardless of opacity
-    if (isInfrared) {
+    // Convert white particles to infrared
+    if (particle.color === 'white' || particle.color === '#FFFFFF') {
+      particle.color = '#000000'; // Infrared is represented as black
+      particle.isRefracted = true;
       return 'transmit';
     }
 
-    // Base pass chance by color
-    let basePassChance = 0;
-    if (isRed) {
-      basePassChance = 0.8;   // passes a lot
-    } else if (isOrange) {
-      basePassChance = 0.15;  // barely
-    } else if (isYellow) {
-      basePassChance = 0.05;  // minimal
-    } else {
-      basePassChance = 0;     // nothing
-    }
-
-    // If base chance is zero, absorb regardless of opacity
-    if (basePassChance <= 0) {
+    const wavelength = this.getWavelengthFromColor(particle.color);
+    
+    if (wavelength === null) {
       return 'absorb';
     }
 
-    // Convert slider opacity (0–1) into an effective blocking factor
-    // Keep weak at low values, strong near 1 (similar curve to TintedGlass)
-    let p = this.opacity; // [0,1]
+    let basePassChance;
+
+    // Infrared (800nm): 100% pass
+    if (wavelength >= 800) {
+      basePassChance = 1;
+    }
+    // Red (700nm): passes a lot (90%)
+    else if (wavelength >= 700) {
+      basePassChance = 0.9;
+    }
+    // Orange (620nm): barely passes (20%)
+    else if (wavelength >= 620) {
+      basePassChance = 0.2;
+    }
+    // Yellow (580nm): minimal (5%)
+    else if (wavelength >= 580) {
+      basePassChance = 0.05;
+    }
+    // Below yellow: nothing passes
+    else {
+      basePassChance = 0;
+    }
+
+    // Apply opacity as an overall multiplier
+    let p = this.opacity;
     let effectiveOpacity;
 
     if (p <= 0.2) {
-      effectiveOpacity = p * 0.2; // 0–0.04
+      effectiveOpacity = p * 0.2;
     } else if (p <= 0.7) {
       const t = (p - 0.2) / 0.5;
-      effectiveOpacity = 0.04 + t * 0.26; // 0.04–0.30
+      effectiveOpacity = 0.04 + t * 0.26;
     } else {
       const t = (p - 0.7) / 0.3;
-      effectiveOpacity = 0.30 + t * 0.70; // 0.30–1.0
+      effectiveOpacity = 0.30 + t * 0.70;
     }
 
-    const opacityFactor = 1 - effectiveOpacity; // 1 at 0 opacity, down to ~0 at high
+    const opacityFactor = 1 - effectiveOpacity;
     const finalPassChance = basePassChance * opacityFactor;
 
     if (Math.random() < finalPassChance) {
-      // Particle passes unchanged (no recoloring)
       return 'transmit';
     } else {
-      // Absorbed
       return 'absorb';
     }
+  }
+
+  getWavelengthFromColor(color) {
+    if (!color) return null;
+    const c = color.toLowerCase();
+
+    const map = {
+      '#ff0000': 700,
+      '#ff7f00': 620,
+      '#ffff00': 580,
+      '#00ff00': 530,
+      '#0000ff': 470,
+      '#4b0082': 420,
+      '#8b00ff': 400,
+      '#ffffff': 550,
+      'white': 550,
+      '#000000': 800,
+      'black': 800
+    };
+    if (map[c] !== undefined) return map[c];
+
+    const { r, g, b } = this.hexToRgb(color);
+    const sum = r + g + b || 1;
+    const rRatio = r / sum;
+    const gRatio = g / sum;
+    const bRatio = b / sum;
+    return (
+      rRatio * 700 +
+      gRatio * 530 +
+      bRatio * 470
+    );
+  }
+
+  hexToRgb(hex) {
+    hex = hex.replace('#', '');
+    
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    return { r, g, b };
   }
 }

@@ -151,15 +151,6 @@ window.addEventListener('resize', () => {
   waterTube3.x *= widthRatio;
   waterTube3.y *= heightRatio;
   
-  infraredFilter.x *= widthRatio;
-  infraredFilter.y *= heightRatio;
-
-  infraredFilter2.x *= widthRatio;
-  infraredFilter2.y *= heightRatio;
-
-  infraredFilter3.x *= widthRatio;
-  infraredFilter3.y *= heightRatio;
-  
   spinningCircle.x *= widthRatio;
   spinningCircle.y *= heightRatio;
   spinningCircle2.x *= widthRatio;
@@ -193,6 +184,13 @@ window.addEventListener('resize', () => {
     thermalVision3.x *= widthRatio;
     thermalVision3.y *= heightRatio;
   }
+  
+  infraredFilter.x *= widthRatio;
+  infraredFilter.y *= heightRatio;
+  infraredFilter2.x *= widthRatio;
+  infraredFilter2.y *= heightRatio;
+  infraredFilter3.x *= widthRatio;
+  infraredFilter3.y *= heightRatio;
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -249,15 +247,15 @@ const spinningCircle3 = new SpinningCircle(canvas.width - 600, canvas.height / 4
 const tintedGlass = new TintedGlass(canvas.width - 200, canvas.height / 2);
 const tintedGlass2 = new TintedGlass(canvas.width - 250, canvas.height / 3);
 const tintedGlass3 = new TintedGlass(canvas.width - 300, canvas.height / 4);
-const infraredFilter = new InfraredFilter(canvas.width - 260, canvas.height / 2);
-const infraredFilter2 = new InfraredFilter(canvas.width - 260, canvas.height / 3);
-const infraredFilter3 = new InfraredFilter(canvas.width - 260, canvas.height / 4);
 const photoSensor = new PhotoSensor(canvas.width - 400, canvas.height / 2);
 const photoSensor2 = new PhotoSensor(canvas.width - 450, canvas.height / 3);
 const photoSensor3 = new PhotoSensor(canvas.width - 500, canvas.height / 4);
 const thermalVision = new ThermalVision(canvas.width / 2, canvas.height / 2);
 const thermalVision2 = new ThermalVision(canvas.width / 2 + 80, canvas.height / 2);
 const thermalVision3 = new ThermalVision(canvas.width / 2 - 80, canvas.height / 2);
+const infraredFilter = new InfraredFilter(canvas.width - 350, canvas.height / 2);
+const infraredFilter2 = new InfraredFilter(canvas.width - 400, canvas.height / 3);
+const infraredFilter3 = new InfraredFilter(canvas.width - 450, canvas.height / 4);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -305,15 +303,15 @@ let isDraggingSpinningCircle3 = false;
 let isDraggingTintedGlass = false;
 let isDraggingTintedGlass2 = false;
 let isDraggingTintedGlass3 = false;
-let isDraggingInfraredFilter = false;
-let isDraggingInfraredFilter2 = false;
-let isDraggingInfraredFilter3 = false;
 let isDraggingPhotoSensor = false;
 let isDraggingPhotoSensor2 = false;
 let isDraggingPhotoSensor3 = false;
 let isDraggingThermalVision = false;
 let isDraggingThermalVision2 = false;
 let isDraggingThermalVision3 = false;
+let isDraggingInfraredFilter = false;
+let isDraggingInfraredFilter2 = false;
+let isDraggingInfraredFilter3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -360,15 +358,15 @@ const elementVisibility = {
   tintedGlass: true,
   tintedGlass2: false,
   tintedGlass3: false,
-  infraredFilter: false,
-  infraredFilter2: false,
-  infraredFilter3: false,
   photoSensor: true,
   photoSensor2: false,
   photoSensor3: false,
   thermalVision: false,
   thermalVision2: false,
   thermalVision3: false,
+  infraredFilter: false,
+  infraredFilter2: false,
+  infraredFilter3: false,
 };
 
 const elementInstances = {
@@ -408,15 +406,15 @@ const elementInstances = {
   tintedGlass,
   tintedGlass2,
   tintedGlass3,
-  infraredFilter,
-  infraredFilter2,
-  infraredFilter3,
   photoSensor,
   photoSensor2,
   photoSensor3,
   thermalVision,
   thermalVision2,
   thermalVision3,
+  infraredFilter,
+  infraredFilter2,
+  infraredFilter3,
 };
 
 function ensureElementInView(element) {
@@ -472,15 +470,15 @@ const elementControls = {
   tintedGlass: document.querySelector('#tintedGlassControls'),
   tintedGlass2: document.querySelector('#tintedGlass2Controls'),
   tintedGlass3: document.querySelector('#tintedGlass3Controls'),
-  infraredFilter: document.querySelector('#infraredFilterControls'),
-  infraredFilter2: document.querySelector('#infraredFilter2Controls'),
-  infraredFilter3: document.querySelector('#infraredFilter3Controls'),
   photoSensor: document.querySelector('#photoSensorControls'),
   photoSensor2: document.querySelector('#photoSensor2Controls'),
   photoSensor3: document.querySelector('#photoSensor3Controls'),
   thermalVision: document.querySelector('#thermalVisionControls'),
   thermalVision2: document.querySelector('#thermalVision2Controls'),
   thermalVision3: document.querySelector('#thermalVision3Controls'),
+  infraredFilter: document.querySelector('#infraredFilterControls'),
+  infraredFilter2: document.querySelector('#infraredFilter2Controls'),
+  infraredFilter3: document.querySelector('#infraredFilter3Controls'),
 };
 
 // Initialize sliders
@@ -983,56 +981,6 @@ function initializeControls() {
     }
   });
 
-  // For infrared filters
-  Object.entries(elementControls).forEach(([key, control]) => {
-    if (key.startsWith('infraredFilter')) {
-      const element = key === 'infraredFilter'
-        ? infraredFilter
-        : key === 'infraredFilter2'
-        ? infraredFilter2
-        : infraredFilter3;
-
-      const rotationSlider = control.querySelector('.rotation-slider');
-      const widthSlider = control.querySelector('.width-slider');
-      const heightSlider = control.querySelector('.height-slider');
-      const opacitySlider = control.querySelector('.opacity-slider');
-
-      if (rotationSlider) {
-        rotationSlider.addEventListener('input', (e) => {
-          element.angle = parseFloat(e.target.value);
-          const rotationLabel = control.querySelector('label .value');
-          if (rotationLabel) rotationLabel.textContent = e.target.value;
-        });
-      }
-
-      if (widthSlider) {
-        widthSlider.addEventListener('input', (e) => {
-          element.width = parseInt(e.target.value, 10);
-          const widthLabel = control.querySelector('.width-value');
-          if (widthLabel) widthLabel.textContent = e.target.value;
-        });
-      }
-
-      if (heightSlider) {
-        heightSlider.addEventListener('input', (e) => {
-          element.height = parseInt(e.target.value, 10);
-          const heightLabel = control.querySelector('.height-value');
-          if (heightLabel) heightLabel.textContent = e.target.value;
-        });
-      }
-
-      if (opacitySlider) {
-        element.opacity = parseInt(opacitySlider.value, 10) / 100;
-        opacitySlider.addEventListener('input', (e) => {
-          const value = parseInt(e.target.value, 10) || 0;
-          element.opacity = Math.max(0, Math.min(1, value / 100));
-          const opacityLabel = control.querySelector('.opacity-value');
-          if (opacityLabel) opacityLabel.textContent = value;
-        });
-      }
-    }
-  });
-
   // For thermal vision rectangles
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('thermalVision')) {
@@ -1068,6 +1016,53 @@ function initializeControls() {
           element.height = parseInt(e.target.value, 10);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
+        });
+      }
+    }
+  });
+
+  // For infrared filters
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (key.startsWith('infraredFilter')) {
+      const element = key === 'infraredFilter' ? infraredFilter : 
+                     key === 'infraredFilter2' ? infraredFilter2 : infraredFilter3;
+      
+      const rotationSlider = control.querySelector('.rotation-slider');
+      const widthSlider = control.querySelector('.width-slider');
+      const heightSlider = control.querySelector('.height-slider');
+      const opacitySlider = control.querySelector('.opacity-slider');
+      
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.angle = parseFloat(e.target.value);
+          const rotationLabel = control.querySelector('label .value');
+          if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
+      if (widthSlider) {
+        widthSlider.addEventListener('input', (e) => {
+          element.width = parseInt(e.target.value, 10);
+          const widthLabel = control.querySelector('.width-value');
+          if (widthLabel) widthLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (heightSlider) {
+        heightSlider.addEventListener('input', (e) => {
+          element.height = parseInt(e.target.value, 10);
+          const heightLabel = control.querySelector('.height-value');
+          if (heightLabel) heightLabel.textContent = e.target.value;
+        });
+      }
+
+      if (opacitySlider) {
+        element.opacity = parseInt(opacitySlider.value, 10) / 100;
+        opacitySlider.addEventListener('input', (e) => {
+          const value = parseInt(e.target.value, 10) || 0;
+          element.opacity = Math.max(0, Math.min(1, value / 100));
+          const opacityLabel = control.querySelector('.opacity-value');
+          if (opacityLabel) opacityLabel.textContent = value;
         });
       }
     }
@@ -1220,15 +1215,15 @@ const toggleVisibility = {
   tintedGlass: document.getElementById('tintedGlassToggle'),
   tintedGlass2: document.getElementById('tintedGlass2Toggle'),
   tintedGlass3: document.getElementById('tintedGlass3Toggle'),
-  infraredFilter: document.getElementById('infraredFilterToggle'),
-  infraredFilter2: document.getElementById('infraredFilter2Toggle'),
-  infraredFilter3: document.getElementById('infraredFilter3Toggle'),
   photoSensor: document.getElementById('photoSensorToggle'),
   photoSensor2: document.getElementById('photoSensor2Toggle'),
   photoSensor3: document.getElementById('photoSensor3Toggle'),
   thermalVision: document.getElementById('thermalVisionToggle'),
   thermalVision2: document.getElementById('thermalVision2Toggle'),
   thermalVision3: document.getElementById('thermalVision3Toggle'),
+  infraredFilter: document.getElementById('infraredFilterToggle'),
+  infraredFilter2: document.getElementById('infraredFilter2Toggle'),
+  infraredFilter3: document.getElementById('infraredFilter3Toggle'),
 };
 
  // Add visibility toggle event listeners
@@ -1406,15 +1401,15 @@ function update(currentTime) {
   updateAttachedElement(tintedGlass);
   updateAttachedElement(tintedGlass2);
   updateAttachedElement(tintedGlass3);
-  updateAttachedElement(infraredFilter);
-  updateAttachedElement(infraredFilter2);
-  updateAttachedElement(infraredFilter3);
   updateAttachedElement(photoSensor);
   updateAttachedElement(photoSensor2);
   updateAttachedElement(photoSensor3);
   updateAttachedElement(thermalVision);
   updateAttachedElement(thermalVision2);
   updateAttachedElement(thermalVision3);
+  updateAttachedElement(infraredFilter);
+  updateAttachedElement(infraredFilter2);
+  updateAttachedElement(infraredFilter3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1634,18 +1629,6 @@ function update(currentTime) {
   if (elementVisibility.tintedGlass3) {
     tintedGlass3.draw(ctx);
   }
-
-  if (elementVisibility.infraredFilter) {
-    infraredFilter.draw(ctx);
-  }
-
-  if (elementVisibility.infraredFilter2) {
-    infraredFilter2.draw(ctx);
-  }
-
-  if (elementVisibility.infraredFilter3) {
-    infraredFilter3.draw(ctx);
-  }
   
   if (elementVisibility.photoSensor) {
     photoSensor.updateParticleCount(particles);
@@ -1672,6 +1655,18 @@ function update(currentTime) {
 
   if (elementVisibility.thermalVision3) {
     thermalVision3.draw(ctx);
+  }
+  
+  if (elementVisibility.infraredFilter) {
+    infraredFilter.draw(ctx);
+  }
+  
+  if (elementVisibility.infraredFilter2) {
+    infraredFilter2.draw(ctx);
+  }
+  
+  if (elementVisibility.infraredFilter3) {
+    infraredFilter3.draw(ctx);
   }
 
   // Update active thermal vision regions for particle rendering
@@ -2187,6 +2182,30 @@ function update(currentTime) {
       }
     }
 
+    if (elementVisibility.infraredFilter && infraredFilter.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = infraredFilter.handleParticleCollision(particle);
+      if (result === 'absorb') {
+        return false;
+      }
+    }
+    
+    if (elementVisibility.infraredFilter2 && infraredFilter2.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = infraredFilter2.handleParticleCollision(particle);
+      if (result === 'absorb') {
+        return false;
+      }
+    }
+    
+    if (elementVisibility.infraredFilter3 && infraredFilter3.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      const result = infraredFilter3.handleParticleCollision(particle);
+      if (result === 'absorb') {
+        return false;
+      }
+    }
+
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
@@ -2521,27 +2540,6 @@ canvas.addEventListener('mousedown', (e) => {
     tintedGlass3.attachedTo = null;  // Detach when starting to drag
   }
 
-  if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
-    isDraggingInfraredFilter = true;
-    dragOffset.x = point.x - infraredFilter.x;
-    dragOffset.y = point.y - infraredFilter.y;
-    infraredFilter.attachedTo = null;
-  }
-
-  if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
-    isDraggingInfraredFilter2 = true;
-    dragOffset.x = point.x - infraredFilter2.x;
-    dragOffset.y = point.y - infraredFilter2.y;
-    infraredFilter2.attachedTo = null;
-  }
-
-  if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
-    isDraggingInfraredFilter3 = true;
-    dragOffset.x = point.x - infraredFilter3.x;
-    dragOffset.y = point.y - infraredFilter3.y;
-    infraredFilter3.attachedTo = null;
-  }
-
   if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
     isDraggingPhotoSensor = true;
     dragOffset.x = point.x - photoSensor.x;
@@ -2582,6 +2580,27 @@ canvas.addEventListener('mousedown', (e) => {
     dragOffset.x = point.x - thermalVision3.x;
     dragOffset.y = point.y - thermalVision3.y;
     thermalVision3.attachedTo = null;
+  }
+
+  if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
+    isDraggingInfraredFilter = true;
+    dragOffset.x = point.x - infraredFilter.x;
+    dragOffset.y = point.y - infraredFilter.y;
+    infraredFilter.attachedTo = null;
+  }
+
+  if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
+    isDraggingInfraredFilter2 = true;
+    dragOffset.x = point.x - infraredFilter2.x;
+    dragOffset.y = point.y - infraredFilter2.y;
+    infraredFilter2.attachedTo = null;
+  }
+
+  if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
+    isDraggingInfraredFilter3 = true;
+    dragOffset.x = point.x - infraredFilter3.x;
+    dragOffset.y = point.y - infraredFilter3.y;
+    infraredFilter3.attachedTo = null;
   }
   
   updateCursor(point.x, point.y);
@@ -2769,21 +2788,6 @@ canvas.addEventListener('mousemove', (e) => {
     tintedGlass3.x = point.x - dragOffset.x;
     tintedGlass3.y = point.y - dragOffset.y;
   }
-
-  if (isDraggingInfraredFilter) {
-    infraredFilter.x = point.x - dragOffset.x;
-    infraredFilter.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingInfraredFilter2) {
-    infraredFilter2.x = point.x - dragOffset.x;
-    infraredFilter2.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingInfraredFilter3) {
-    infraredFilter3.x = point.x - dragOffset.x;
-    infraredFilter3.y = point.y - dragOffset.y;
-  }
   
   if (isDraggingPhotoSensor) {
     photoSensor.x = point.x - dragOffset.x;
@@ -2814,6 +2818,21 @@ canvas.addEventListener('mousemove', (e) => {
     thermalVision3.x = point.x - dragOffset.x;
     thermalVision3.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingInfraredFilter) {
+    infraredFilter.x = point.x - dragOffset.x;
+    infraredFilter.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingInfraredFilter2) {
+    infraredFilter2.x = point.x - dragOffset.x;
+    infraredFilter2.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingInfraredFilter3) {
+    infraredFilter3.x = point.x - dragOffset.x;
+    infraredFilter3.y = point.y - dragOffset.y;
+  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -2828,7 +2847,8 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
-      isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3) {
+      isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
+      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3) {
     isDragging = true;
   }
   
@@ -2914,12 +2934,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(tintedGlass2, elementControls.tintedGlass2, e);
     } else if (elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(point.x, point.y)) {
       showControls(tintedGlass3, elementControls.tintedGlass3, e);
-    } else if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
-      showControls(infraredFilter, elementControls.infraredFilter, e);
-    } else if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
-      showControls(infraredFilter2, elementControls.infraredFilter2, e);
-    } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
-      showControls(infraredFilter3, elementControls.infraredFilter3, e);
     } else if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
       showControls(photoSensor, elementControls.photoSensor, e);
     } else if (elementVisibility.photoSensor2 && photoSensor2.containsPoint(point.x, point.y)) {
@@ -2932,6 +2946,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(thermalVision2, elementControls.thermalVision2, e);
     } else if (elementVisibility.thermalVision3 && thermalVision3.containsPoint(point.x, point.y)) {
       showControls(thermalVision3, elementControls.thermalVision3, e);
+    } else if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
+      showControls(infraredFilter, elementControls.infraredFilter, e);
+    } else if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
+      showControls(infraredFilter2, elementControls.infraredFilter2, e);
+    } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
+      showControls(infraredFilter3, elementControls.infraredFilter3, e);
     } else {
       hideAllControls();
     }
@@ -3069,18 +3089,6 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(tintedGlass3); 
     isDraggingTintedGlass3 = false;
   }
-  if (isDraggingInfraredFilter) {
-    checkAttachment(infraredFilter);
-    isDraggingInfraredFilter = false;
-  }
-  if (isDraggingInfraredFilter2) {
-    checkAttachment(infraredFilter2);
-    isDraggingInfraredFilter2 = false;
-  }
-  if (isDraggingInfraredFilter3) {
-    checkAttachment(infraredFilter3);
-    isDraggingInfraredFilter3 = false;
-  }
   if (isDraggingPhotoSensor) { 
     checkAttachment(photoSensor); 
     isDraggingPhotoSensor = false;
@@ -3104,6 +3112,18 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingThermalVision3) {
     checkAttachment(thermalVision3);
     isDraggingThermalVision3 = false;
+  }
+  if (isDraggingInfraredFilter) { 
+    checkAttachment(infraredFilter); 
+    isDraggingInfraredFilter = false;
+  }
+  if (isDraggingInfraredFilter2) { 
+    checkAttachment(infraredFilter2); 
+    isDraggingInfraredFilter2 = false;
+  }
+  if (isDraggingInfraredFilter3) { 
+    checkAttachment(infraredFilter3); 
+    isDraggingInfraredFilter3 = false;
   }
 
   // Reset all dragging states
@@ -3149,6 +3169,9 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingThermalVision = false;
   isDraggingThermalVision2 = false;
   isDraggingThermalVision3 = false;
+  isDraggingInfraredFilter = false;
+  isDraggingInfraredFilter2 = false;
+  isDraggingInfraredFilter3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -3169,7 +3192,6 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingWaterTube && !isDraggingWaterTube2 && !isDraggingWaterTube3 &&
     !isDraggingSpinningCircle && !isDraggingSpinningCircle2 && !isDraggingSpinningCircle3 &&
     !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
-    !isDraggingInfraredFilter && !isDraggingInfraredFilter2 && !isDraggingInfraredFilter3 &&
     !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3 &&
     !isDraggingThermalVision && !isDraggingThermalVision2 && !isDraggingThermalVision3
   ) {
@@ -3301,17 +3323,6 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#tintedGlass3Controls .rotation-slider', stepDeg);
   }
 
-  // Infrared filters: rotate via rotation slider
-  if (isDraggingInfraredFilter) {
-    adjustSlider('#infraredFilterControls .rotation-slider', stepDeg);
-  }
-  if (isDraggingInfraredFilter2) {
-    adjustSlider('#infraredFilter2Controls .rotation-slider', stepDeg);
-  }
-  if (isDraggingInfraredFilter3) {
-    adjustSlider('#infraredFilter3Controls .rotation-slider', stepDeg);
-  }
-
   // Photo sensors: change size via size slider
   if (isDraggingPhotoSensor) {
     adjustSlider('#photoSensorControls .size-slider', stepDeg);
@@ -3332,6 +3343,17 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingThermalVision3) {
     adjustSlider('#thermalVision3Controls .rotation-slider', stepDeg);
+  }
+
+  // Infrared filters: rotate via rotation slider
+  if (isDraggingInfraredFilter) {
+    adjustSlider('#infraredFilterControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingInfraredFilter2) {
+    adjustSlider('#infraredFilter2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingInfraredFilter3) {
+    adjustSlider('#infraredFilter3Controls .rotation-slider', stepDeg);
   }
 
   // Magnifying glasses: change size via size slider
@@ -3357,7 +3379,7 @@ canvas.addEventListener('wheel', (e) => {
   }
 });
 
- // Add event listener for mouse leaving canvas
+// Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
   isDraggingPrism = false;
   isDraggingPrism2 = false;
@@ -3395,15 +3417,15 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingTintedGlass = false;
   isDraggingTintedGlass2 = false;
   isDraggingTintedGlass3 = false;
-  isDraggingInfraredFilter = false;
-  isDraggingInfraredFilter2 = false;
-  isDraggingInfraredFilter3 = false;
   isDraggingPhotoSensor = false;
   isDraggingPhotoSensor2 = false;
   isDraggingPhotoSensor3 = false;
   isDraggingThermalVision = false;
   isDraggingThermalVision2 = false;
   isDraggingThermalVision3 = false;
+  isDraggingInfraredFilter = false;
+  isDraggingInfraredFilter2 = false;
+  isDraggingInfraredFilter3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -3453,15 +3475,15 @@ function updateCursor(x, y) {
   const isTintedGlassHovered = elementVisibility.tintedGlass && tintedGlass.containsPoint(x, y);
   const isTintedGlass2Hovered = elementVisibility.tintedGlass2 && tintedGlass2.containsPoint(x, y);
   const isTintedGlass3Hovered = elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(x, y);
-  const isInfraredFilterHovered = elementVisibility.infraredFilter && infraredFilter.containsPoint(x, y);
-  const isInfraredFilter2Hovered = elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(x, y);
-  const isInfraredFilter3Hovered = elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(x, y);
   const isPhotoSensorHovered = elementVisibility.photoSensor && photoSensor.containsPoint(x, y);
   const isPhotoSensor2Hovered = elementVisibility.photoSensor2 && photoSensor2.containsPoint(x, y);
   const isPhotoSensor3Hovered = elementVisibility.photoSensor3 && photoSensor3.containsPoint(x, y);
   const isThermalVisionHovered = elementVisibility.thermalVision && thermalVision.containsPoint(x, y);
   const isThermalVision2Hovered = elementVisibility.thermalVision2 && thermalVision2.containsPoint(x, y);
   const isThermalVision3Hovered = elementVisibility.thermalVision3 && thermalVision3.containsPoint(x, y);
+  const isInfraredFilterHovered = elementVisibility.infraredFilter && infraredFilter.containsPoint(x, y);
+  const isInfraredFilter2Hovered = elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(x, y);
+  const isInfraredFilter3Hovered = elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -3475,11 +3497,10 @@ function updateCursor(x, y) {
       isDraggingWaterTube || isDraggingWaterTube2 || isDraggingWaterTube3 ||
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
-      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
       isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
       isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -3845,27 +3866,6 @@ if (isMobile()) {
       dragOffset.y = point.y - tintedGlass3.y;
       tintedGlass3.attachedTo = null;  // Detach when starting to drag
     }
-
-    if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
-      isDraggingInfraredFilter = true;
-      dragOffset.x = point.x - infraredFilter.x;
-      dragOffset.y = point.y - infraredFilter.y;
-      infraredFilter.attachedTo = null;
-    }
-
-    if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
-      isDraggingInfraredFilter2 = true;
-      dragOffset.x = point.x - infraredFilter2.x;
-      dragOffset.y = point.y - infraredFilter2.y;
-      infraredFilter2.attachedTo = null;
-    }
-
-    if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
-      isDraggingInfraredFilter3 = true;
-      dragOffset.x = point.x - infraredFilter3.x;
-      dragOffset.y = point.y - infraredFilter3.y;
-      infraredFilter3.attachedTo = null;
-    }
     
     if (elementVisibility.photoSensor && photoSensor.containsPoint(point.x, point.y)) {
       isDraggingPhotoSensor = true;
@@ -3907,6 +3907,27 @@ if (isMobile()) {
       dragOffset.x = point.x - thermalVision3.x;
       dragOffset.y = point.y - thermalVision3.y;
       thermalVision3.attachedTo = null;
+    }
+    
+    if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
+      isDraggingInfraredFilter = true;
+      dragOffset.x = point.x - infraredFilter.x;
+      dragOffset.y = point.y - infraredFilter.y;
+      infraredFilter.attachedTo = null;
+    }
+    
+    if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
+      isDraggingInfraredFilter2 = true;
+      dragOffset.x = point.x - infraredFilter2.x;
+      dragOffset.y = point.y - infraredFilter2.y;
+      infraredFilter2.attachedTo = null;
+    }
+    
+    if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
+      isDraggingInfraredFilter3 = true;
+      dragOffset.x = point.x - infraredFilter3.x;
+      dragOffset.y = point.y - infraredFilter3.y;
+      infraredFilter3.attachedTo = null;
     }
     
     updateCursor(point.x, point.y);
@@ -4139,6 +4160,21 @@ if (isMobile()) {
       thermalVision3.y = point.y - dragOffset.y;
     }
     
+    if (isDraggingInfraredFilter) {
+      infraredFilter.x = point.x - dragOffset.x;
+      infraredFilter.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingInfraredFilter2) {
+      infraredFilter2.x = point.x - dragOffset.x;
+      infraredFilter2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingInfraredFilter3) {
+      infraredFilter3.x = point.x - dragOffset.x;
+      infraredFilter3.y = point.y - dragOffset.y;
+    }
+    
     updateCursor(point.x, point.y);
   });
 
@@ -4227,18 +4263,18 @@ if (isMobile()) {
         showControls(tintedGlass2, elementControls.tintedGlass2, e);
       } else if (elementVisibility.tintedGlass3 && tintedGlass3.containsPoint(point.x, point.y)) {
         showControls(tintedGlass3, elementControls.tintedGlass3, e);
-      } else if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
-        showControls(infraredFilter, elementControls.infraredFilter, e);
-      } else if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
-        showControls(infraredFilter2, elementControls.infraredFilter2, e);
-      } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
-        showControls(infraredFilter3, elementControls.infraredFilter3, e);
       } else if (elementVisibility.thermalVision && thermalVision.containsPoint(point.x, point.y)) {
         showControls(thermalVision, elementControls.thermalVision, e);
       } else if (elementVisibility.thermalVision2 && thermalVision2.containsPoint(point.x, point.y)) {
         showControls(thermalVision2, elementControls.thermalVision2, e);
       } else if (elementVisibility.thermalVision3 && thermalVision3.containsPoint(point.x, point.y)) {
         showControls(thermalVision3, elementControls.thermalVision3, e);
+      } else if (elementVisibility.infraredFilter && infraredFilter.containsPoint(point.x, point.y)) {
+        showControls(infraredFilter, elementControls.infraredFilter, e);
+      } else if (elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(point.x, point.y)) {
+        showControls(infraredFilter2, elementControls.infraredFilter2, e);
+      } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
+        showControls(infraredFilter3, elementControls.infraredFilter3, e);
       } else {
         hideAllControls();
       }
@@ -4281,15 +4317,15 @@ if (isMobile()) {
     isDraggingTintedGlass = false;
     isDraggingTintedGlass2 = false;
     isDraggingTintedGlass3 = false;
-    isDraggingInfraredFilter = false;
-    isDraggingInfraredFilter2 = false;
-    isDraggingInfraredFilter3 = false;
     isDraggingPhotoSensor = false;
     isDraggingPhotoSensor2 = false;
     isDraggingPhotoSensor3 = false;
     isDraggingThermalVision = false;
     isDraggingThermalVision2 = false;
     isDraggingThermalVision3 = false;
+    isDraggingInfraredFilter = false;
+    isDraggingInfraredFilter2 = false;
+    isDraggingInfraredFilter3 = false;
     
     updateCursor(point.x, point.y);
   });

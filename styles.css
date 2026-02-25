@@ -419,13 +419,13 @@ label {
   gap: 10px;
 }
 
-.infrared-filter-controls {
+.thermal-vision-controls {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.thermal-vision-controls {
+.infrared-filter-controls {
   display: flex;
   flex-direction: column;
   gap: 10px;
