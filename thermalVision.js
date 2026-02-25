@@ -18,8 +18,8 @@ export class ThermalVision {
     ctx.lineWidth = 2;
     ctx.strokeRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
-    // Subtle dark tint inside
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+    // Fully transparent interior (no dark tint)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.0)';
     ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
     // Socket marker
