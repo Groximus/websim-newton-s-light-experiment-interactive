@@ -2121,7 +2121,32 @@ function update(currentTime) {
     if (elementVisibility.coloredWall && coloredWall.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const interaction = coloredWall.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      
+      if (interaction.action === 'decompose') {
+        // Decompose white light into spectrum
+        const colors = coloredWall.getSpectrumColors();
+        colors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
+      } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -2142,7 +2167,32 @@ function update(currentTime) {
     if (elementVisibility.coloredWall2 && coloredWall2.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const interaction = coloredWall2.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      
+      if (interaction.action === 'decompose') {
+        // Decompose white light into spectrum
+        const colors = coloredWall2.getSpectrumColors();
+        colors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall2.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall2.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
+      } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
@@ -2163,7 +2213,32 @@ function update(currentTime) {
     if (elementVisibility.coloredWall3 && coloredWall3.checkCollision(particle)) {
       particle.touchedOtherElement = true;
       const interaction = coloredWall3.handleParticleCollision(particle);
-      if (interaction === 'absorb') {
+      
+      if (interaction.action === 'decompose') {
+        // Decompose white light into spectrum
+        const colors = coloredWall3.getSpectrumColors();
+        colors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall3.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall3.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
+      } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
         particle.speed = 0;
