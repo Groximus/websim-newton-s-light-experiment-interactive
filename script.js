@@ -13,6 +13,7 @@ import { TintedGlass } from './tintedGlass.js';
 import { PhotoSensor } from './photoSensor.js';
 import { ThermalVision } from './thermalVision.js';
 import { InfraredFilter } from './infraredFilter.js';
+import { OpticalMount } from './opticalMount.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -192,6 +193,13 @@ window.addEventListener('resize', () => {
   infraredFilter3.x *= widthRatio;
   infraredFilter3.y *= heightRatio;
   
+  opticalMount.x *= widthRatio;
+  opticalMount.y *= heightRatio;
+  opticalMount2.x *= widthRatio;
+  opticalMount2.y *= heightRatio;
+  opticalMount3.x *= widthRatio;
+  opticalMount3.y *= heightRatio;
+  
   previousWidth = canvas.width;
   previousHeight = canvas.height;
 });
@@ -256,6 +264,9 @@ const thermalVision3 = new ThermalVision(canvas.width / 2 - 80, canvas.height / 
 const infraredFilter = new InfraredFilter(canvas.width - 350, canvas.height / 2);
 const infraredFilter2 = new InfraredFilter(canvas.width - 400, canvas.height / 3);
 const infraredFilter3 = new InfraredFilter(canvas.width - 450, canvas.height / 4);
+const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
+const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
+const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -312,6 +323,9 @@ let isDraggingThermalVision3 = false;
 let isDraggingInfraredFilter = false;
 let isDraggingInfraredFilter2 = false;
 let isDraggingInfraredFilter3 = false;
+let isDraggingOpticalMount = false;
+let isDraggingOpticalMount2 = false;
+let isDraggingOpticalMount3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -367,6 +381,9 @@ const elementVisibility = {
   infraredFilter: false,
   infraredFilter2: false,
   infraredFilter3: false,
+  opticalMount: false,
+  opticalMount2: false,
+  opticalMount3: false,
 };
 
 const elementInstances = {
@@ -415,6 +432,9 @@ const elementInstances = {
   infraredFilter,
   infraredFilter2,
   infraredFilter3,
+  opticalMount,
+  opticalMount2,
+  opticalMount3,
 };
 
 function ensureElementInView(element) {
@@ -479,6 +499,9 @@ const elementControls = {
   infraredFilter: document.querySelector('#infraredFilterControls'),
   infraredFilter2: document.querySelector('#infraredFilter2Controls'),
   infraredFilter3: document.querySelector('#infraredFilter3Controls'),
+  opticalMount: document.querySelector('#opticalMountControls'),
+  opticalMount2: document.querySelector('#opticalMount2Controls'),
+  opticalMount3: document.querySelector('#opticalMount3Controls'),
 };
 
 // Initialize sliders
@@ -1067,6 +1090,24 @@ function initializeControls() {
       }
     }
   });
+
+  // For optical mounts
+  Object.entries(elementControls).forEach(([key, control]) => {
+    if (key.startsWith('opticalMount')) {
+      const element = key === 'opticalMount' ? opticalMount :
+                     key === 'opticalMount2' ? opticalMount2 : opticalMount3;
+      
+      const lengthSlider = control.querySelector('.length-slider');
+      
+      if (lengthSlider) {
+        lengthSlider.addEventListener('input', (e) => {
+          element.length = parseInt(e.target.value, 10);
+          const lengthLabel = control.querySelector('.length-value');
+          if (lengthLabel) lengthLabel.textContent = e.target.value;
+        });
+      }
+    }
+  });
 }
 
 // Make values editable
@@ -1224,6 +1265,9 @@ const toggleVisibility = {
   infraredFilter: document.getElementById('infraredFilterToggle'),
   infraredFilter2: document.getElementById('infraredFilter2Toggle'),
   infraredFilter3: document.getElementById('infraredFilter3Toggle'),
+  opticalMount: document.getElementById('opticalMountToggle'),
+  opticalMount2: document.getElementById('opticalMount2Toggle'),
+  opticalMount3: document.getElementById('opticalMount3Toggle'),
 };
 
  // Add visibility toggle event listeners
@@ -1410,6 +1454,9 @@ function update(currentTime) {
   updateAttachedElement(infraredFilter);
   updateAttachedElement(infraredFilter2);
   updateAttachedElement(infraredFilter3);
+  updateAttachedElement(opticalMount);
+  updateAttachedElement(opticalMount2);
+  updateAttachedElement(opticalMount3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1667,6 +1714,18 @@ function update(currentTime) {
   
   if (elementVisibility.infraredFilter3) {
     infraredFilter3.draw(ctx);
+  }
+  
+  if (elementVisibility.opticalMount) {
+    opticalMount.draw(ctx);
+  }
+  
+  if (elementVisibility.opticalMount2) {
+    opticalMount2.draw(ctx);
+  }
+  
+  if (elementVisibility.opticalMount3) {
+    opticalMount3.draw(ctx);
   }
 
   // Update active thermal vision regions for particle rendering
@@ -2271,6 +2330,9 @@ function update(currentTime) {
 function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
+    'opticalMount3',
+    'opticalMount2',
+    'opticalMount',
     'infraredFilter3',
     'infraredFilter2',
     'infraredFilter',
@@ -2620,6 +2682,24 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - infraredFilter3.y;
       infraredFilter3.attachedTo = null;
       break;
+    case 'opticalMount':
+      isDraggingOpticalMount = true;
+      dragOffset.x = point.x - opticalMount.x;
+      dragOffset.y = point.y - opticalMount.y;
+      opticalMount.attachedTo = null;
+      break;
+    case 'opticalMount2':
+      isDraggingOpticalMount2 = true;
+      dragOffset.x = point.x - opticalMount2.x;
+      dragOffset.y = point.y - opticalMount2.y;
+      opticalMount2.attachedTo = null;
+      break;
+    case 'opticalMount3':
+      isDraggingOpticalMount3 = true;
+      dragOffset.x = point.x - opticalMount3.x;
+      dragOffset.y = point.y - opticalMount3.y;
+      opticalMount3.attachedTo = null;
+      break;
     default:
       break;
   }
@@ -2855,6 +2935,21 @@ canvas.addEventListener('mousemove', (e) => {
     infraredFilter3.y = point.y - dragOffset.y;
   }
   
+  if (isDraggingOpticalMount) {
+    opticalMount.x = point.x - dragOffset.x;
+    opticalMount.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingOpticalMount2) {
+    opticalMount2.x = point.x - dragOffset.x;
+    opticalMount2.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingOpticalMount3) {
+    opticalMount3.x = point.x - dragOffset.x;
+    opticalMount3.y = point.y - dragOffset.y;
+  }
+  
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -2973,6 +3068,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(infraredFilter2, elementControls.infraredFilter2, e);
     } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
       showControls(infraredFilter3, elementControls.infraredFilter3, e);
+    } else if (elementVisibility.opticalMount && opticalMount.containsPoint(point.x, point.y)) {
+      showControls(opticalMount, elementControls.opticalMount, e);
+    } else if (elementVisibility.opticalMount2 && opticalMount2.containsPoint(point.x, point.y)) {
+      showControls(opticalMount2, elementControls.opticalMount2, e);
+    } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
+      showControls(opticalMount3, elementControls.opticalMount3, e);
     } else {
       hideAllControls();
     }
@@ -3146,6 +3247,18 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(infraredFilter3); 
     isDraggingInfraredFilter3 = false;
   }
+  if (isDraggingOpticalMount) { 
+    checkAttachment(opticalMount); 
+    isDraggingOpticalMount = false;
+  }
+  if (isDraggingOpticalMount2) { 
+    checkAttachment(opticalMount2); 
+    isDraggingOpticalMount2 = false;
+  }
+  if (isDraggingOpticalMount3) { 
+    checkAttachment(opticalMount3); 
+    isDraggingOpticalMount3 = false;
+  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -3193,6 +3306,9 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingInfraredFilter = false;
   isDraggingInfraredFilter2 = false;
   isDraggingInfraredFilter3 = false;
+  isDraggingOpticalMount = false;
+  isDraggingOpticalMount2 = false;
+  isDraggingOpticalMount3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -3448,6 +3564,9 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingInfraredFilter = false;
   isDraggingInfraredFilter2 = false;
   isDraggingInfraredFilter3 = false;
+  isDraggingOpticalMount = false;
+  isDraggingOpticalMount2 = false;
+  isDraggingOpticalMount3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -3506,6 +3625,9 @@ function updateCursor(x, y) {
   const isInfraredFilterHovered = elementVisibility.infraredFilter && infraredFilter.containsPoint(x, y);
   const isInfraredFilter2Hovered = elementVisibility.infraredFilter2 && infraredFilter2.containsPoint(x, y);
   const isInfraredFilter3Hovered = elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(x, y);
+  const isOpticalMountHovered = elementVisibility.opticalMount && opticalMount.containsPoint(x, y);
+  const isOpticalMount2Hovered = elementVisibility.opticalMount2 && opticalMount2.containsPoint(x, y);
+  const isOpticalMount3Hovered = elementVisibility.opticalMount3 && opticalMount3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -3521,9 +3643,10 @@ function updateCursor(x, y) {
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
       isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
       isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
-      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3) {
+      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
+      isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -4000,6 +4123,30 @@ if (isMobile()) {
       grabbed = true;
     }
     
+    if (!grabbed && elementVisibility.opticalMount && opticalMount.containsPoint(point.x, point.y)) {
+      isDraggingOpticalMount = true;
+      dragOffset.x = point.x - opticalMount.x;
+      dragOffset.y = point.y - opticalMount.y;
+      opticalMount.attachedTo = null;
+      grabbed = true;
+    }
+    
+    if (!grabbed && elementVisibility.opticalMount2 && opticalMount2.containsPoint(point.x, point.y)) {
+      isDraggingOpticalMount2 = true;
+      dragOffset.x = point.x - opticalMount2.x;
+      dragOffset.y = point.y - opticalMount2.y;
+      opticalMount2.attachedTo = null;
+      grabbed = true;
+    }
+    
+    if (!grabbed && elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
+      isDraggingOpticalMount3 = true;
+      dragOffset.x = point.x - opticalMount3.x;
+      dragOffset.y = point.y - opticalMount3.y;
+      opticalMount3.attachedTo = null;
+      grabbed = true;
+    }
+    
     updateCursor(point.x, point.y);
   });
 
@@ -4245,6 +4392,21 @@ if (isMobile()) {
       infraredFilter3.y = point.y - dragOffset.y;
     }
     
+    if (isDraggingOpticalMount) {
+      opticalMount.x = point.x - dragOffset.x;
+      opticalMount.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingOpticalMount2) {
+      opticalMount2.x = point.x - dragOffset.x;
+      opticalMount2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingOpticalMount3) {
+      opticalMount3.x = point.x - dragOffset.x;
+      opticalMount3.y = point.y - dragOffset.y;
+    }
+    
     updateCursor(point.x, point.y);
   });
 
@@ -4345,6 +4507,12 @@ if (isMobile()) {
         showControls(infraredFilter2, elementControls.infraredFilter2, e);
       } else if (elementVisibility.infraredFilter3 && infraredFilter3.containsPoint(point.x, point.y)) {
         showControls(infraredFilter3, elementControls.infraredFilter3, e);
+      } else if (elementVisibility.opticalMount && opticalMount.containsPoint(point.x, point.y)) {
+        showControls(opticalMount, elementControls.opticalMount, e);
+      } else if (elementVisibility.opticalMount2 && opticalMount2.containsPoint(point.x, point.y)) {
+        showControls(opticalMount2, elementControls.opticalMount2, e);
+      } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
+        showControls(opticalMount3, elementControls.opticalMount3, e);
       } else {
         hideAllControls();
       }
@@ -4396,6 +4564,9 @@ if (isMobile()) {
     isDraggingInfraredFilter = false;
     isDraggingInfraredFilter2 = false;
     isDraggingInfraredFilter3 = false;
+    isDraggingOpticalMount = false;
+    isDraggingOpticalMount2 = false;
+    isDraggingOpticalMount3 = false;
     
     updateCursor(point.x, point.y);
   });
@@ -4403,6 +4574,7 @@ if (isMobile()) {
 }
 
 const spinningCircles = [spinningCircle, spinningCircle2, spinningCircle3];
+const opticalMounts = [opticalMount, opticalMount2, opticalMount3];
 
 function isCircleCollision(x1, y1, r1, x2, y2, r2) {
   const dx = x1 - x2;
@@ -4415,6 +4587,7 @@ function checkAttachment(element) {
   const placePos = element.getPlaceForSocketPosition();
   const socketRadius = 10;
 
+  // Check spinning circles first
   for (let scIndex = 0; scIndex < spinningCircles.length; scIndex++) {
     const spinningCircle = spinningCircles[scIndex];
     if (!elementVisibility[`spinningCircle${scIndex > 0 ? scIndex + 1 : ''}`]) {
@@ -4433,27 +4606,60 @@ function checkAttachment(element) {
       }
     }
   }
+
+  // Check optical mounts
+  for (let omIndex = 0; omIndex < opticalMounts.length; omIndex++) {
+    const opticalMount = opticalMounts[omIndex];
+    if (!elementVisibility[`opticalMount${omIndex > 0 ? omIndex + 1 : ''}`]) {
+      continue;
+    }
+    const socketPositions = opticalMount.getSocketPositions();
+    for (let socketIndex = 0; socketIndex < socketPositions.length; socketIndex++) {
+      const socketPos = socketPositions[socketIndex];
+      if (isCircleCollision(placePos.x, placePos.y, socketRadius, socketPos.x, socketPos.y, socketRadius)) {
+        // Attach the element
+        element.attachedTo = {
+          opticalMount: opticalMount,
+          socketIndex: socketIndex
+        };
+        return;
+      }
+    }
+  }
+
   // If no attachment occurred
   element.attachedTo = null;
 }
 
 function updateAttachedElement(element) {
   if (element.attachedTo) {
-    const spinningCircle = element.attachedTo.spinningCircle;
-    const socketIndex = element.attachedTo.socketIndex;
-    const socketPositions = spinningCircle.getSocketPositions();
-    const socketPos = socketPositions[socketIndex];
-    
-    element.x = socketPos.x;
-    element.y = socketPos.y;
-    
-    // Only update the angle if the element is not a TintedGlass, ThermalVision, or InfraredFilter
-    if (
-      !(element instanceof TintedGlass) &&
-      !(element instanceof ThermalVision) &&
-      !(element instanceof InfraredFilter)
-    ) {
-      element.angle = spinningCircle.angle;
+    if (element.attachedTo.spinningCircle) {
+      const spinningCircle = element.attachedTo.spinningCircle;
+      const socketIndex = element.attachedTo.socketIndex;
+      const socketPositions = spinningCircle.getSocketPositions();
+      const socketPos = socketPositions[socketIndex];
+      
+      element.x = socketPos.x;
+      element.y = socketPos.y;
+      
+      // Only update the angle if the element is not a TintedGlass, ThermalVision, or InfraredFilter
+      if (
+        !(element instanceof TintedGlass) &&
+        !(element instanceof ThermalVision) &&
+        !(element instanceof InfraredFilter)
+      ) {
+        element.angle = spinningCircle.angle;
+      }
+    } else if (element.attachedTo.opticalMount) {
+      const opticalMount = element.attachedTo.opticalMount;
+      const socketIndex = element.attachedTo.socketIndex;
+      const socketPositions = opticalMount.getSocketPositions();
+      const socketPos = socketPositions[socketIndex];
+      
+      element.x = socketPos.x;
+      element.y = socketPos.y;
+      
+      // Optical mounts don't rotate, so we don't update the angle
     }
   }
 }
