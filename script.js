@@ -233,7 +233,7 @@ window.addEventListener('resize', () => {
   previousHeight = canvas.height;
 });
 
-// Update mouse interaction to use canvas-relative coordinates
+ // Update mouse interaction to use canvas-relative coordinates
 function getCanvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
@@ -247,6 +247,21 @@ function getCanvasPoint(e) {
   return {
     x: (screenX - cameraOffsetX) / cameraScale,
     y: (screenY - cameraOffsetY) / cameraScale
+  };
+}
+
+// Convert world coordinates (simulation space) to screen space (CSS pixels)
+function worldToScreen(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  const worldX = x * cameraScale + cameraOffsetX;
+  const worldY = y * cameraScale + cameraOffsetY;
+
+  const scaleCssX = rect.width / canvas.width;
+  const scaleCssY = rect.height / canvas.height;
+
+  return {
+    x: rect.left + worldX * scaleCssX,
+    y: rect.top + worldY * scaleCssY
   };
 }
 
@@ -1471,36 +1486,45 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
   }
 });
 
-// Function to show controls for an element
+ // Function to show controls for an element
 function showControls(element, controls, event) {
   // Hide any active controls first
   if (selectedElement && selectedElement !== element) {
     selectedElement.controlsVisible = false;
   }
   hideAllControls();
-  
-  // Position controls next to the element
-  const rect = canvas.getBoundingClientRect();
-  const elementX = element.x * (rect.width / canvas.width);
-  const elementY = element.y * (rect.height / canvas.height);
-  
+
+  // First make the popup visible so we can measure it
   controls.style.display = 'block';
-  controls.style.left = `${rect.left + elementX + 20}px`;
-  controls.style.top = `${rect.top + elementY}px`;
-  
+
+  // Position controls close to the click/tap location (in screen space)
+  let left = event.clientX + 20;
+  let top = event.clientY;
+
+  controls.style.left = `${left}px`;
+  controls.style.top = `${top}px`;
+
   // Prevent controls from going off-screen
   const controlsRect = controls.getBoundingClientRect();
+
+  // If it goes off the right edge, flip to the left of the click
   if (controlsRect.right > window.innerWidth) {
-    controls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
+    left = event.clientX - controlsRect.width - 20;
   }
+
+  // If it goes off the bottom edge, shift upward
   if (controlsRect.bottom > window.innerHeight) {
-    controls.style.top = `${rect.top + elementY - controlsRect.height}px`;
+    top = Math.max(10, window.innerHeight - controlsRect.height - 10);
   }
-  
+
+  // Apply corrected position
+  controls.style.left = `${left}px`;
+  controls.style.top = `${top}px`;
+
   element.controlsVisible = true; // Set controlsVisible to true
   activeControls = controls;
   selectedElement = element;
-  
+
   // Stop event propagation
   event.stopPropagation();
 }
@@ -1516,24 +1540,31 @@ function hideAllControls() {
   selectedElement = null;
 }
 
-// Update control positions when dragging elements
+ // Update control positions when dragging elements
 function updateControlPosition() {
   if (activeControls && selectedElement) {
-    const rect = canvas.getBoundingClientRect();
-    const elementX = selectedElement.x * (rect.width / canvas.width);
-    const elementY = selectedElement.y * (rect.height / canvas.height);
-    
-    activeControls.style.left = `${rect.left + elementX + 20}px`;
-    activeControls.style.top = `${rect.top + elementY}px`;
-    
+    // Convert the element's world position to screen coordinates,
+    // taking camera zoom and pan into account.
+    const screenPos = worldToScreen(selectedElement.x, selectedElement.y);
+
+    let left = screenPos.x + 20;
+    let top = screenPos.y;
+
+    activeControls.style.left = `${left}px`;
+    activeControls.style.top = `${top}px`;
+
     // Prevent controls from going off-screen
     const controlsRect = activeControls.getBoundingClientRect();
+
     if (controlsRect.right > window.innerWidth) {
-      activeControls.style.left = `${rect.left + elementX - controlsRect.width - 20}px`;
+      left = screenPos.x - controlsRect.width - 20;
     }
     if (controlsRect.bottom > window.innerHeight) {
-      activeControls.style.top = `${rect.top + elementY - controlsRect.height}px`;
+      top = Math.max(10, window.innerHeight - controlsRect.height - 10);
     }
+
+    activeControls.style.left = `${left}px`;
+    activeControls.style.top = `${top}px`;
   }
 }
 
