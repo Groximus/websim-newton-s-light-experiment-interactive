@@ -876,6 +876,7 @@ function initializeControls() {
       
       const rotationSlider = control.querySelector('.rotation-slider');
       const heightSlider = control.querySelector('.height-slider');
+      const opacitySlider = control.querySelector('.opacity-slider');
       const colorSelect = control.querySelector('.color-select');
       
       if (rotationSlider) {
@@ -891,6 +892,17 @@ function initializeControls() {
           element.height = parseInt(e.target.value);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
+        });
+      }
+
+      if (opacitySlider) {
+        // Initialize from default slider value (0–100 => 0–1)
+        element.opacity = parseInt(opacitySlider.value, 10) / 100;
+        opacitySlider.addEventListener('input', (e) => {
+          const value = parseInt(e.target.value, 10) || 0;
+          element.opacity = Math.max(0, Math.min(1, value / 100));
+          const opacityLabel = control.querySelector('.opacity-value');
+          if (opacityLabel) opacityLabel.textContent = value;
         });
       }
       

@@ -7,6 +7,8 @@ export class TintedGlass {
     this.angle = 360;
     this.color = '#FFFFFF';  // Default white
     this.attachedTo = null;
+    // Opacity: 0 = fully transparent (current default behavior), 1 = fully opaque
+    this.opacity = 0;
   }
 
   draw(ctx) {
@@ -79,34 +81,38 @@ export class TintedGlass {
   }
 
   handleParticleCollision(particle) {
-    // White glass: pass everything unchanged
+    // White glass: pass everything unchanged, ignore opacity
     if (this.color === '#FFFFFF') {
       return 'transmit';
     }
 
-    // White particle through colored glass: always passes and becomes glass color
+    let basePassChance;
+
+    // White particle through colored glass: base chance 1.0 before opacity
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
-      particle.color = this.color;
-      particle.isRefracted = true;
-      return 'transmit';
+      basePassChance = 1;
+    } else {
+      // For colored particles and colored glass, decide based on wavelength distance
+      const glassWavelength = this.getWavelengthFromColor(this.color);
+      const particleWavelength = this.getWavelengthFromColor(particle.color);
+
+      // If we can't determine wavelengths, just let it pass before opacity
+      if (glassWavelength === null || particleWavelength === null) {
+        basePassChance = 1;
+      } else {
+        const maxDiff = 320; // ~range 400–720 nm
+        const diff = Math.min(maxDiff, Math.abs(glassWavelength - particleWavelength));
+        const similarity = 1 - diff / maxDiff;      // 1 when identical, ~0 for far apart
+        // Make the curve steeper so only very close wavelengths pass often
+        basePassChance = Math.pow(similarity, 3);   // stronger preference for very close colors
+      }
     }
 
-    // For colored particles and colored glass, decide based on wavelength distance
-    const glassWavelength = this.getWavelengthFromColor(this.color);
-    const particleWavelength = this.getWavelengthFromColor(particle.color);
+    // Apply opacity as an overall multiplier: 0 => unchanged, 1 => nothing passes
+    const opacityFactor = 1 - this.opacity; // this.opacity in [0,1]
+    const finalPassChance = basePassChance * opacityFactor;
 
-    // If we can't determine wavelengths, just let it pass
-    if (glassWavelength === null || particleWavelength === null) {
-      return 'transmit';
-    }
-
-    const maxDiff = 320; // ~range 400–720 nm
-    const diff = Math.min(maxDiff, Math.abs(glassWavelength - particleWavelength));
-    const similarity = 1 - diff / maxDiff;      // 1 when identical, ~0 for far apart
-    // Make the curve steeper so only very close wavelengths pass often
-    const passChance = Math.pow(similarity, 3); // stronger preference for very close colors
-
-    if (Math.random() < passChance) {
+    if (Math.random() < finalPassChance) {
       // Particle passes and is "painted" to the glass color
       particle.color = this.color;
       particle.isRefracted = true;
