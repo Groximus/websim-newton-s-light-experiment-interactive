@@ -4379,8 +4379,12 @@ function updateAttachedElement(element) {
     element.x = socketPos.x;
     element.y = socketPos.y;
     
-    // Only update the angle if the element is not a TintedGlass
-    if (!(element instanceof TintedGlass)) {
+    // Only update the angle if the element is not a TintedGlass, ThermalVision, or InfraredFilter
+    if (
+      !(element instanceof TintedGlass) &&
+      !(element instanceof ThermalVision) &&
+      !(element instanceof InfraredFilter)
+    ) {
       element.angle = spinningCircle.angle;
     }
   }
