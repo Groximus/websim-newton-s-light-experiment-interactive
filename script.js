@@ -875,6 +875,7 @@ function initializeControls() {
                      key === 'tintedGlass2' ? tintedGlass2 : tintedGlass3;
       
       const rotationSlider = control.querySelector('.rotation-slider');
+      const widthSlider = control.querySelector('.width-slider');
       const heightSlider = control.querySelector('.height-slider');
       const opacitySlider = control.querySelector('.opacity-slider');
       const colorSelect = control.querySelector('.color-select');
@@ -886,10 +887,18 @@ function initializeControls() {
           if (rotationLabel) rotationLabel.textContent = e.target.value;
         });
       }
+
+      if (widthSlider) {
+        widthSlider.addEventListener('input', (e) => {
+          element.width = parseInt(e.target.value, 10);
+          const widthLabel = control.querySelector('.width-value');
+          if (widthLabel) widthLabel.textContent = e.target.value;
+        });
+      }
       
       if (heightSlider) {
         heightSlider.addEventListener('input', (e) => {
-          element.height = parseInt(e.target.value);
+          element.height = parseInt(e.target.value, 10);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
         });
