@@ -23,6 +23,11 @@ const trailCtx = trailCanvas.getContext('2d');
 const engine = Matter.Engine.create();
 const world = engine.world;
 
+// Camera (zoom & pan) for world elements/particles
+let cameraScale = 1;
+let cameraOffsetX = 0;
+let cameraOffsetY = 0;
+
 // Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
 
@@ -55,11 +60,6 @@ function resizeCanvas() {
 let previousWidth = canvas.width;
 let previousHeight = canvas.height;
 resizeCanvas();
-
-// Zoom state
-let zoomScale = 1;
-const MIN_ZOOM = 0.2;
-const MAX_ZOOM = 8;
 
  // Global flags
 window.enableInfrared = false;
@@ -219,12 +219,15 @@ function getCanvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
-  const rawX = (e.clientX - rect.left) * scaleX;
-  const rawY = (e.clientY - rect.top) * scaleY;
-  // Convert from screen/canvas space into world space (account for zoom)
+
+  // Screen-space coordinates in canvas pixels
+  const screenX = (e.clientX - rect.left) * scaleX;
+  const screenY = (e.clientY - rect.top) * scaleY;
+
+  // Convert from screen-space to world-space using the inverse camera transform
   return {
-    x: rawX / zoomScale,
-    y: rawY / zoomScale
+    x: (screenX - cameraOffsetX) / cameraScale,
+    y: (screenY - cameraOffsetY) / cameraScale
   };
 }
 
@@ -1456,8 +1459,8 @@ function showControls(element, controls, event) {
   const elementY = element.y * (rect.height / canvas.height);
   
   controls.style.display = 'block';
-  controls.style.left = `${rect.left + elementX * zoomScale + 20}px`;
-  controls.style.top = `${rect.top + elementY * zoomScale}px`;
+  controls.style.left = `${rect.left + elementX + 20}px`;
+  controls.style.top = `${rect.top + elementY}px`;
   
   // Prevent controls from going off-screen
   const controlsRect = controls.getBoundingClientRect();
@@ -1494,8 +1497,8 @@ function updateControlPosition() {
     const elementX = selectedElement.x * (rect.width / canvas.width);
     const elementY = selectedElement.y * (rect.height / canvas.height);
     
-    activeControls.style.left = `${rect.left + elementX * zoomScale + 20}px`;
-    activeControls.style.top = `${rect.top + elementY * zoomScale}px`;
+    activeControls.style.left = `${rect.left + elementX + 20}px`;
+    activeControls.style.top = `${rect.top + elementY}px`;
     
     // Prevent controls from going off-screen
     const controlsRect = activeControls.getBoundingClientRect();
@@ -1559,13 +1562,6 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 function update(currentTime) {
   Matter.Engine.update(engine);
   
-  // Reset transform and clear main canvas
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  // Apply zoom for all world-space drawing
-  ctx.save();
-  ctx.scale(zoomScale, zoomScale);
-
   // Update attached elements
   updateAttachedElement(prism);
   updateAttachedElement(prism2);
@@ -1614,13 +1610,19 @@ function update(currentTime) {
   updateAttachedElement(opticalMount3);
   updateAttachedElement(wavelengthDetector);
 
+  // Clear main canvas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Apply camera transform so all world elements/particles are zoomed/panned
+  ctx.save();
+  ctx.setTransform(cameraScale, 0, 0, cameraScale, cameraOffsetX, cameraOffsetY);
+  
   // Get trail toggle element with null check
   const trailToggle = document.getElementById('trailToggle') || { checked: true };
   
   // Fade trails over time (classic trail effect)
   function fadeTrails() {
     trailCtx.save();
-    trailCtx.setTransform(1, 0, 0, 1, 0, 0);
     trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // slight fade to black
     trailCtx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
@@ -1629,7 +1631,7 @@ function update(currentTime) {
 
   if (trailToggle.checked) {
     fadeTrails();
-    // Draw trails canvas onto main canvas (already aligned in screen space)
+    // Draw trails canvas onto main canvas
     ctx.drawImage(trailCanvas, 0, 0);
   } else {
     // When trails are off, keep the trail canvas clean
@@ -2520,8 +2522,6 @@ function update(currentTime) {
       const alphaFalloff = 1 / (1 + blurMul * 0.3);
 
       trailCtx.save();
-      // Render trails in world space with zoom applied
-      trailCtx.setTransform(zoomScale, 0, 0, zoomScale, 0, 0);
       trailCtx.globalAlpha =
         (hq ? 0.5 * particle.opacity : 0.3 * particle.opacity) * alphaFalloff;
       trailCtx.globalCompositeOperation = hq ? 'lighter' : 'source-over';
@@ -2555,9 +2555,6 @@ function update(currentTime) {
   // Add the new colored particles
   particles.push(...newParticles);
   
-  // Restore main canvas transform (back to screen space) before spawning new particles / next frame
-  ctx.restore();
-  
   // Update particles for both light sources
   if (elementVisibility.lightSource && Math.random() < 0.95) {
     createParticles(lightSource, document.querySelector('#lightControls .intensity-slider'), document.querySelector('#lightControls .speed-slider'), document.querySelector('#lightControls .direction-slider'));
@@ -2570,6 +2567,9 @@ function update(currentTime) {
   if (elementVisibility.lightSource3 && Math.random() < 0.95) {
     createParticles(lightSource3, document.querySelector('#light3Controls .intensity-slider'), document.querySelector('#light3Controls .speed-slider'), document.querySelector('#light3Controls .direction-slider'));
   }
+
+  // Restore canvas transform after drawing the world
+  ctx.restore();
 
   requestAnimationFrame(update);
 }
@@ -3579,7 +3579,7 @@ canvas.addEventListener('mouseup', (e) => {
 
 // Mouse wheel rotation while dragging
 canvas.addEventListener('wheel', (e) => {
-  const anyDragging =
+  const isAnyDragging =
     isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 ||
     isDraggingLight || isDraggingLight2 || isDraggingLight3 ||
     isDraggingWall || isDraggingWall2 || isDraggingWall3 ||
@@ -3598,16 +3598,9 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
     isDraggingWavelengthDetector;
 
-  // When nothing is being dragged: use wheel for zoom
-  if (!anyDragging) {
+  // When dragging, keep existing rotate/resize behavior and disable zoom
+  if (isAnyDragging) {
     e.preventDefault();
-    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
-    zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomScale * zoomFactor));
-    return;
-  }
-
-  // When dragging an element: keep existing wheel behavior (rotate / resize)
-  e.preventDefault();
 
   const stepDeg = e.deltaY > 0 ? -5 : 5;
   const stepRad = stepDeg * Math.PI / 180;
@@ -3802,6 +3795,36 @@ canvas.addEventListener('wheel', (e) => {
   if (isDraggingSpinningCircle3) {
     spinningCircle3.angle += stepRad;
   }
+
+  return;
+  }
+
+  // When not dragging, use mouse wheel for zooming the world around the mouse position
+  e.preventDefault();
+
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+
+  // Screen-space coordinates in canvas pixels
+  const screenX = (e.clientX - rect.left) * scaleX;
+  const screenY = (e.clientY - rect.top) * scaleY;
+
+  // World-space position under the mouse before zooming
+  const worldX = (screenX - cameraOffsetX) / cameraScale;
+  const worldY = (screenY - cameraOffsetY) / cameraScale;
+
+  // Zoom factor: wheel up -> zoom in, wheel down -> zoom out
+  const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+  const minScale = 0.1;
+  const maxScale = 10;
+
+  const newScale = Math.min(maxScale, Math.max(minScale, cameraScale * zoomFactor));
+
+  // Adjust camera so the world point under the mouse stays under the mouse
+  cameraScale = newScale;
+  cameraOffsetX = screenX - worldX * cameraScale;
+  cameraOffsetY = screenY - worldY * cameraScale;
 });
 
 // Add event listener for mouse leaving canvas
@@ -4017,11 +4040,9 @@ if (isMobile()) {
     e.preventDefault(); // Prevent scrolling when touching the canvas
     const touch = e.touches[0];
     const rect = canvas.getBoundingClientRect();
-    const rawX = (touch.clientX - rect.left) * (canvas.width / rect.width);
-    const rawY = (touch.clientY - rect.top) * (canvas.height / rect.height);
     const point = {
-      x: rawX / zoomScale,
-      y: rawY / zoomScale
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
     };
     
     touchStartTime = performance.now();
@@ -4454,11 +4475,9 @@ if (isMobile()) {
     e.preventDefault();
     const touch = e.touches[0];
     const rect = canvas.getBoundingClientRect();
-    const rawX = (touch.clientX - rect.left) * (canvas.width / rect.width);
-    const rawY = (touch.clientY - rect.top) * (canvas.height / rect.height);
     const point = {
-      x: rawX / zoomScale,
-      y: rawY / zoomScale
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
     };
 
     // Check if touch has moved beyond threshold
@@ -4720,11 +4739,9 @@ if (isMobile()) {
   canvas.addEventListener('touchend', (e) => {
     const touch = e.changedTouches[0];
     const rect = canvas.getBoundingClientRect();
-    const rawX = (touch.clientX - rect.left) * (canvas.width / rect.width);
-    const rawY = (touch.clientY - rect.top) * (canvas.height / rect.height);
     const point = {
-      x: rawX / zoomScale,
-      y: rawY / zoomScale
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
     };
 
     const timeSinceTouch = performance.now() - touchStartTime;
