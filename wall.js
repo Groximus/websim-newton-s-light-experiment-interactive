@@ -262,7 +262,18 @@ export class ColoredWall {
     let particleWavelength = wavelengthMap[particle.color] || 560;
 
     let wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
-    let reflectionProb = Math.exp(-wavelengthDiff / 100);
+
+    // Make wavelength similarity much more important:
+    // - very close wavelengths get a strong boost
+    // - far wavelengths drop off more sharply
+    const normDiff = wavelengthDiff / 80; // smaller divisor => steeper falloff
+    let reflectionProb = Math.exp(-normDiff * normDiff); // Gaussian-style drop
+
+    // Extra boost for near-perfect matches (within ~30 nm)
+    if (wavelengthDiff < 30) {
+      const closeFactor = 1 - (wavelengthDiff / 30); // 0..1
+      reflectionProb += 0.3 * closeFactor * (1 - reflectionProb);
+    }
 
     const adjustments = [
       {
