@@ -1093,6 +1093,16 @@ document.addEventListener('DOMContentLoaded', () => {
     infraredToggle.checked = false;
     infraredToggle.addEventListener('change', (e) => {
       window.enableInfrared = e.target.checked;
+
+      // When disabling infrared, remove all existing infrared particles
+      if (!window.enableInfrared && Array.isArray(particles)) {
+        particles = particles.filter(p => {
+          if (!p || typeof p.color !== 'string') return true;
+          const c = p.color.toLowerCase();
+          // Infrared is represented by black in this sim
+          return c !== '#000000' && c !== 'black' && c !== 'infrared';
+        });
+      }
     });
   }
 });
