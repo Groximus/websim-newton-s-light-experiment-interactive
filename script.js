@@ -1094,16 +1094,47 @@ function initializeControls() {
   // For optical mounts
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('opticalMount')) {
-      const element = key === 'opticalMount' ? opticalMount :
-                     key === 'opticalMount2' ? opticalMount2 : opticalMount3;
-      
+      const element =
+        key === 'opticalMount'
+          ? opticalMount
+          : key === 'opticalMount2'
+          ? opticalMount2
+          : opticalMount3;
+
+      const rotationSlider = control.querySelector('.rotation-slider');
       const lengthSlider = control.querySelector('.length-slider');
-      
+      const spacingSlider = control.querySelector('.spacing-slider');
+      const heightSlider = control.querySelector('.height-slider');
+
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.angle = parseFloat(e.target.value) || 0;
+          const rotationLabel = control.querySelector('.rotation-value');
+          if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
       if (lengthSlider) {
         lengthSlider.addEventListener('input', (e) => {
           element.length = parseInt(e.target.value, 10);
           const lengthLabel = control.querySelector('.length-value');
           if (lengthLabel) lengthLabel.textContent = e.target.value;
+        });
+      }
+
+      if (spacingSlider) {
+        spacingSlider.addEventListener('input', (e) => {
+          element.spacing = parseInt(e.target.value, 10);
+          const spacingLabel = control.querySelector('.spacing-value');
+          if (spacingLabel) spacingLabel.textContent = e.target.value;
+        });
+      }
+
+      if (heightSlider) {
+        heightSlider.addEventListener('input', (e) => {
+          element.socketHeight = parseInt(e.target.value, 10);
+          const heightLabel = control.querySelector('.height-value');
+          if (heightLabel) heightLabel.textContent = e.target.value;
         });
       }
     }
@@ -3331,7 +3362,8 @@ canvas.addEventListener('wheel', (e) => {
     !isDraggingTintedGlass && !isDraggingTintedGlass2 && !isDraggingTintedGlass3 &&
     !isDraggingPhotoSensor && !isDraggingPhotoSensor2 && !isDraggingPhotoSensor3 &&
     !isDraggingThermalVision && !isDraggingThermalVision2 && !isDraggingThermalVision3 &&
-    !isDraggingInfraredFilter && !isDraggingInfraredFilter2 && !isDraggingInfraredFilter3
+    !isDraggingInfraredFilter && !isDraggingInfraredFilter2 && !isDraggingInfraredFilter3 &&
+    !isDraggingOpticalMount && !isDraggingOpticalMount2 && !isDraggingOpticalMount3
   ) {
     return;
   }
@@ -3503,6 +3535,17 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingMagnifyingGlass3) {
     adjustSlider('#magnifyingGlass3Controls .size-slider', stepDeg);
+  }
+
+  // Optical mounts: rotate via rotation slider
+  if (isDraggingOpticalMount) {
+    adjustSlider('#opticalMountControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingOpticalMount2) {
+    adjustSlider('#opticalMount2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingOpticalMount3) {
+    adjustSlider('#opticalMount3Controls .rotation-slider', stepDeg);
   }
 
   // Spinning circles: rotate their angle directly (no rotation slider)
@@ -4658,8 +4701,15 @@ function updateAttachedElement(element) {
       
       element.x = socketPos.x;
       element.y = socketPos.y;
-      
-      // Optical mounts don't rotate, so we don't update the angle
+
+      // Optical mounts rotate: propagate angle except for special elements
+      if (
+        !(element instanceof TintedGlass) &&
+        !(element instanceof ThermalVision) &&
+        !(element instanceof InfraredFilter)
+      ) {
+        element.angle = opticalMount.angle;
+      }
     }
   }
 }
