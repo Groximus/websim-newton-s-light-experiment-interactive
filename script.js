@@ -23,10 +23,17 @@ const trailCtx = trailCanvas.getContext('2d');
 const engine = Matter.Engine.create();
 const world = engine.world;
 
-// Camera (zoom & pan) for world elements/particles
+ // Camera (zoom & pan) for world elements/particles
 let cameraScale = 1;
 let cameraOffsetX = 0;
 let cameraOffsetY = 0;
+
+// Middle-mouse panning state
+let isPanning = false;
+let panStartScreenX = 0;
+let panStartScreenY = 0;
+let panStartOffsetX = 0;
+let panStartOffsetY = 0;
 
 // Disable world gravity (we'll handle it per particle)
 engine.world.gravity.y = 0;
@@ -2650,6 +2657,21 @@ function getElementKeyAtPoint(point) {
 }
 
 canvas.addEventListener('mousedown', (e) => {
+  // Middle mouse button: start camera panning instead of grabbing elements
+  if (e.button === 1) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    panStartScreenX = (e.clientX - rect.left) * scaleX;
+    panStartScreenY = (e.clientY - rect.top) * scaleY;
+    panStartOffsetX = cameraOffsetX;
+    panStartOffsetY = cameraOffsetY;
+    isPanning = true;
+    canvas.style.cursor = 'move';
+    return;
+  }
+
   const point = getCanvasPoint(e);
   mouseDownTime = performance.now();
   isDragging = false;  // Reset drag state
@@ -2963,6 +2985,23 @@ canvas.addEventListener('mousedown', (e) => {
 });
 
 canvas.addEventListener('mousemove', (e) => {
+  // While panning with middle mouse, update camera offsets and ignore element dragging
+  if (isPanning) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    const currentScreenX = (e.clientX - rect.left) * scaleX;
+    const currentScreenY = (e.clientY - rect.top) * scaleY;
+
+    const dx = currentScreenX - panStartScreenX;
+    const dy = currentScreenY - panStartScreenY;
+
+    cameraOffsetX = panStartOffsetX + dx;
+    cameraOffsetY = panStartOffsetY + dy;
+    return;
+  }
+
   const point = getCanvasPoint(e);
   
   if (isDraggingPrism) {
@@ -3232,6 +3271,13 @@ canvas.addEventListener('mousemove', (e) => {
 });
 
 canvas.addEventListener('mouseup', (e) => {
+  // Stop camera panning on middle mouse release
+  if (e.button === 1 && isPanning) {
+    isPanning = false;
+    canvas.style.cursor = 'default';
+    return;
+  }
+
   const timeSinceMouseDown = performance.now() - mouseDownTime;
   const point = getCanvasPoint(e);
   
@@ -3829,6 +3875,7 @@ canvas.addEventListener('wheel', (e) => {
 
 // Add event listener for mouse leaving canvas
 canvas.addEventListener('mouseleave', () => {
+  isPanning = false;
   isDraggingPrism = false;
   isDraggingPrism2 = false;
   isDraggingLight = false;
@@ -3883,6 +3930,11 @@ canvas.addEventListener('mouseleave', () => {
 
 // Update the cursor function to respect visibility
 function updateCursor(x, y) {
+  // While panning, keep the move cursor regardless of hover state
+  if (isPanning) {
+    canvas.style.cursor = 'move';
+    return;
+  }
   const isPrismHovered = elementVisibility.prism && prism.containsPoint(x, y);
   const dx = x - lightSource.x;
   const dy = y - lightSource.y;
