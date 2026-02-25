@@ -237,135 +237,54 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
-    const wallColorRgb = this.hexToRgb(this.color); 
-
+    // Black wall absorbs everything
+    const wallColorRgb = this.hexToRgb(this.color);
     if (wallColorRgb.r === 0 && wallColorRgb.g === 0 && wallColorRgb.b === 0) {
       return 'absorb';
     }
 
-    const magenta = this.hexToRgb('#FF00AE');
-    const magentaDistance = this.computeColorDistance(wallColorRgb, magenta);
-    const maxMagentaDistance = Math.sqrt(3 * 255 * 255); 
-    const magentaSimilarity = 1 - (magentaDistance / maxMagentaDistance);
-
+    // Map our known spectrum colors to fixed wavelengths
     const wavelengthMap = {
-      '#FF0000': 700,  
-      '#FF7F00': 620,  
-      '#FFFF00': 580,  
-      '#00FF00': 530,  
-      '#0000FF': 470,  
-      '#4B0082': 420,  
-      '#8B00FF': 400,  
-      'white': 560     
+      '#FF0000': 700,  // Red
+      '#FF7F00': 620,  // Orange
+      '#FFFF00': 580,  // Yellow
+      '#00FF00': 530,  // Green
+      '#0000FF': 470,  // Blue
+      '#4B0082': 420,  // Indigo
+      '#8B00FF': 400,  // Violet
+      'white':   560   // White as mid-spectrum
     };
 
-    let particleWavelength = wavelengthMap[particle.color] || 560;
-
-    let wavelengthDiff = Math.abs(this.wavelength - particleWavelength);
-
-    // Make wavelength similarity much more important:
-    // - very close wavelengths get a strong boost
-    // - far wavelengths drop off more sharply
-    const normDiff = wavelengthDiff / 80; // smaller divisor => steeper falloff
-    let reflectionProb = Math.exp(-normDiff * normDiff); // Gaussian-style drop
-
-    // Extra boost for near-perfect matches (within ~30 nm)
-    if (wavelengthDiff < 30) {
-      const closeFactor = 1 - (wavelengthDiff / 30); // 0..1
-      reflectionProb += 0.3 * closeFactor * (1 - reflectionProb);
+    // Get particle wavelength; default to mid-spectrum if unknown
+    const normalizedColor = String(particle.color || '').toUpperCase();
+    let particleWavelength = wavelengthMap[normalizedColor];
+    if (particleWavelength == null) {
+      // Try lowercase key (for 'white')
+      const lower = String(particle.color || '').toLowerCase();
+      particleWavelength = wavelengthMap[lower] || 560;
     }
 
-    const adjustments = [
-      {
-        colorRanges: [{ min: 620, max: 750 }], 
-        targetParticles: ['#FF0000'],
-        boost: 0.5
-      },
-      {
-        colorRanges: [{ min: 380, max: 450 }], 
-        targetParticles: ['#0000FF'],
-        boost: 0.5
-      },
-      {
-        colorRanges: [{ min: 450, max: 495 }], 
-        targetParticles: ['#0000FF'],
-        boost: 0.5
-      },
-      {
-        colorRanges: [{ min: 495, max: 520 }], 
-        targetParticles: ['#00FF00'],
-        boost: 0.5
-      },
-      {
-        colorRanges: [{ min: 520, max: 565 }], 
-        targetParticles: ['#00FF00'],
-        boost: 0.9,
-        reduceParticles: ['#FFFF00'],
-        reduction: 0.7
-      },
-      {
-        colorRanges: [{ min: 565, max: 590 }], 
-        targetParticles: ['#FFFF00'],
-        boost: 0.9,
-        reduceParticles: ['#0000FF', '#8B00FF'],
-        reduction: 0.5
-      },
-      {
-        colorRanges: [{ min: 590, max: 620 }], 
-        reduceParticles: ['#8B00FF', '#00FF00'],
-        reduction: 0.3
-      }
-    ];
+    // this.wavelength is assigned when the wall color is selected
+    const wallWavelength = this.wavelength != null ? this.wavelength : 560;
+    const diff = Math.abs(wallWavelength - particleWavelength);
 
-    if (magentaSimilarity > 0.3) {
-      if (particle.color === '#FF0000' || particle.color === '#8B00FF') {
-        reflectionProb += magentaSimilarity * 0.7;
-      }
-    }
+    // Base reflection probability purely from wavelength distance:
+    // - 100% when wavelengths match
+    // - falls off sharply with distance (Gaussian-like)
+    //   σ ~ 100nm makes red reflect green ~5%, blue ~0.4%, violet ~0.01% at max brightness
+    const sigma = 100;
+    let reflectionProb = Math.exp(-Math.pow(diff / sigma, 2));
 
-    for (let adj of adjustments) {
-      for (let range of adj.colorRanges) {
-        if (this.wavelength >= range.min && this.wavelength <= range.max) {
-          let rangeCenter = (range.min + range.max) / 2;
-          let rangeHalfWidth = (range.max - range.min) / 2;
-          let proximity = 1 - Math.abs(this.wavelength - rangeCenter) / rangeHalfWidth;
-          proximity = Math.max(0, Math.min(1, proximity));
-
-          if (adj.targetParticles && adj.boost) {
-            if (adj.targetParticles.includes(particle.color)) {
-              reflectionProb += proximity * adj.boost * (1 - reflectionProb);
-            }
-          }
-
-          if (adj.reduceParticles && adj.reduction) {
-            if (adj.reduceParticles.includes(particle.color)) {
-              reflectionProb -= proximity * adj.reduction * reflectionProb;
-            }
-          }
-        }
-      }
-    }
-
-    const particleColorRgb = this.hexToRgb(particle.color);
-    const colorDistance = this.computeColorDistance(wallColorRgb, particleColorRgb);
-    const maxColorDistance = Math.sqrt(3 * 255 * 255);
-    const colorSimilarity = 1 - (colorDistance / maxColorDistance);
-
-    const brightness = this.brightness;
-    const darkness = 1 - brightness;
-
-    if (colorSimilarity >= 0.8) {
-      reflectionProb *= 1 - (darkness * 0.7);
-    } else {
-      reflectionProb *= 1 - (darkness * 0.9);
-    }
-
-    // Ensure brightness directly scales reflection: 0% brightness => 0 reflection.
-    reflectionProb *= brightness;
-
+    // Clamp to [0,1]
     reflectionProb = Math.max(0, Math.min(1, reflectionProb));
 
-    const randomFactor = 0.1;
+    // Brightness scales the overall reflectivity:
+    // 0% brightness => 0% reflection; 100% brightness => full reflectionProb
+    const brightness = this.brightness != null ? this.brightness : 1;
+    reflectionProb *= brightness;
+
+    // Small random variation to avoid perfectly deterministic behavior
+    const randomFactor = 0.05;
     const finalProb = reflectionProb * (1 + (Math.random() * 2 - 1) * randomFactor);
 
     return Math.random() < finalProb ? 'reflect' : 'absorb';
