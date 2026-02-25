@@ -75,12 +75,25 @@ export class ColorParticle {
             extraBoost = 0.15; // make it even brighter if possible
           }
 
-          // Map wavelength 400–800 nm to intensity 0–1
-          // 800nm (infrared / white) = brightest
-          // 400nm (violet) = darkest
+          // Map wavelength 400–800 nm to intensity 0–1 with a progressive falloff toward infrared.
+          // 800nm (infrared / white) must remain fully white; wavelengths closer to 800 become
+          // brighter progressively, while shorter wavelengths become noticeably darker.
           const clamped = Math.max(400, Math.min(800, wl));
-          let intensity = (clamped - 400) / 400; // 400 -> 0, 800 -> 1
-          intensity = Math.min(1, intensity + extraBoost); // boost whites a bit
+          // normalized 0..1 (400->0, 800->1)
+          const t = (clamped - 400) / 400;
+
+          let intensity;
+          if (clamped >= 800) {
+            // Pure infrared or forced-white case stays fully white
+            intensity = 1;
+          } else {
+            // Use an easing curve (exponent > 1) so mid/short wavelengths map to darker levels,
+            // while values near 1 remain close to white — producing a progressive ramp.
+            intensity = Math.pow(t, 1.6);
+
+            // Apply a modest boost for white/infrared preference but not enough to make non-IR fully white
+            intensity = Math.min(1, intensity + extraBoost * 0.6);
+          }
 
           const level = Math.round(255 * intensity);
           return `rgb(${level}, ${level}, ${level})`;
