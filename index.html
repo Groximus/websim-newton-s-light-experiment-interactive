@@ -212,6 +212,10 @@
           <input type="checkbox" id="opticalMount3Toggle">
           <label for="opticalMount3Toggle">Optical Mount 3</label>
         </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="wavelengthDetectorToggle">
+          <label for="wavelengthDetectorToggle">Wavelength Detector</label>
+        </div>
       </div>
     </div>
 
@@ -1231,6 +1235,15 @@
       <div class="slider-group">
         <label>Height <span class="value height-value">20</span></label>
         <input type="range" class="height-slider" min="-200" max="200" value="20">
+      </div>
+    </div>
+
+    <!-- Wavelength Detector Controls -->
+    <div id="wavelengthDetectorControls" class="popup-controls wavelength-detector-controls hidden">
+      <h3>Wavelength Detector</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">60</span></label>
+        <input type="range" class="size-slider" min="30" max="200" value="60">
       </div>
     </div>
   </div>
