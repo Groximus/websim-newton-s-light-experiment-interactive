@@ -8,6 +8,10 @@ export class WaterTube {
     this.density = 1;
     this.particlesInside = new Map();
     this.attachedTo = null;
+
+    // Color handling: start with original blue as default
+    this.defaultColor = '#3366FF';
+    this.currentColor = this.defaultColor;
   }
 
   draw(ctx) {
@@ -15,10 +19,11 @@ export class WaterTube {
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
 
-    ctx.fillStyle = 'rgba(0, 0, 255, 0.3)'; // Semi-transparent blue
+    // Use currentColor for fill and stroke, with transparency
+    ctx.fillStyle = this.colorToRgba(this.currentColor, 0.25);
     ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
-    ctx.strokeStyle = 'rgba(0, 0, 255, 0.5)';
+    ctx.strokeStyle = this.colorToRgba(this.currentColor, 0.6);
     ctx.lineWidth = 2;
     ctx.strokeRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
@@ -59,6 +64,12 @@ export class WaterTube {
   }
 
   updateParticles(particles, currentTime) {
+    // For color averaging
+    let count = 0;
+    let totalR = 0;
+    let totalG = 0;
+    let totalB = 0;
+
     particles.forEach((particle) => {
       const id = particle.id; // Each particle has a unique id
 
@@ -92,6 +103,13 @@ export class WaterTube {
 
         // Keep particle.speed in sync with its current magnitude
         particle.speed = slowedSpeed;
+
+        // Accumulate color for particles currently inside
+        const { r, g, b } = this.colorStringToRgb(particle.color);
+        totalR += r;
+        totalG += g;
+        totalB += b;
+        count++;
       } else {
         // Particle is outside the water tube
         if (this.particlesInside.has(id)) {
@@ -115,9 +133,92 @@ export class WaterTube {
         }
       }
     });
+
+    // Update tube color with inertia:
+    // - If particles are inside, blend towards their average color.
+    // - If empty, slowly blend back to defaultColor.
+    if (count > 0) {
+      const avgR = Math.round(totalR / count);
+      const avgG = Math.round(totalG / count);
+      const avgB = Math.round(totalB / count);
+
+      const { r: curR, g: curG, b: curB } = this.colorStringToRgb(this.currentColor);
+
+      // More particles => stronger influence, up to a cap
+      const influence = Math.min(1, count / 50); // ~50 particles to get full strength
+      const blendFactor = influence * 0.2;       // keep progression gradual per frame
+
+      const newR = Math.round(curR + (avgR - curR) * blendFactor);
+      const newG = Math.round(curG + (avgG - curG) * blendFactor);
+      const newB = Math.round(curB + (avgB - curB) * blendFactor);
+
+      this.currentColor = this.rgbToHex(newR, newG, newB);
+    } else {
+      // No particles: relax back to default color slowly
+      const { r: curR, g: curG, b: curB } = this.colorStringToRgb(this.currentColor);
+      const { r: defR, g: defG, b: defB } = this.colorStringToRgb(this.defaultColor);
+
+      const blendFactor = 0.05; // gentle return to default
+
+      const newR = Math.round(curR + (defR - curR) * blendFactor);
+      const newG = Math.round(curG + (defG - curG) * blendFactor);
+      const newB = Math.round(curB + (defB - curB) * blendFactor);
+
+      this.currentColor = this.rgbToHex(newR, newG, newB);
+    }
   }
 
   getPlaceForSocketPosition() {
     return { x: this.x, y: this.y };
+  }
+
+  // --- Color helpers (similar style to PhotoSensor) ---
+
+  colorStringToRgb(color) {
+    if (!color) {
+      return { r: 51, g: 102, b: 255 }; // fallback to default blue
+    }
+
+    const c = String(color).toLowerCase();
+
+    if (c === 'white') {
+      return { r: 255, g: 255, b: 255 };
+    }
+
+    // Hex formats: #RRGGBB or #RGB
+    if (c[0] === '#' && (c.length === 7 || c.length === 4)) {
+      let hex = c.slice(1);
+      if (hex.length === 3) {
+        hex = hex.split('').map(ch => ch + ch).join('');
+      }
+      const intVal = parseInt(hex, 16);
+      const r = (intVal >> 16) & 255;
+      const g = (intVal >> 8) & 255;
+      const b = intVal & 255;
+      return { r, g, b };
+    }
+
+    // Fallback to default blue-ish
+    return { r: 51, g: 102, b: 255 };
+  }
+
+  colorToRgba(color, alpha) {
+    const { r, g, b } = this.colorStringToRgb(color);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  rgbToHex(r, g, b) {
+    return (
+      '#' +
+      this.componentToHex(r) +
+      this.componentToHex(g) +
+      this.componentToHex(b)
+    );
+  }
+
+  componentToHex(c) {
+    const v = Math.max(0, Math.min(255, c | 0));
+    const hex = v.toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
   }
 }
