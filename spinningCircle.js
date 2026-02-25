@@ -6,7 +6,9 @@ export class SpinningCircle {
     this.angle = 0;
     this.isSpinning = true;
     this.spinSpeed = 1;
-    this.isReversed = false; 
+    this.isReversed = false;
+    // When true, attached elements keep their own rotation instead of using the wheel's
+    this.prioritizeAttachedRotation = false;
   }
 
   draw(ctx) {

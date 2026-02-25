@@ -897,6 +897,7 @@ function initializeControls() {
       const speedSlider = control.querySelector('.speed-slider');
       const reverseToggle = control.querySelector('.reverse-toggle'); 
       const sizeSlider = control.querySelector('.size-slider');
+      const attachedRotationToggle = control.querySelector('.attached-rotation-toggle');
       
       if (spinToggle) {
         spinToggle.checked = element.isSpinning;
@@ -917,6 +918,13 @@ function initializeControls() {
         reverseToggle.checked = element.isReversed;
         reverseToggle.addEventListener('change', (e) => {
           element.isReversed = e.target.checked;
+        });
+      }
+
+      if (attachedRotationToggle) {
+        attachedRotationToggle.checked = element.prioritizeAttachedRotation;
+        attachedRotationToggle.addEventListener('change', (e) => {
+          element.prioritizeAttachedRotation = e.target.checked;
         });
       }
 
@@ -4684,7 +4692,9 @@ function updateAttachedElement(element) {
       element.y = socketPos.y;
       
       // Only update the angle if the element is not a TintedGlass, ThermalVision, or InfraredFilter
+      // and the spinning circle is allowed to override attached element rotation
       if (
+        !spinningCircle.prioritizeAttachedRotation &&
         !(element instanceof TintedGlass) &&
         !(element instanceof ThermalVision) &&
         !(element instanceof InfraredFilter)
