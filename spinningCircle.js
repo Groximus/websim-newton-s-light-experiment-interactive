@@ -8,6 +8,7 @@ export class SpinningCircle {
     this.spinSpeed = 1;
     this.isReversed = false;
     this.rotatingAttachments = false; // when true, attached elements' rotation follows this circle
+    this.attachmentRotation = 0; // Hidden rotation stat that goes from 0 to 360
   }
 
   draw(ctx) {
@@ -44,6 +45,18 @@ export class SpinningCircle {
 
     if (this.isSpinning) {
       this.angle += this.spinSpeed * (this.isReversed ? -0.01 : 0.01);
+      
+      // Update attachment rotation (0-360 degrees)
+      const rotationIncrement = this.spinSpeed * (this.isReversed ? -0.01 : 0.01) * (180 / Math.PI);
+      this.attachmentRotation += rotationIncrement;
+      
+      // Keep in 0-360 range
+      while (this.attachmentRotation >= 360) {
+        this.attachmentRotation -= 360;
+      }
+      while (this.attachmentRotation < 0) {
+        this.attachmentRotation += 360;
+      }
     }
   }
 

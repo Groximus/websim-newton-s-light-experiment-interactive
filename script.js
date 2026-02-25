@@ -4691,9 +4691,26 @@ function updateAttachedElement(element) {
       element.x = socketPos.x;
       element.y = socketPos.y;
       
-      // When rotatingAttachments is enabled, overwrite element rotation
+      // When rotatingAttachments is enabled, overwrite element rotation with attachment rotation
       if (spinningCircle.rotatingAttachments) {
-        element.angle = spinningCircle.angle;
+        element.angle = spinningCircle.attachmentRotation;
+        
+        // Update the rotation slider in the controls panel if it exists
+        const elementKey = Object.keys(elementInstances).find(key => elementInstances[key] === element);
+        if (elementKey) {
+          const controlsKey = elementKey.replace(/\d+$/, match => match === '2' ? '2' : match === '3' ? '3' : '');
+          const controls = elementControls[controlsKey];
+          if (controls) {
+            const rotationSlider = controls.querySelector('.rotation-slider');
+            if (rotationSlider) {
+              rotationSlider.value = spinningCircle.attachmentRotation;
+              const rotationLabel = controls.querySelector('label .value');
+              if (rotationLabel) {
+                rotationLabel.textContent = Math.round(spinningCircle.attachmentRotation);
+              }
+            }
+          }
+        }
       }
     } else if (element.attachedTo.opticalMount) {
       const opticalMount = element.attachedTo.opticalMount;
