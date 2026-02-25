@@ -349,6 +349,9 @@ export class ColoredWall {
       reflectionProb *= 1 - (darkness * 0.9);
     }
 
+    // Ensure brightness directly scales reflection: 0% brightness => 0 reflection.
+    reflectionProb *= brightness;
+
     reflectionProb = Math.max(0, Math.min(1, reflectionProb));
 
     const randomFactor = 0.1;
