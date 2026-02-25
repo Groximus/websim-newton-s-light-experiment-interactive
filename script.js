@@ -1102,7 +1102,6 @@ function initializeControls() {
           : opticalMount3;
 
       const rotationSlider = control.querySelector('.rotation-slider');
-      const lengthSlider = control.querySelector('.length-slider');
       const spacingSlider = control.querySelector('.spacing-slider');
       const heightSlider = control.querySelector('.height-slider');
 
@@ -1111,14 +1110,6 @@ function initializeControls() {
           element.angle = parseFloat(e.target.value) || 0;
           const rotationLabel = control.querySelector('.rotation-value');
           if (rotationLabel) rotationLabel.textContent = e.target.value;
-        });
-      }
-
-      if (lengthSlider) {
-        lengthSlider.addEventListener('input', (e) => {
-          element.length = parseInt(e.target.value, 10);
-          const lengthLabel = control.querySelector('.length-value');
-          if (lengthLabel) lengthLabel.textContent = e.target.value;
         });
       }
 

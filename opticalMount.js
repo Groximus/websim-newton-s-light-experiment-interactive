@@ -1,13 +1,22 @@
+const OPTICAL_MOUNT_BASE_SPACING = 70;
+const OPTICAL_MOUNT_BASE_LENGTH = 200;
+
 export class OpticalMount {
-  constructor(x, y, length = 200) {
+  constructor(x, y, length = OPTICAL_MOUNT_BASE_LENGTH) {
     this.x = x;
     this.y = y;
+    // Length is derived from spacing; "length" arg kept for backward compatibility
     this.length = length;
     this.height = 20;          // thickness of the bar
-    this.angle = 0;            // rotation in degrees
-    this.spacing = 70;         // horizontal spacing between sockets
+    this.angle = 360;          // rotation in degrees (default 360°)
+    this.spacing = OPTICAL_MOUNT_BASE_SPACING; // horizontal spacing between sockets
     this.socketHeight = 20;    // vertical distance from bar to sockets
     this.attachedTo = null;
+  }
+
+  getEffectiveLength() {
+    // Make mount width a byproduct of spacing; when spacing=70, length≈200
+    return (this.spacing / OPTICAL_MOUNT_BASE_SPACING) * OPTICAL_MOUNT_BASE_LENGTH;
   }
 
   draw(ctx) {
@@ -15,13 +24,15 @@ export class OpticalMount {
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
 
+    const effectiveLength = this.getEffectiveLength();
+
     // Draw main horizontal bar
     ctx.fillStyle = 'rgba(128, 128, 128, 0.7)';
-    ctx.fillRect(-this.length / 2, -this.height / 2, this.length, this.height);
+    ctx.fillRect(-effectiveLength / 2, -this.height / 2, effectiveLength, this.height);
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-this.length / 2, -this.height / 2, this.length, this.height);
+    ctx.strokeRect(-effectiveLength / 2, -this.height / 2, effectiveLength, this.height);
 
     // Draw sockets at three positions above the bar
     const socketRadius = 10;
@@ -89,9 +100,10 @@ export class OpticalMount {
     const localY = dx * sin + dy * cos;
 
     // Bounding box including bar and sockets region
+    const effectiveLength = this.getEffectiveLength();
     const topY = -this.height / 2 - this.socketHeight - 20;
     const bottomY = this.height / 2;
-    const halfLength = this.length / 2;
+    const halfLength = effectiveLength / 2;
 
     return (
       localX >= -halfLength &&
