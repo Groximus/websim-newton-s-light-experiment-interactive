@@ -4691,16 +4691,9 @@ function updateAttachedElement(element) {
       element.x = socketPos.x;
       element.y = socketPos.y;
       
-      // When rotatingAttachments is enabled, overwrite element rotation.
-      // Prism stores its angle in radians, others use degrees.
+      // When rotatingAttachments is enabled, overwrite element rotation
       if (spinningCircle.rotatingAttachments) {
-        if (element instanceof Prism) {
-          // Prism.angle is in radians, spinningCircle.angle is already radians
-          element.angle = spinningCircle.angle;
-        } else {
-          // Most other elements use degrees for angle
-          element.angle = spinningCircle.angle * 180 / Math.PI;
-        }
+        element.angle = spinningCircle.angle;
       }
     } else if (element.attachedTo.opticalMount) {
       const opticalMount = element.attachedTo.opticalMount;
