@@ -6,6 +6,10 @@ export class PhotoSensor {
     this.angle = 0;
     this.particleCount = 0;
     this.attachedTo = null;
+
+    // Color handling
+    this.defaultColor = '#64C8FF'; // current cyan-ish default
+    this.currentColor = this.defaultColor;
   }
 
   draw(ctx) {
@@ -20,8 +24,8 @@ export class PhotoSensor {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Draw semi-transparent fill
-    ctx.fillStyle = 'rgba(100, 200, 255, 0.1)';
+    // Draw semi-transparent fill based on averaged color
+    ctx.fillStyle = this.colorToRgba(this.currentColor, 0.12);
     ctx.fill();
 
     // Draw particle count text
@@ -47,12 +51,81 @@ export class PhotoSensor {
   }
 
   updateParticleCount(particles) {
-    this.particleCount = 0;
+    let count = 0;
+    let totalR = 0;
+    let totalG = 0;
+    let totalB = 0;
+
     particles.forEach(particle => {
       if (this.containsPoint(particle.x, particle.y)) {
-        this.particleCount++;
+        count++;
+        const { r, g, b } = this.colorStringToRgb(particle.color);
+        totalR += r;
+        totalG += g;
+        totalB += b;
       }
     });
+
+    this.particleCount = count;
+
+    if (count > 0) {
+      const avgR = Math.round(totalR / count);
+      const avgG = Math.round(totalG / count);
+      const avgB = Math.round(totalB / count);
+      this.currentColor = this.rgbToHex(avgR, avgG, avgB);
+    } else {
+      // No particles: keep / revert to default color
+      this.currentColor = this.defaultColor;
+    }
+  }
+
+  colorStringToRgb(color) {
+    if (!color) {
+      return { r: 100, g: 200, b: 255 };
+    }
+
+    const c = String(color).toLowerCase();
+
+    // Handle named white used elsewhere in the sim
+    if (c === 'white') {
+      return { r: 255, g: 255, b: 255 };
+    }
+
+    // Handle hex colors like "#FF0000"
+    if (c[0] === '#' && (c.length === 7 || c.length === 4)) {
+      let hex = c.slice(1);
+      if (hex.length === 3) {
+        hex = hex.split('').map(ch => ch + ch).join('');
+      }
+      const intVal = parseInt(hex, 16);
+      const r = (intVal >> 16) & 255;
+      const g = (intVal >> 8) & 255;
+      const b = intVal & 255;
+      return { r, g, b };
+    }
+
+    // Fallback to default cyan-ish
+    return { r: 100, g: 200, b: 255 };
+  }
+
+  colorToRgba(color, alpha) {
+    const { r, g, b } = this.colorStringToRgb(color);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  rgbToHex(r, g, b) {
+    return (
+      '#' +
+      this.componentToHex(r) +
+      this.componentToHex(g) +
+      this.componentToHex(b)
+    );
+  }
+
+  componentToHex(c) {
+    const v = Math.max(0, Math.min(255, c | 0));
+    const hex = v.toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
   }
 
   containsPoint(x, y) {
