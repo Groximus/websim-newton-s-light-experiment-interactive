@@ -172,12 +172,21 @@ export class ColoredWall {
   }
 
   getWavelengthFromColor(color) {
+    // Check for exact color matches first
+    const normalized = color.toUpperCase();
+    if (normalized === '#00FFFF') return 490; // Cyan
+    
     const hex = color.replace('#', '');
     const r = parseInt(hex.substr(0, 2), 16);
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
     this.brightness = Math.pow((r + g + b) / (255 * 3), 2.2);
+
+    // Cyan: high green and blue, low red
+    if (g > 200 && b > 200 && r < 50) {
+      return 490;
+    }
 
     if (r > g && r > b) { 
       if (g > (0.7 * r)) { 
