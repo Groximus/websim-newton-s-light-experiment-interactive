@@ -154,10 +154,6 @@ export class ColorParticle {
     // Reinterpret "blur" as a cheap softness/size boost (no canvas filters)
     const softnessFactor = 1 + blurMul * 0.4; // up to ~5x radius at 10
     const alphaFalloff = 1 / (1 + blurMul * 0.3); // higher blur => softer (lower alpha)
-    const borderOpacity =
-      typeof window !== 'undefined' && typeof window.particleBorderOpacity === 'number'
-        ? Math.max(0, Math.min(1, window.particleBorderOpacity))
-        : 1.0;
 
     ctx.save();
     if (hq) {
@@ -179,16 +175,12 @@ export class ColorParticle {
       ctx.arc(this.x, this.y, coreRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Soft outer glow with configurable border opacity
+      // Soft outer glow
       const gradient = ctx.createRadialGradient(
         this.x, this.y, 0,
         this.x, this.y, glowRadius
       );
-
-      const borderColor = this.colorWithAlpha(displayColor, borderOpacity);
-
       gradient.addColorStop(0, displayColor);
-      gradient.addColorStop(0.7, borderColor);
       gradient.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.beginPath();
       ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
@@ -204,39 +196,6 @@ export class ColorParticle {
       ctx.fill();
     }
     ctx.restore();
-  }
-
-  colorWithAlpha(color, alpha) {
-    // Handles "#rrggbb", "rgb(r,g,b)", "rgba(r,g,b,a)"
-    const clampA = Math.max(0, Math.min(1, alpha));
-
-    if (!color) return `rgba(255,255,255,${clampA})`;
-
-    const c = String(color).trim().toLowerCase();
-
-    if (c.startsWith('rgba')) {
-      const m = c.match(/rgba\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)/);
-      if (m) {
-        const r = parseInt(m[1], 10);
-        const g = parseInt(m[2], 10);
-        const b = parseInt(m[3], 10);
-        return `rgba(${r},${g},${b},${clampA})`;
-      }
-    }
-
-    if (c.startsWith('rgb')) {
-      const m = c.match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
-      if (m) {
-        const r = parseInt(m[1], 10);
-        const g = parseInt(m[2], 10);
-        const b = parseInt(m[3], 10);
-        return `rgba(${r},${g},${b},${clampA})`;
-      }
-    }
-
-    // Assume hex otherwise
-    const { r, g, b } = this.hexToRgbSafe(color);
-    return `rgba(${r},${g},${b},${clampA})`;
   }
 
   getApproxWavelength(color) {
