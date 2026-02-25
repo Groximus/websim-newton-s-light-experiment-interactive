@@ -62,6 +62,7 @@ window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
 window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
 window.particleBlurMultiplier = 0.0; // Default multiplier for particle & trail blur
+window.particleWavyness = 0.0; // Default waviness (no zigzag)
 
 window.addEventListener('resize', () => {
   resizeCanvas();
@@ -1248,6 +1249,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const particleSizeValue = document.querySelector('.particle-size-value');
   const particleBlurSlider = document.getElementById('particleBlurSlider');
   const particleBlurValue = document.querySelector('.particle-blur-value');
+  const particleWavynessSlider = document.getElementById('particleWavynessSlider');
+  const particleWavynessValue = document.querySelector('.particle-wavyness-value');
 
   if (settingsBtn && settingsModal) {
     settingsBtn.addEventListener('click', (e) => {
@@ -1290,6 +1293,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const clamped = Math.max(0, Math.min(10, raw));
       window.particleBlurMultiplier = clamped;
       particleBlurValue.textContent = clamped.toFixed(1);
+    });
+  }
+
+  if (particleWavynessSlider && particleWavynessValue) {
+    particleWavynessSlider.value = (window.particleWavyness || 0).toString();
+    particleWavynessValue.textContent = Math.round(window.particleWavyness || 0).toString();
+
+    particleWavynessSlider.addEventListener('input', (e) => {
+      const raw = parseFloat(e.target.value) || 0;
+      const clamped = Math.max(0, Math.min(100, raw));
+      window.particleWavyness = clamped;
+      particleWavynessValue.textContent = Math.round(clamped).toString();
     });
   }
 
@@ -1859,7 +1874,7 @@ function update(currentTime) {
   // Update and draw particles
   let newParticles = [];
   particles = particles.filter(particle => {
-    particle.update();
+    particle.update(currentTime);
     particle.speed = newSpeed;
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {

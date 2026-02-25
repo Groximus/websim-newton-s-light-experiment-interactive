@@ -39,11 +39,37 @@ export class ColorParticle {
     this.zIndex = zIndexMap[color] || 1;
   }
 
-  update() {
+  update(currentTime) {
     this.velocity.y += this.gravity;
 
     this.x += this.velocity.x;
     this.y += this.velocity.y;
+
+    // Apply smooth perpendicular waviness based on global setting
+    if (typeof window !== 'undefined' && window.particleWavyness && window.particleWavyness > 0) {
+      const wavyness = window.particleWavyness; // 0–100
+      const angle = Math.atan2(this.velocity.y, this.velocity.x) || 0;
+
+      // Perpendicular unit vector to current direction
+      const nx = -Math.sin(angle);
+      const ny = Math.cos(angle);
+
+      // Amplitude grows with wavyness (0px–10px)
+      const amplitude = wavyness * 0.1;
+
+      // Frequency scales gently with wavyness to keep it smooth
+      const baseFreq = 0.003;            // rad/ms
+      const extraFreq = 0.00007 * wavyness;
+      const freq = baseFreq + extraFreq;
+
+      const t = (currentTime || performance.now());
+      const phase = t * freq + this.id * 0.5;
+
+      const offset = Math.sin(phase) * amplitude;
+
+      this.x += nx * offset;
+      this.y += ny * offset;
+    }
   }
 
   getDisplayColor(highQuality = false) {
