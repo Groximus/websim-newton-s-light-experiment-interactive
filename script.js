@@ -2471,13 +2471,17 @@ function update(currentTime) {
       const hq = window.highQualityGraphics;
       const sizeMul = window.particleSizeMultiplier || 1.0;
       const blurMul = window.particleBlurMultiplier || 0.0;
-      const blurPx = blurMul > 0 ? blurMul * 2.0 : 0;
+
+      // Cheap "blur": bigger, softer trails instead of canvas filters
+      const softnessFactor = 1 + blurMul * 0.4;
+      const alphaFalloff = 1 / (1 + blurMul * 0.3);
+
       trailCtx.save();
-      trailCtx.globalAlpha = hq ? 0.5 * particle.opacity : 0.3 * particle.opacity;
+      trailCtx.globalAlpha =
+        (hq ? 0.5 * particle.opacity : 0.3 * particle.opacity) * alphaFalloff;
       trailCtx.globalCompositeOperation = hq ? 'lighter' : 'source-over';
-      trailCtx.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
       trailCtx.beginPath();
-      const trailRadius = (hq ? 2.5 : 1.5) * sizeMul;
+      const trailRadius = (hq ? 2.5 : 1.5) * sizeMul * softnessFactor;
       trailCtx.arc(particle.x, particle.y, trailRadius, 0, Math.PI * 2);
       // Use thermal-filtered color if applicable
       trailCtx.fillStyle = particle.getDisplayColor(hq);

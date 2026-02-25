@@ -113,23 +113,25 @@ export class ColorParticle {
       typeof window !== 'undefined' && typeof window.particleBlurMultiplier === 'number'
         ? window.particleBlurMultiplier
         : 0.0;
-    const blurPx = blurMul > 0 ? blurMul * 2.0 : 0;
+
+    // Reinterpret "blur" as a cheap softness/size boost (no canvas filters)
+    const softnessFactor = 1 + blurMul * 0.4; // up to ~5x radius at 10
+    const alphaFalloff = 1 / (1 + blurMul * 0.3); // higher blur => softer (lower alpha)
 
     ctx.save();
-    ctx.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
     if (hq) {
       // Scale glow: full for non-refracted white, 1/7 for refracted/decomposed and colored particles
       const isWhiteNotRefracted =
         (this.color === 'white' || this.color === '#FFFFFF') && !this.isRefracted;
       const glowFactor = isWhiteNotRefracted ? 1 : 1 / 7;
 
-      ctx.globalAlpha = this.opacity * 0.7 * glowFactor;
+      ctx.globalAlpha = this.opacity * 0.7 * glowFactor * alphaFalloff;
       ctx.globalCompositeOperation = 'lighter';
 
       ctx.fillStyle = displayColor;
 
-      const coreRadius = 2.5 * sizeMul;
-      const glowRadius = 8 * sizeMul;
+      const coreRadius = 2.5 * sizeMul * softnessFactor;
+      const glowRadius = 8 * sizeMul * softnessFactor;
 
       // Core
       ctx.beginPath();
@@ -148,11 +150,11 @@ export class ColorParticle {
       ctx.fillStyle = gradient;
       ctx.fill();
     } else {
-      // Original simple particle
-      ctx.globalAlpha = this.opacity * 0.1; 
+      // Simple particle with soft size-based "blur"
+      ctx.globalAlpha = this.opacity * 0.1 * alphaFalloff;
       ctx.globalCompositeOperation = 'source-over';
       ctx.beginPath();
-      ctx.arc(this.x, this.y, 2 * sizeMul, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, 2 * sizeMul * softnessFactor, 0, Math.PI * 2);
       ctx.fillStyle = displayColor;
       ctx.fill();
     }
