@@ -5,6 +5,7 @@ export class MirrorDome {
     this.radius = radius;
     this.angle = 0; 
     this.attachedTo = null; 
+    this.decomposesWhite = true;
   }
 
   draw(ctx) {
@@ -148,6 +149,7 @@ export class RectangularMirror {
     this.height = height;
     this.angle = 0;
     this.attachedTo = null; 
+    this.decomposesWhite = true;
   }
 
   draw(ctx) {
@@ -304,6 +306,7 @@ export class TriangularMirror {
     this.size = size;
     this.angle = 0;
     this.attachedTo = null; 
+    this.decomposesWhite = true;
     // Calculate vertices for an equilateral triangle
     this.updateVertices();
   }

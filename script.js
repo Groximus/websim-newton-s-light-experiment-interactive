@@ -763,6 +763,15 @@ function initializeControls() {
           if (sizeLabel) sizeLabel.textContent = e.target.value;
         });
       }
+
+      const decomposeToggle = control.querySelector('.decompose-toggle');
+      if (decomposeToggle) {
+        element.decomposesWhite = true;
+        decomposeToggle.checked = true;
+        decomposeToggle.addEventListener('change', (e) => {
+          element.decomposesWhite = e.target.checked;
+        });
+      }
     }
   });
 
@@ -796,6 +805,15 @@ function initializeControls() {
           element.angle = parseInt(e.target.value);
           const rotationLabel = control.querySelector('label .value');
           if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
+      const decomposeToggle = control.querySelector('.decompose-toggle');
+      if (decomposeToggle) {
+        element.decomposesWhite = true;
+        decomposeToggle.checked = true;
+        decomposeToggle.addEventListener('change', (e) => {
+          element.decomposesWhite = e.target.checked;
         });
       }
     }
@@ -855,6 +873,15 @@ function initializeControls() {
           element.angle = parseInt(e.target.value);
           const rotationLabel = control.querySelector('label .value');
           if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
+
+      const decomposeToggle = control.querySelector('.decompose-toggle');
+      if (decomposeToggle) {
+        element.decomposesWhite = true;
+        decomposeToggle.checked = true;
+        decomposeToggle.addEventListener('change', (e) => {
+          element.decomposesWhite = e.target.checked;
         });
       }
     }
