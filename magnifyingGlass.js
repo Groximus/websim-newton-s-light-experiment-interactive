@@ -10,6 +10,7 @@ export class MagnifyingGlass {
     this.offsetY = 0;
     this.controlsVisible = false; 
     this.attachedTo = null;  
+    this.combineColor = true; // when false, only redirect light without combining/changing colors
   }
 
   draw(ctx) {

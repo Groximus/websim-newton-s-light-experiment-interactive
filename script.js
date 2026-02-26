@@ -673,6 +673,7 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const xOffsetSlider = control.querySelector('.x-offset-slider');
       const yOffsetSlider = control.querySelector('.y-offset-slider');
+      const combineToggle = control.querySelector('.combine-toggle');
       
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
