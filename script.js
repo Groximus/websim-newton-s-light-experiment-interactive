@@ -669,9 +669,18 @@ function initializeControls() {
     if (key.startsWith('magnifyingGlass')) {
       const element = key === 'magnifyingGlass' ? magnifyingGlass : 
                      key === 'magnifyingGlass2' ? magnifyingGlass2 : magnifyingGlass3;
+      const rotationSlider = control.querySelector('.rotation-slider');
       const sizeSlider = control.querySelector('.size-slider');
       const xOffsetSlider = control.querySelector('.x-offset-slider');
       const yOffsetSlider = control.querySelector('.y-offset-slider');
+      
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.angle = parseInt(e.target.value);
+          const rotationLabel = control.querySelector('.rotation-value');
+          if (rotationLabel) rotationLabel.textContent = e.target.value;
+        });
+      }
       
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -3869,15 +3878,15 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#infraredFilter3Controls .rotation-slider', stepDeg);
   }
 
-  // Magnifying glasses: change size via size slider
+  // Magnifying glasses: rotate via rotation slider
   if (isDraggingMagnifyingGlass) {
-    adjustSlider('#magnifyingGlassControls .size-slider', stepDeg);
+    adjustSlider('#magnifyingGlassControls .rotation-slider', stepDeg);
   }
   if (isDraggingMagnifyingGlass2) {
-    adjustSlider('#magnifyingGlass2Controls .size-slider', stepDeg);
+    adjustSlider('#magnifyingGlass2Controls .rotation-slider', stepDeg);
   }
   if (isDraggingMagnifyingGlass3) {
-    adjustSlider('#magnifyingGlass3Controls .size-slider', stepDeg);
+    adjustSlider('#magnifyingGlass3Controls .rotation-slider', stepDeg);
   }
 
   // Optical mounts: rotate via rotation slider
