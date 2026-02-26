@@ -23,14 +23,6 @@ export class SpinningCircle {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Draw central "place for socket" if not hidden
-    if (typeof window !== 'undefined' && !window.hideConnections) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
-      ctx.fill();
-    }
-
     // Draw sockets at corners
     const socketRadius = 10;
     const positions = [
@@ -68,19 +60,13 @@ export class SpinningCircle {
     }
   }
 
-  getPlaceForSocketPosition() {
-    // Central attachment point (matches the red marker drawn in draw())
-    return { x: this.x, y: this.y };
-  }
-
   getSocketPositions() {
     const positions = [];
-    const socketRadius = 10;
     const socketOffsets = [
-      { x: -this.radius / 2, y: -this.radius / 2 },
-      { x: this.radius / 2, y: -this.radius / 2 },
-      { x: this.radius / 2, y: this.radius / 2 },
-      { x: -this.radius / 2, y: this.radius / 2 }
+      { x: -this.radius/2, y: -this.radius/2 },
+      { x: this.radius/2, y: -this.radius/2 },
+      { x: this.radius/2, y: this.radius/2 },
+      { x: -this.radius/2, y: this.radius/2 }
     ];
 
     const angle = this.angle;
@@ -92,8 +78,7 @@ export class SpinningCircle {
       const rotatedY = offset.x * sinAngle + offset.y * cosAngle;
       positions.push({
         x: this.x + rotatedX,
-        y: this.y + rotatedY,
-        r: socketRadius
+        y: this.y + rotatedY
       });
     });
 

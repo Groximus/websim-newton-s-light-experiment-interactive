@@ -1310,6 +1310,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeControls();
   makeValuesEditable();
 
+  const startupWarning = document.getElementById('startupWarning');
+  if (startupWarning) {
+    setTimeout(() => {
+      startupWarning.remove();
+    }, 15000);
+  }
+
   const hideHudToggle = document.getElementById('hideHudToggle');
   const hideHudLabel = document.querySelector('.hide-hud-btn');
 
@@ -3636,18 +3643,6 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingTintedGlass3) { 
     checkAttachment(tintedGlass3); 
     isDraggingTintedGlass3 = false;
-  }
-  if (isDraggingSpinningCircle) { 
-    checkAttachment(spinningCircle); 
-    isDraggingSpinningCircle = false;
-  }
-  if (isDraggingSpinningCircle2) { 
-    checkAttachment(spinningCircle2); 
-    isDraggingSpinningCircle2 = false;
-  }
-  if (isDraggingSpinningCircle3) { 
-    checkAttachment(spinningCircle3); 
-    isDraggingSpinningCircle3 = false;
   }
   if (isDraggingPhotoSensor) { 
     checkAttachment(photoSensor); 
