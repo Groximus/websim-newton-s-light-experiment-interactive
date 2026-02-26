@@ -1368,6 +1368,8 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.type = 'button';
     btn.className = 'popup-close';
     btn.textContent = '×';
+    // Tooltip on hover
+    btn.title = 'Delete Element';
     popup.appendChild(btn);
   });
 
@@ -1389,6 +1391,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggle = toggleVisibility[key];
     if (toggle) {
       toggle.checked = false;
+
+      // Briefly glow the corresponding element button light green once
+      const toggleContainer = toggle.closest('.element-toggle') || toggle;
+      toggleContainer.classList.add('element-toggle-glow');
+      setTimeout(() => {
+        toggleContainer.classList.remove('element-toggle-glow');
+      }, 700);
     }
 
     // Hide the popup itself
