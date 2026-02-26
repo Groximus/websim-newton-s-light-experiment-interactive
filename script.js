@@ -673,6 +673,7 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const xOffsetSlider = control.querySelector('.x-offset-slider');
       const yOffsetSlider = control.querySelector('.y-offset-slider');
+      const combineToggle = control.querySelector('.combine-toggle');
       
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
@@ -703,6 +704,12 @@ function initializeControls() {
           element.offsetY = parseInt(e.target.value);
           const yOffsetLabel = control.querySelector('.y-offset-value');
           if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
+        });
+      }
+      
+      if (combineToggle) {
+        combineToggle.addEventListener('change', (e) => {
+          element.combineColor = e.target.checked;
         });
       }
     }
