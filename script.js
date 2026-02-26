@@ -1301,12 +1301,26 @@ function initializeControls() {
       const element = key === 'lightCentrifuge' ? lightCentrifuge :
                      key === 'lightCentrifuge2' ? lightCentrifuge2 : lightCentrifuge3;
       const sizeSlider = control.querySelector('.size-slider');
+      const limitSlider = control.querySelector('.particle-limit-slider');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
           element.radius = parseInt(e.target.value, 10);
           const sizeLabel = control.querySelector('.size-value');
           if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+
+      if (limitSlider) {
+        // initialize from current slider value
+        element.particleLimit = parseInt(limitSlider.value, 10) || 1000;
+        limitSlider.addEventListener('input', (e) => {
+          const raw = parseInt(e.target.value, 10);
+          const clamped = Math.max(0, Math.min(10000, isNaN(raw) ? 1000 : raw));
+          element.particleLimit = clamped;
+          limitSlider.value = clamped;
+          const limitLabel = control.querySelector('.particle-limit-value');
+          if (limitLabel) limitLabel.textContent = clamped;
         });
       }
     }

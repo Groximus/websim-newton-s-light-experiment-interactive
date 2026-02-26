@@ -6,6 +6,7 @@ export class LightCentrifuge {
     this.angle = 0;
     this.attachedTo = null;
     this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed}
+    this.particleLimit = 1000; // max number of particles orbiting at once
   }
 
   draw(ctx) {
