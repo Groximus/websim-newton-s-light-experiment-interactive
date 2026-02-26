@@ -502,6 +502,8 @@ const elementInstances = {
   opticalMount2,
   opticalMount3,
   wavelengthDetector,
+  wavelengthDetector2,
+  wavelengthDetector3,
 };
 
 function ensureElementInView(element) {
@@ -1962,6 +1964,8 @@ function update(currentTime) {
   updateAttachedElement(opticalMount2);
   updateAttachedElement(opticalMount3);
   updateAttachedElement(wavelengthDetector);
+  updateAttachedElement(wavelengthDetector2);
+  updateAttachedElement(wavelengthDetector3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
