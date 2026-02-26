@@ -1645,10 +1645,15 @@ update = function(currentTime) {
   updateControlPosition();
 };
 
-// Function to emit particles with null checks for sliders
+/**
+ * Emit particles based on the light's sliders.
+ * Intensity scales smoothly from 0 up, and any positive intensity
+ * always emits at least 1 particle per frame.
+ */
 function createParticles(source, intensitySlider, speedSlider, angleSlider) {
-  const intensity = intensitySlider ? intensitySlider.value / 100 * 5 : 0.15;
-  const particleCount = Math.floor(intensity * 3);
+  const intensityValue = intensitySlider ? parseFloat(intensitySlider.value) || 0 : 20;
+  // Roughly 0–30 particles across the 0–100 slider range, but never 0 when > 0
+  const particleCount = intensityValue > 0 ? Math.max(1, Math.round(intensityValue * 0.3)) : 0;
   const baseSpeed = speedSlider ? speedSlider.value / 20 : 4.5;
   const lightAngle = angleSlider ? (angleSlider.value * Math.PI) / 180 : 0;
 
