@@ -3878,15 +3878,15 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#infraredFilter3Controls .rotation-slider', stepDeg);
   }
 
-  // Magnifying glasses: rotate via rotation slider
+  // Magnifying glasses: when dragging, mouse wheel adjusts size (not rotation)
   if (isDraggingMagnifyingGlass) {
-    adjustSlider('#magnifyingGlassControls .rotation-slider', stepDeg);
+    adjustSlider('#magnifyingGlassControls .size-slider', stepDeg);
   }
   if (isDraggingMagnifyingGlass2) {
-    adjustSlider('#magnifyingGlass2Controls .rotation-slider', stepDeg);
+    adjustSlider('#magnifyingGlass2Controls .size-slider', stepDeg);
   }
   if (isDraggingMagnifyingGlass3) {
-    adjustSlider('#magnifyingGlass3Controls .rotation-slider', stepDeg);
+    adjustSlider('#magnifyingGlass3Controls .size-slider', stepDeg);
   }
 
   // Optical mounts: rotate via rotation slider
