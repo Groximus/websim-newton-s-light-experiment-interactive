@@ -3019,6 +3019,9 @@ function update(currentTime) {
 function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
+    'lightCentrifuge3',
+    'lightCentrifuge2',
+    'lightCentrifuge',
     'opticalMount3',
     'wavelengthDetector',
     'opticalMount2',
