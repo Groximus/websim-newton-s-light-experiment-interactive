@@ -103,9 +103,14 @@ export class LightCentrifuge {
       const distance = Math.sqrt(dx * dx + dy * dy);
       const currentAngle = Math.atan2(dy, dx);
 
+      // Pull particles a bit further inside the centrifuge so they don't skim the edge
+      const minOrbit = this.radius * 0.35;
+      const maxOrbit = this.radius * 0.6;
+      const clampedDistance = Math.max(minOrbit, Math.min(distance, maxOrbit));
+
       this.capturedParticles.set(particle.id, {
         angle: currentAngle,
-        distance: Math.max(distance, this.radius * 0.75), // Keep particles inside
+        distance: clampedDistance,
         speed: 0.05 // Orbital speed (radians per frame)
       });
     }
