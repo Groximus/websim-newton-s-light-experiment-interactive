@@ -1332,6 +1332,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Always keep the Hide HUD control visible
     if (hideHudLabel) {
       hideHudLabel.style.display = '';
+      // Move the Hide HUD button depending on state:
+      // - When HUD is hidden -> move down to fullscreen button position (bottom: 40px)
+      // - When HUD is visible -> keep original position (bottom: 190px)
+      hideHudLabel.style.bottom = hidden ? '40px' : '190px';
     }
 
     // Close open menus/modals when hiding HUD
@@ -1344,6 +1348,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (hideHudToggle) {
+    // Initialize position/visibility based on current state
+    setHudHidden(hideHudToggle.checked);
+
     hideHudToggle.addEventListener('change', (e) => {
       setHudHidden(e.target.checked);
     });
