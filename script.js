@@ -325,8 +325,8 @@ const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
 const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
 const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.height / 2 - 150);
-const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 + 150, canvas.height / 2 - 150);
-const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 - 150, canvas.height / 2 - 150);
+const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 - 150, canvas.height / 2 - 150);
+const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 + 150, canvas.height / 2 - 150);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -502,8 +502,6 @@ const elementInstances = {
   opticalMount2,
   opticalMount3,
   wavelengthDetector,
-  wavelengthDetector2,
-  wavelengthDetector3,
 };
 
 function ensureElementInView(element) {
@@ -1276,14 +1274,17 @@ function initializeControls() {
   // For wavelength detectors
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('wavelengthDetector')) {
-      const element =
-        key === 'wavelengthDetector'
-          ? wavelengthDetector
-          : key === 'wavelengthDetector2'
-          ? wavelengthDetector2
-          : wavelengthDetector3;
-      const sizeSlider = control.querySelector('.size-slider');
+      let element;
+      if (key === 'wavelengthDetector') {
+        element = wavelengthDetector;
+      } else if (key === 'wavelengthDetector2') {
+        element = wavelengthDetector2;
+      } else if (key === 'wavelengthDetector3') {
+        element = wavelengthDetector3;
+      }
+      if (!element || !control) return;
 
+      const sizeSlider = control.querySelector('.size-slider');
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
           element.radius = parseInt(e.target.value, 10);
@@ -1961,8 +1962,6 @@ function update(currentTime) {
   updateAttachedElement(opticalMount2);
   updateAttachedElement(opticalMount3);
   updateAttachedElement(wavelengthDetector);
-  updateAttachedElement(wavelengthDetector2);
-  updateAttachedElement(wavelengthDetector3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2948,6 +2947,8 @@ function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
     'opticalMount3',
+    'wavelengthDetector3',
+    'wavelengthDetector2',
     'wavelengthDetector',
     'opticalMount2',
     'opticalMount',
@@ -4009,9 +4010,6 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingOpticalMount = false;
   isDraggingOpticalMount2 = false;
   isDraggingOpticalMount3 = false;
-  isDraggingWavelengthDetector = false;
-  isDraggingWavelengthDetector2 = false;
-  isDraggingWavelengthDetector3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -4035,7 +4033,7 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
     isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
-    isDraggingWavelengthDetector || isDraggingWavelengthDetector2 || isDraggingWavelengthDetector3;
+    isDraggingWavelengthDetector;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
@@ -5316,6 +5314,12 @@ if (isMobile()) {
         showControls(opticalMount2, elementControls.opticalMount2, e);
       } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
         showControls(opticalMount3, elementControls.opticalMount3, e);
+      } else if (elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(point.x, point.y)) {
+        showControls(wavelengthDetector, elementControls.wavelengthDetector, e);
+      } else if (elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
+        showControls(wavelengthDetector2, elementControls.wavelengthDetector2, e);
+      } else if (elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
+        showControls(wavelengthDetector3, elementControls.wavelengthDetector3, e);
       } else {
         hideAllControls();
       }
