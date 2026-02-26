@@ -11,6 +11,7 @@ export class MagnifyingGlass {
     this.controlsVisible = false; 
     this.attachedTo = null;  
     this.combineColor = true; // when false, only redirect light without combining/changing colors
+    this.speedMultiplier = 1.0; // multiplies speed of redirected particles
   }
 
   draw(ctx) {
@@ -107,8 +108,11 @@ export class MagnifyingGlass {
     const dirX = dx / distance;
     const dirY = dy / distance;
 
-    particle.velocity.x = dirX * particle.speed;
-    particle.velocity.y = dirY * particle.speed;
+    // Apply speed multiplier to redirected particle
+    const newSpeed = particle.speed * (this.speedMultiplier || 1.0);
+    particle.speed = newSpeed;
+    particle.velocity.x = dirX * newSpeed;
+    particle.velocity.y = dirY * newSpeed;
 
     // If Combine Color is disabled, skip all color combination logic
     if (!this.combineColor) {

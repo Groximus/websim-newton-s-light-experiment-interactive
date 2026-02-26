@@ -673,6 +673,7 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const xOffsetSlider = control.querySelector('.x-offset-slider');
       const yOffsetSlider = control.querySelector('.y-offset-slider');
+      const speedMultiplierSlider = control.querySelector('.speed-multiplier-slider');
       const combineToggle = control.querySelector('.combine-toggle');
       
       if (rotationSlider) {
@@ -704,6 +705,16 @@ function initializeControls() {
           element.offsetY = parseInt(e.target.value);
           const yOffsetLabel = control.querySelector('.y-offset-value');
           if (yOffsetLabel) yOffsetLabel.textContent = e.target.value;
+        });
+      }
+
+      if (speedMultiplierSlider) {
+        element.speedMultiplier = parseFloat(speedMultiplierSlider.value) || 1.0;
+        speedMultiplierSlider.addEventListener('input', (e) => {
+          const value = parseFloat(e.target.value) || 1.0;
+          element.speedMultiplier = Math.max(0.1, Math.min(10, value));
+          const speedLabel = control.querySelector('.speed-multiplier-value');
+          if (speedLabel) speedLabel.textContent = element.speedMultiplier.toFixed(1);
         });
       }
       
