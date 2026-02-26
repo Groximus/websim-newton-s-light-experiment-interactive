@@ -60,8 +60,9 @@ export class MirrorDome {
   }
 
   reflect(particle) {
-    if ((particle.color === 'white' && !particle.isRefracted) || 
-        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
+    if (this.decomposesWhite &&
+        ((particle.color === 'white' && !particle.isRefracted) || 
+         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass))) {
       // Decompose white light into spectrum
       const referenceAngle = -0.032; // Cyan as reference
       const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
@@ -209,8 +210,9 @@ export class RectangularMirror {
   }
 
   reflect(particle) {
-    if ((particle.color === 'white' && !particle.isRefracted) || 
-        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
+    if (this.decomposesWhite &&
+        ((particle.color === 'white' && !particle.isRefracted) || 
+         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass))) {
       // Decompose white light into spectrum
       const referenceAngle = -0.032; // Cyan as reference
       const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
@@ -382,7 +384,10 @@ export class TriangularMirror {
       this.vertices[0], this.vertices[1], this.vertices[2]);
   }
 
-  pointInTriangle(px, py, v1, v2, v3) {
+  reflect(particle) {
+    if (this.decomposesWhite &&
+        ((particle.color === 'white' && !particle.isRefracted) || 
+         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass))) {
     const area = 0.5 * (-v2.y * v3.x + v1.y * (-v2.x + v3.x) + 
       v1.x * (v2.y - v3.y) + v2.x * v3.y);
     const s = 1 / (2 * area) * (v1.y * v3.x - v1.x * v3.y + 
