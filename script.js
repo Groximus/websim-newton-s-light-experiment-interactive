@@ -1310,6 +1310,45 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeControls();
   makeValuesEditable();
 
+  const hideHudToggle = document.getElementById('hideHudToggle');
+  const hideHudLabel = document.querySelector('.hide-hud-btn');
+
+  function setHudHidden(hidden) {
+    const hudSelectors = [
+      '.infrared-btn',
+      '.trail-btn',
+      '.high-quality-btn',
+      '.hide-connections-btn',
+      '#fullscreenBtn',
+      '.settings-container',
+      '.elements-container'
+    ];
+    hudSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        el.style.display = hidden ? 'none' : '';
+      });
+    });
+
+    // Always keep the Hide HUD control visible
+    if (hideHudLabel) {
+      hideHudLabel.style.display = '';
+    }
+
+    // Close open menus/modals when hiding HUD
+    if (hidden) {
+      const settingsModal = document.querySelector('.settings-modal');
+      const elementsMenu = document.querySelector('.elements-menu');
+      if (settingsModal) settingsModal.classList.add('hidden');
+      if (elementsMenu) elementsMenu.classList.add('hidden');
+    }
+  }
+
+  if (hideHudToggle) {
+    hideHudToggle.addEventListener('change', (e) => {
+      setHudHidden(e.target.checked);
+    });
+  }
+
   // Settings modal handling
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsModal = document.querySelector('.settings-modal');
@@ -1422,15 +1461,6 @@ document.addEventListener('DOMContentLoaded', () => {
           return c !== '#000000' && c !== 'black' && c !== 'infrared';
         });
       }
-    });
-  }
-
-  // Hide HUD toggle
-  const hideHudToggle = document.getElementById('hideHudToggle');
-  if (hideHudToggle) {
-    hideHudToggle.checked = false;
-    hideHudToggle.addEventListener('change', (e) => {
-      document.body.classList.toggle('hud-hidden', e.target.checked);
     });
   }
 });
