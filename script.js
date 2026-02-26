@@ -2310,7 +2310,7 @@ function update(currentTime) {
     particle.update(currentTime);
     particle.speed = newSpeed;
 
-    // Magnifying glass takes priority over centrifuge movement
+    // Magnifying glass and mirrors take priority over centrifuge movement
     let inMagnifierArea = false;
     const mgList = [
       { element: magnifyingGlass, visible: elementVisibility.magnifyingGlass },
@@ -2329,8 +2329,28 @@ function update(currentTime) {
       }
     }
 
+    let inMirrorArea = false;
+    const mirrorList = [
+      { element: mirrorDome, visible: elementVisibility.mirrorDome },
+      { element: mirrorDome2, visible: elementVisibility.mirrorDome2 },
+      { element: mirrorDome3, visible: elementVisibility.mirrorDome3 },
+      { element: rectangularMirror, visible: elementVisibility.rectangularMirror },
+      { element: rectangularMirror2, visible: elementVisibility.rectangularMirror2 },
+      { element: rectangularMirror3, visible: elementVisibility.rectangularMirror3 },
+      { element: triangularMirror, visible: elementVisibility.triangularMirror },
+      { element: triangularMirror2, visible: elementVisibility.triangularMirror2 },
+      { element: triangularMirror3, visible: elementVisibility.triangularMirror3 }
+    ];
+
+    for (const m of mirrorList) {
+      if (m.visible && m.element.checkCollision(particle)) {
+        inMirrorArea = true;
+        break;
+      }
+    }
+
     // Light centrifuge interactions: capture particles that touch and spin them
-    if (!inMagnifierArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
+    if (!inMagnifierArea && !inMirrorArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
       // Primary centrifuge
       if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
         particle.touchedOtherElement = true;
