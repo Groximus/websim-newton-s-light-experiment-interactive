@@ -307,28 +307,25 @@ export class TriangularMirror {
     this.y = y;
     this.size = size;
     this.angle = 0;
-    this.attachedTo = null; 
+    this.attachedTo = null;
     this.decomposesWhite = true;
-    // Calculate vertices for an equilateral triangle
     this.updateVertices();
   }
 
   updateVertices() {
     const halfSize = this.size / 2;
-    const height = this.size * Math.sqrt(3) / 2;
-    const angleRad = this.angle * Math.PI / 180;
+    const height = (this.size * Math.sqrt(3)) / 2;
+    const angleRad = (this.angle * Math.PI) / 180;
     const cos = Math.cos(angleRad);
     const sin = Math.sin(angleRad);
 
-    // Calculate vertices in local space
-    const vertices = [
-      { x: 0, y: -height * 2/3 },           // top
-      { x: -halfSize, y: height/3 },        // bottom left
-      { x: halfSize, y: height/3 }          // bottom right
+    const localVertices = [
+      { x: 0, y: -((2 * height) / 3) }, // top
+      { x: -halfSize, y: height / 3 },  // bottom left
+      { x: halfSize, y: height / 3 }    // bottom right
     ];
 
-    // Transform vertices to world space
-    this.vertices = vertices.map(v => ({
+    this.vertices = localVertices.map((v) => ({
       x: this.x + (v.x * cos - v.y * sin),
       y: this.y + (v.x * sin + v.y * cos)
     }));
@@ -337,21 +334,17 @@ export class TriangularMirror {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);
-    
-    const height = this.size * Math.sqrt(3) / 2;
-    
-    // Draw mirror surface
+    ctx.rotate((this.angle * Math.PI) / 180);
+
+    const height = (this.size * Math.sqrt(3)) / 2;
+
     ctx.beginPath();
-    ctx.moveTo(0, -height * 2/3);
-    ctx.lineTo(-this.size/2, height/3);
-    ctx.lineTo(this.size/2, height/3);
+    ctx.moveTo(0, -((2 * height) / 3));
+    ctx.lineTo(-this.size / 2, height / 3);
+    ctx.lineTo(this.size / 2, height / 3);
     ctx.closePath();
-    
-    const gradient = ctx.createLinearGradient(
-      -this.size/2, 0,
-      this.size/2, 0
-    );
+
+    const gradient = ctx.createLinearGradient(-this.size / 2, 0, this.size / 2, 0);
     gradient.addColorStop(0, 'rgba(200, 200, 200, 0.6)');
     gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.8)');
     gradient.addColorStop(1, 'rgba(200, 200, 200, 0.6)');
@@ -362,12 +355,11 @@ export class TriangularMirror {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    
-    // Draw 'place for socket' if not hidden
+
     if (!window.hideConnections) {
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; // Transparent red circle
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
       ctx.fill();
     }
 
@@ -379,31 +371,43 @@ export class TriangularMirror {
     return { x: this.x, y: this.y };
   }
 
+  pointInTriangle(px, py, v1, v2, v3) {
+    const area =
+      0.5 *
+      (-v2.y * v3.x +
+        v1.y * (-v2.x + v3.x) +
+        v1.x * (v2.y - v3.y) +
+        v2.x * v3.y);
+    const s =
+      (1 / (2 * area)) *
+      (v1.y * v3.x -
+        v1.x * v3.y +
+        (v3.y - v1.y) * px +
+        (v1.x - v3.x) * py);
+    const t =
+      (1 / (2 * area)) *
+      (v1.x * v2.y -
+        v1.y * v2.x +
+        (v1.y - v2.y) * px +
+        (v2.x - v1.x) * py);
+
+    return s >= 0 && t >= 0 && 1 - s - t >= 0;
+  }
+
   checkCollision(particle) {
-    return this.pointInTriangle(particle.x, particle.y, 
-      this.vertices[0], this.vertices[1], this.vertices[2]);
+    const [v1, v2, v3] = this.vertices;
+    return this.pointInTriangle(particle.x, particle.y, v1, v2, v3);
   }
 
   reflect(particle) {
-    if (this.decomposesWhite &&
-        ((particle.color === 'white' && !particle.isRefracted) || 
-         (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass))) {
-    const area = 0.5 * (-v2.y * v3.x + v1.y * (-v2.x + v3.x) + 
-      v1.x * (v2.y - v3.y) + v2.x * v3.y);
-    const s = 1 / (2 * area) * (v1.y * v3.x - v1.x * v3.y + 
-      (v3.y - v1.y) * px + (v1.x - v3.x) * py);
-    const t = 1 / (2 * area) * (v1.x * v2.y - v1.y * v2.x + 
-      (v1.y - v2.y) * px + (v2.x - v1.x) * py);
-    
-    return s >= 0 && t >= 0 && (1 - s - t) >= 0;
-  }
-
-  reflect(particle) {
-    if ((particle.color === 'white' && !particle.isRefracted) || 
-        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
-      // Decompose white light into spectrum
-      const referenceAngle = -0.032; // Cyan as reference
-      const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
+    if (
+      this.decomposesWhite &&
+      ((particle.color === 'white' && !particle.isRefracted) ||
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass))
+    ) {
+      const referenceAngle = -0.032;
+      const multiplier =
+        (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
 
       const colors = [
         { name: 'Red',    hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515,  baseAngle: -0.0580, gravity: 0.001 },
@@ -427,23 +431,22 @@ export class TriangularMirror {
         });
       }
 
-      // Apply angle differentiation multiplier
-      colors.forEach(color => {
+      colors.forEach((color) => {
         const diff = color.baseAngle - referenceAngle;
-        color.angle = referenceAngle + (diff * multiplier);
+        color.angle = referenceAngle + diff * multiplier;
       });
-      
+
       return {
         decompose: true,
-        colors: colors,
+        colors,
         position: { x: particle.x, y: particle.y },
         velocity: particle.velocity,
         speed: particle.speed
       };
     }
 
-    // Calculate mirror normal in world space
-    const mirrorAngleRad = this.angle * Math.PI / 180;
+    // Regular reflection (no decomposition)
+    const mirrorAngleRad = (this.angle * Math.PI) / 180;
     const normalX = Math.cos(mirrorAngleRad);
     const normalY = Math.sin(mirrorAngleRad);
 
@@ -454,14 +457,14 @@ export class TriangularMirror {
     particle.velocity.x = incidentX - 2 * dot * normalX;
     particle.velocity.y = incidentY - 2 * dot * normalY;
 
-    // Add small random perturbation
     const perturbation = 0.005;
     particle.velocity.x *= 1 + (Math.random() * 2 - 1) * perturbation;
     particle.velocity.y *= 1 + (Math.random() * 2 - 1) * perturbation;
 
-    // Normalize velocity
-    const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + 
-      particle.velocity.y * particle.velocity.y);
+    const speed = Math.sqrt(
+      particle.velocity.x * particle.velocity.x +
+        particle.velocity.y * particle.velocity.y
+    );
     particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
     particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
 
@@ -469,23 +472,23 @@ export class TriangularMirror {
   }
 
   containsPoint(x, y) {
-    // Add a small buffer for easier grabbing
     const buffer = 10;
     const bufferSize = this.size + buffer * 2;
-    const height = bufferSize * Math.sqrt(3) / 2;
-    
+    const height = (bufferSize * Math.sqrt(3)) / 2;
+
     const dx = x - this.x;
     const dy = y - this.y;
-    
-    const angle = -this.angle * Math.PI / 180;
-    const rotatedX = dx * Math.cos(angle) - dy * Math.sin(angle);
-    const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
-    
-    // Create buffered triangle vertices
-    const v1 = { x: 0, y: -height * 2/3 };
-    const v2 = { x: -bufferSize/2, y: height/3 };
-    const v3 = { x: bufferSize/2, y: height/3 };
-    
-    return this.pointInTriangle(rotatedX, rotatedY, v1, v2, v3);
+
+    const angleRad = (-this.angle * Math.PI) / 180;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
+
+    const v1 = { x: 0, y: -((2 * height) / 3) };
+    const v2 = { x: -bufferSize / 2, y: height / 3 };
+    const v3 = { x: bufferSize / 2, y: height / 3 };
+
+    return this.pointInTriangle(localX, localY, v1, v2, v3);
   }
 }
