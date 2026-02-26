@@ -1301,7 +1301,7 @@ function initializeControls() {
       const element = key === 'lightCentrifuge' ? lightCentrifuge :
                      key === 'lightCentrifuge2' ? lightCentrifuge2 : lightCentrifuge3;
       const sizeSlider = control.querySelector('.size-slider');
-      const limitSlider = control.querySelector('.particle-limit-slider');
+      const particleLimitSlider = control.querySelector('.particle-limit-slider');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -1311,16 +1311,12 @@ function initializeControls() {
         });
       }
 
-      if (limitSlider) {
-        // initialize from current slider value
-        element.particleLimit = parseInt(limitSlider.value, 10) || 1000;
-        limitSlider.addEventListener('input', (e) => {
-          const raw = parseInt(e.target.value, 10);
-          const clamped = Math.max(0, Math.min(10000, isNaN(raw) ? 1000 : raw));
-          element.particleLimit = clamped;
-          limitSlider.value = clamped;
+      if (particleLimitSlider) {
+        element.particleLimit = parseInt(particleLimitSlider.value, 10);
+        particleLimitSlider.addEventListener('input', (e) => {
+          element.particleLimit = parseInt(e.target.value, 10);
           const limitLabel = control.querySelector('.particle-limit-value');
-          if (limitLabel) limitLabel.textContent = clamped;
+          if (limitLabel) limitLabel.textContent = e.target.value;
         });
       }
     }
@@ -2319,7 +2315,11 @@ function update(currentTime) {
       // Primary centrifuge
       if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
         particle.touchedOtherElement = true;
-        lightCentrifuge.captureParticle(particle);
+        const captured = lightCentrifuge.captureParticle(particle);
+        if (!captured) {
+          // Particle limit reached, delete the particle
+          return false;
+        }
       } else if (lightCentrifuge.isParticleCaptured(particle.id)) {
         // Release when no longer inside
         lightCentrifuge.releaseParticle(particle.id);
@@ -2328,7 +2328,10 @@ function update(currentTime) {
       // Second centrifuge
       if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
         particle.touchedOtherElement = true;
-        lightCentrifuge2.captureParticle(particle);
+        const captured = lightCentrifuge2.captureParticle(particle);
+        if (!captured) {
+          return false;
+        }
       } else if (lightCentrifuge2.isParticleCaptured(particle.id)) {
         lightCentrifuge2.releaseParticle(particle.id);
       }
@@ -2336,7 +2339,10 @@ function update(currentTime) {
       // Third centrifuge
       if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
         particle.touchedOtherElement = true;
-        lightCentrifuge3.captureParticle(particle);
+        const captured = lightCentrifuge3.captureParticle(particle);
+        if (!captured) {
+          return false;
+        }
       } else if (lightCentrifuge3.isParticleCaptured(particle.id)) {
         lightCentrifuge3.releaseParticle(particle.id);
       }
@@ -4109,7 +4115,8 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
     isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
-    isDraggingWavelengthDetector;
+    isDraggingWavelengthDetector ||
+    isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
@@ -4296,6 +4303,17 @@ canvas.addEventListener('wheel', (e) => {
   // Wavelength detector: change size via size slider
   if (isDraggingWavelengthDetector) {
     adjustSlider('#wavelengthDetectorControls .size-slider', stepDeg);
+  }
+
+  // Light centrifuges: change size via size slider
+  if (isDraggingLightCentrifuge) {
+    adjustSlider('#lightCentrifugeControls .size-slider', stepDeg);
+  }
+  if (isDraggingLightCentrifuge2) {
+    adjustSlider('#lightCentrifuge2Controls .size-slider', stepDeg);
+  }
+  if (isDraggingLightCentrifuge3) {
+    adjustSlider('#lightCentrifuge3Controls .size-slider', stepDeg);
   }
 
   // Spinning circles: rotate their angle directly (no rotation slider)

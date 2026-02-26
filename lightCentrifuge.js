@@ -6,7 +6,7 @@ export class LightCentrifuge {
     this.angle = 0;
     this.attachedTo = null;
     this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed}
-    this.particleLimit = 1000; // max number of particles orbiting at once
+    this.particleLimit = 1000; // Maximum particles the centrifuge can hold
   }
 
   draw(ctx) {
@@ -97,7 +97,14 @@ export class LightCentrifuge {
       // Update velocity to match tangential direction
       particle.velocity.x = -Math.sin(data.angle) * particle.speed;
       particle.velocity.y = Math.cos(data.angle) * particle.speed;
+      
+      return true; // Successfully updated
     } else {
+      // Check if particle limit is reached
+      if (this.capturedParticles.size >= this.particleLimit) {
+        return false; // Particle limit reached, should be deleted
+      }
+      
       // New capture
       const dx = particle.x - this.x;
       const dy = particle.y - this.y;
@@ -114,6 +121,8 @@ export class LightCentrifuge {
         distance: clampedDistance,
         speed: 0.05 // Orbital speed (radians per frame)
       });
+      
+      return true; // Successfully captured
     }
   }
 
