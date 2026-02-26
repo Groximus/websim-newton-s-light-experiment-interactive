@@ -1174,6 +1174,7 @@ function initializeControls() {
       const rotationSlider = control.querySelector('.rotation-slider');
       const spacingSlider = control.querySelector('.spacing-slider');
       const heightSlider = control.querySelector('.height-slider');
+      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
 
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
@@ -1196,6 +1197,14 @@ function initializeControls() {
           element.socketHeight = parseInt(e.target.value, 10);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
+        });
+      }
+
+      if (rotateAttachmentsToggle) {
+        // default: on
+        rotateAttachmentsToggle.checked = element.rotatingAttachments !== false;
+        rotateAttachmentsToggle.addEventListener('change', (e) => {
+          element.rotatingAttachments = e.target.checked;
         });
       }
     }
@@ -5146,8 +5155,9 @@ function updateAttachedElement(element) {
       element.x = socketPos.x;
       element.y = socketPos.y;
 
-      // Optical mounts rotate: propagate angle except for special elements
+      // Optical mounts rotate: propagate angle to attached elements only when enabled
       if (
+        opticalMount.rotatingAttachments &&
         !(element instanceof TintedGlass) &&
         !(element instanceof ThermalVision) &&
         !(element instanceof InfraredFilter)

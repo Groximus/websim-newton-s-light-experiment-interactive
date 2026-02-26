@@ -12,6 +12,7 @@ export class OpticalMount {
     this.spacing = OPTICAL_MOUNT_BASE_SPACING; // horizontal spacing between sockets
     this.socketHeight = 20;    // vertical distance from bar to sockets
     this.attachedTo = null;
+    this.rotatingAttachments = true; // when true, attached elements' rotation follows this mount
   }
 
   getEffectiveLength() {
