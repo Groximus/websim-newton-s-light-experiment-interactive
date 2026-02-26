@@ -1399,6 +1399,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const controls = elementControls[controlsKey];
       if (!element || !controls) return;
 
+      // Toggle behavior: if this element's controls are already open, close them
+      if (selectedElement === element && activeControls === controls && controls.style.display !== 'none') {
+        hideAllControls();
+        return;
+      }
+
       const rect = gearBtn.getBoundingClientRect();
       const fakeEvent = {
         clientX: rect.right,
