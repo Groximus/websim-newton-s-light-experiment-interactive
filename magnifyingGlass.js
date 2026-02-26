@@ -89,11 +89,18 @@ export class MagnifyingGlass {
     particle.touchedMagnifyingGlass = true;
 
     const sizeRatio = this.radius / 50;
-    const scaledOffsetX = this.offsetX * sizeRatio;
-    const scaledOffsetY = -this.offsetY * sizeRatio; 
+    const localOffsetX = this.offsetX * sizeRatio;
+    const localOffsetY = -this.offsetY * sizeRatio;
 
-    const dx = (this.x + scaledOffsetX) - particle.x;
-    const dy = (this.y + scaledOffsetY) - particle.y;
+    // Rotate local offset by the magnifying glass angle to get world-space focus point
+    const angleRad = (this.angle * Math.PI) / 180;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+    const focusX = this.x + (localOffsetX * cos - localOffsetY * sin);
+    const focusY = this.y + (localOffsetX * sin + localOffsetY * cos);
+
+    const dx = focusX - particle.x;
+    const dy = focusY - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const dirX = dx / distance;
