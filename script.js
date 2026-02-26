@@ -1424,6 +1424,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // Hide HUD toggle
+  const hideHudToggle = document.getElementById('hideHudToggle');
+  if (hideHudToggle) {
+    hideHudToggle.checked = false;
+    hideHudToggle.addEventListener('change', (e) => {
+      document.body.classList.toggle('hud-hidden', e.target.checked);
+    });
+  }
 });
 
 // Element controls toggles
