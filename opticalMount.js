@@ -100,17 +100,18 @@ export class OpticalMount {
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
 
-    // Bounding box including bar and sockets region
+    // Clickable area: only the base bar region (independent of socketHeight)
     const effectiveLength = this.getEffectiveLength();
-    const topY = -this.height / 2 - this.socketHeight - 20;
-    const bottomY = this.height / 2;
     const halfLength = effectiveLength / 2;
+
+    // Allow a little vertical padding around the bar to make grabbing easy
+    const clickableHalfHeight = this.height; // bar is height/2, so this is generous
 
     return (
       localX >= -halfLength &&
       localX <= halfLength &&
-      localY >= topY &&
-      localY <= bottomY
+      localY >= -clickableHalfHeight &&
+      localY <= clickableHalfHeight
     );
   }
 }
