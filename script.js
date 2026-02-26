@@ -1262,6 +1262,29 @@ function initializeControls() {
   });
 }
 
+function popupIdToElementKey(popupId) {
+  if (!popupId) return null;
+  let base = popupId.replace('Controls', '');
+
+  // Lights: lightControls -> lightSource, light2Controls -> lightSource2, etc.
+  if (base.startsWith('light')) {
+    return base.replace('light', 'lightSource');
+  }
+
+  // Rectangular mirrors: rectMirrorControls -> rectangularMirror, etc.
+  if (base.startsWith('rectMirror')) {
+    return base.replace('rectMirror', 'rectangularMirror');
+  }
+
+  // Wavelength detector uses the same id/key name (minus "Controls")
+  if (base === 'wavelengthDetector') {
+    return 'wavelengthDetector';
+  }
+
+  // All other elements use the same base name as their visibility key
+  return base;
+}
+
 // Make values editable
 function makeValuesEditable() {
   const popupControls = document.querySelectorAll('.popup-controls');
@@ -1336,6 +1359,50 @@ document.addEventListener('DOMContentLoaded', () => {
   window.angleDifferentiation = 1.0; // Initialize angle differentiation
   initializeControls();
   makeValuesEditable();
+
+  // Inject a close ("×") button into every popup-controls panel
+  document.querySelectorAll('.popup-controls').forEach((popup) => {
+    // Avoid adding duplicates if called again
+    if (popup.querySelector('.popup-close')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'popup-close';
+    btn.textContent = '×';
+    popup.appendChild(btn);
+  });
+
+  // Handle element removal when clicking the close button in a popup
+  document.addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('.popup-close');
+    if (!closeBtn) return;
+
+    const popup = closeBtn.closest('.popup-controls');
+    if (!popup || !popup.id) return;
+
+    const key = popupIdToElementKey(popup.id);
+    if (!key || !elementInstances[key]) return;
+
+    // Hide the element in the simulation
+    elementVisibility[key] = false;
+
+    // Uncheck and update its toggle in the Elements list, if present
+    const toggle = toggleVisibility[key];
+    if (toggle) {
+      toggle.checked = false;
+    }
+
+    // Hide the popup itself
+    popup.style.display = 'none';
+
+    // Clear selectedElement/activeControls if this was the active one
+    if (selectedElement === elementInstances[key]) {
+      selectedElement = null;
+      activeControls = null;
+    }
+
+    // Stop this click from bubbling to other handlers
+    e.stopPropagation();
+  });
 
   const startupWarning = document.getElementById('startupWarning');
   if (startupWarning) {
