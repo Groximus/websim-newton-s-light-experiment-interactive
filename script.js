@@ -1171,10 +1171,17 @@ function initializeControls() {
           ? opticalMount2
           : opticalMount3;
 
+      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
       const rotationSlider = control.querySelector('.rotation-slider');
       const spacingSlider = control.querySelector('.spacing-slider');
       const heightSlider = control.querySelector('.height-slider');
-      const rotateAttachmentsToggle = control.querySelector('.rotate-attachments-toggle');
+
+      if (rotateAttachmentsToggle) {
+        rotateAttachmentsToggle.checked = element.rotatingAttachments;
+        rotateAttachmentsToggle.addEventListener('change', (e) => {
+          element.rotatingAttachments = e.target.checked;
+        });
+      }
 
       if (rotationSlider) {
         rotationSlider.addEventListener('input', (e) => {
@@ -1197,14 +1204,6 @@ function initializeControls() {
           element.socketHeight = parseInt(e.target.value, 10);
           const heightLabel = control.querySelector('.height-value');
           if (heightLabel) heightLabel.textContent = e.target.value;
-        });
-      }
-
-      if (rotateAttachmentsToggle) {
-        // default: on
-        rotateAttachmentsToggle.checked = element.rotatingAttachments !== false;
-        rotateAttachmentsToggle.addEventListener('change', (e) => {
-          element.rotatingAttachments = e.target.checked;
         });
       }
     }
@@ -5155,14 +5154,56 @@ function updateAttachedElement(element) {
       element.x = socketPos.x;
       element.y = socketPos.y;
 
-      // Optical mounts rotate: propagate angle to attached elements only when enabled
-      if (
-        opticalMount.rotatingAttachments &&
-        !(element instanceof TintedGlass) &&
-        !(element instanceof ThermalVision) &&
-        !(element instanceof InfraredFilter)
-      ) {
-        element.angle = opticalMount.angle;
+      // When rotatingAttachments is enabled, overwrite element rotation
+      if (opticalMount.rotatingAttachments) {
+        const attachedAngleDeg = opticalMount.angle;
+
+        // Special handling for light sources: overwrite "Direction" stat
+        if (element instanceof LightSource) {
+          element.angle = attachedAngleDeg;
+
+          // Find the correct light controls panel
+          let controls = null;
+          if (element === lightSource) {
+            controls = elementControls.light;
+          } else if (element === lightSource2) {
+            controls = elementControls.light2;
+          } else if (element === lightSource3) {
+            controls = elementControls.light3;
+          }
+
+          if (controls) {
+            const directionSlider = controls.querySelector('.direction-slider');
+            if (directionSlider) {
+              directionSlider.value = attachedAngleDeg;
+              directionSlider.dispatchEvent(new Event('input'));
+            }
+          }
+        } else if (element instanceof WavelengthDetector) {
+          // Wavelength detector is circular; it can visually rotate but has no separate stat to sync
+          element.angle = attachedAngleDeg;
+        } else {
+          // Default: overwrite generic rotation stat for non-light elements
+          element.angle = attachedAngleDeg;
+
+          // Update the rotation slider in the controls panel if it exists
+          const elementKey = Object.keys(elementInstances).find(
+            key => elementInstances[key] === element
+          );
+          if (elementKey) {
+            const controls = elementControls[elementKey];
+            if (controls) {
+              const rotationSlider = controls.querySelector('.rotation-slider');
+              if (rotationSlider) {
+                rotationSlider.value = attachedAngleDeg;
+                const rotationLabel = controls.querySelector('label .value');
+                if (rotationLabel) {
+                  rotationLabel.textContent = Math.round(attachedAngleDeg);
+                }
+              }
+            }
+          }
+        }
       }
     }
   }
