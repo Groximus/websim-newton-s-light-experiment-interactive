@@ -105,6 +105,23 @@ body {
   background: #357abd;
 }
 
+/* One-time light green glow when an element is deleted */
+.elements-btn-glow {
+  animation: elementsBtnGlow 0.6s ease-out;
+}
+
+@keyframes elementsBtnGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(144, 238, 144, 0.9);
+  }
+  50% {
+    box-shadow: 0 0 12px 4px rgba(144, 238, 144, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(144, 238, 144, 0);
+  }
+}
+
 .elements-menu {
   position: absolute;
   bottom: 100%;
@@ -154,26 +171,6 @@ body {
 
 .element-toggle:hover {
   color: #4a90e2;
-}
-
-/* One-shot light green glow when an element is deleted via popup */
-.element-toggle-glow {
-  animation: elementGlow 0.6s ease-out 1;
-}
-
-@keyframes elementGlow {
-  0% {
-    box-shadow: 0 0 0 0 rgba(144, 238, 144, 0.9);
-    background-color: rgba(144, 238, 144, 0.25);
-  }
-  40% {
-    box-shadow: 0 0 12px 4px rgba(144, 238, 144, 0.9);
-    background-color: rgba(144, 238, 144, 0.35);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(144, 238, 144, 0);
-    background-color: transparent;
-  }
 }
 
 .element-toggle input[type="checkbox"] {
