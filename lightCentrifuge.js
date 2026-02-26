@@ -1,43 +1,53 @@
 export class LightCentrifuge {
-  constructor(x, y, radius = 80) {
+  constructor(x, y, radius = 60) {
     this.x = x;
     this.y = y;
     this.radius = radius;
     this.angle = 0;
-    this.spinSpeed = 0.03; // radians per frame
-    this.capturedParticles = new Map(); // id -> { radius, angle }
     this.attachedTo = null;
+    this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed}
   }
 
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
+    ctx.rotate((this.angle * Math.PI) / 180);
 
-    // Outer ring
+    // Draw outer ring
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.strokeStyle = 'rgba(100, 200, 255, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Draw inner ring
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius * 0.7, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(100, 200, 255, 0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Inner glow
-    const gradient = ctx.createRadialGradient(
-      0, 0, this.radius * 0.2,
-      0, 0, this.radius
-    );
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-    ctx.fillStyle = gradient;
+    // Draw center core
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(100, 200, 255, 0.8)';
     ctx.fill();
 
-    // Simple swirl indicator
-    ctx.beginPath();
-    ctx.arc(0, 0, this.radius * 0.5, 0, Math.PI * 1.8);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    // Draw rotating indicator lines
+    for (let i = 0; i < 4; i++) {
+      const lineAngle = (i * Math.PI / 2);
+      const innerR = this.radius * 0.7;
+      const outerR = this.radius;
+      
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(lineAngle) * innerR, Math.sin(lineAngle) * innerR);
+      ctx.lineTo(Math.cos(lineAngle) * outerR, Math.sin(lineAngle) * outerR);
+      ctx.strokeStyle = 'rgba(100, 200, 255, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
 
-    // Socket marker
+    // Draw socket marker if not hidden
     if (!window.hideConnections) {
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
@@ -46,6 +56,10 @@ export class LightCentrifuge {
     }
 
     ctx.restore();
+
+    // Slowly rotate the visual indicator
+    this.angle += 0.5;
+    if (this.angle >= 360) this.angle -= 360;
   }
 
   getPlaceForSocketPosition() {
@@ -56,7 +70,6 @@ export class LightCentrifuge {
     const dx = x - this.x;
     const dy = y - this.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    // Slight grab buffer
     return distance <= this.radius + 10;
   }
 
@@ -67,69 +80,42 @@ export class LightCentrifuge {
     return distance <= this.radius;
   }
 
-  updateParticles(particles) {
-    const speedMultiplier = 1.0; // keep linear speed mostly from particle.speed
+  captureParticle(particle) {
+    if (this.capturedParticles.has(particle.id)) {
+      // Already captured, update orbit
+      const data = this.capturedParticles.get(particle.id);
+      
+      // Increment orbital angle for continuous rotation
+      data.angle += data.speed;
+      if (data.angle >= Math.PI * 2) data.angle -= Math.PI * 2;
 
-    particles.forEach((p) => {
-      // If particle is already captured and still inside radius, keep orbiting
-      if (this.capturedParticles.has(p.id)) {
-        const entry = this.capturedParticles.get(p.id);
+      // Update particle position to orbit around centrifuge
+      particle.x = this.x + Math.cos(data.angle) * data.distance;
+      particle.y = this.y + Math.sin(data.angle) * data.distance;
 
-        // Increase angle by current spinSpeed (direction = positive)
-        entry.angle += this.spinSpeed;
+      // Update velocity to match tangential direction
+      particle.velocity.x = -Math.sin(data.angle) * particle.speed;
+      particle.velocity.y = Math.cos(data.angle) * particle.speed;
+    } else {
+      // New capture
+      const dx = particle.x - this.x;
+      const dy = particle.y - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const currentAngle = Math.atan2(dy, dx);
 
-        const r = entry.radius;
-        const angle = entry.angle;
-
-        // Position particle on orbit
-        p.x = this.x + r * Math.cos(angle);
-        p.y = this.y + r * Math.sin(angle);
-
-        // Set velocity tangential to orbit
-        const tx = -Math.sin(angle);
-        const ty = Math.cos(angle);
-        const v = p.speed * speedMultiplier;
-        p.velocity.x = tx * v;
-        p.velocity.y = ty * v;
-
-        // If somehow escaped far away (e.g. teleported by other element), release it
-        const dx = p.x - this.x;
-        const dy = p.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist > this.radius * 1.5) {
-          this.capturedParticles.delete(p.id);
-        }
-
-        return;
-      }
-
-      // Not yet captured: if inside radius, capture and initialize orbit
-      if (this.checkCollision(p)) {
-        const dx = p.x - this.x;
-        const dy = p.y - this.y;
-        const r = Math.max(10, Math.sqrt(dx * dx + dy * dy)); // avoid too tiny radius
-        const angle = Math.atan2(dy, dx);
-
-        this.capturedParticles.set(p.id, { radius: r, angle });
-
-        // Immediately place on orbit & set tangential velocity
-        const tx = -Math.sin(angle);
-        const ty = Math.cos(angle);
-        const v = p.speed * speedMultiplier;
-
-        p.x = this.x + r * Math.cos(angle);
-        p.y = this.y + r * Math.sin(angle);
-        p.velocity.x = tx * v;
-        p.velocity.y = ty * v;
-      }
-    });
-
-    // Clean up entries whose particles no longer exist
-    const existingIds = new Set(particles.map((p) => p.id));
-    for (const id of this.capturedParticles.keys()) {
-      if (!existingIds.has(id)) {
-        this.capturedParticles.delete(id);
-      }
+      this.capturedParticles.set(particle.id, {
+        angle: currentAngle,
+        distance: Math.max(distance, this.radius * 0.75), // Keep particles inside
+        speed: 0.05 // Orbital speed (radians per frame)
+      });
     }
+  }
+
+  releaseParticle(particleId) {
+    this.capturedParticles.delete(particleId);
+  }
+
+  isParticleCaptured(particleId) {
+    return this.capturedParticles.has(particleId);
   }
 }
