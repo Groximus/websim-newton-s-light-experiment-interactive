@@ -123,6 +123,15 @@ window.addEventListener('resize', () => {
   wall3.x *= widthRatio;
   wall3.y *= heightRatio;
   
+  wall4.x *= widthRatio;
+  wall4.y *= heightRatio;
+  
+  wall5.x *= widthRatio;
+  wall5.y *= heightRatio;
+  
+  wall6.x *= widthRatio;
+  wall6.y *= heightRatio;
+  
   mirrorDome.x *= widthRatio;
   mirrorDome.y *= heightRatio;
   
@@ -276,6 +285,9 @@ const prism3 = new Prism(250, canvas.height / 4);
 const wall = new Wall(canvas.width - 20, canvas.height / 2, 20, 200, 0);
 const wall2 = new Wall(canvas.width - 50, canvas.height / 3, 20, 200, 0);
 const wall3 = new Wall(canvas.width - 80, canvas.height / 4, 20, 200, 0);
+const wall4 = new Wall(canvas.width - 110, canvas.height / 2, 20, 200, 0);
+const wall5 = new Wall(canvas.width - 140, canvas.height / 3, 20, 200, 0);
+const wall6 = new Wall(canvas.width - 170, canvas.height / 4, 20, 200, 0);
 const mirrorDome = new MirrorDome(canvas.width / 2, canvas.height - 100);
 const mirrorDome2 = new MirrorDome(canvas.width / 2, canvas.height - 200);
 const mirrorDome3 = new MirrorDome(canvas.width / 2, canvas.height - 300);
@@ -349,6 +361,9 @@ let isDraggingLight3 = false;
 let isDraggingWall = false;
 let isDraggingWall2 = false;
 let isDraggingWall3 = false;
+let isDraggingWall4 = false;
+let isDraggingWall5 = false;
+let isDraggingWall6 = false;
 let isDraggingMirror = false;
 let isDraggingMirror2 = false;
 let isDraggingMirror3 = false;
@@ -411,6 +426,9 @@ const elementVisibility = {
   wall: true,
   wall2: false,
   wall3: false,
+  wall4: false,
+  wall5: false,
+  wall6: false,
   segmentedWall: true,
   segmentedWall2: false,
   segmentedWall3: false,
@@ -466,6 +484,9 @@ const elementInstances = {
   wall,
   wall2,
   wall3,
+  wall4,
+  wall5,
+  wall6,
   segmentedWall,
   segmentedWall2,
   segmentedWall3,
@@ -537,6 +558,9 @@ const elementControls = {
   wall: document.querySelector('#wallControls'),
   wall2: document.querySelector('#wall2Controls'),
   wall3: document.querySelector('#wall3Controls'),
+  wall4: document.querySelector('#wall4Controls'),
+  wall5: document.querySelector('#wall5Controls'),
+  wall6: document.querySelector('#wall6Controls'),
   mirrorDome: document.querySelector('#mirrorDomeControls'),
   mirrorDome2: document.querySelector('#mirrorDome2Controls'),
   mirrorDome3: document.querySelector('#mirrorDome3Controls'),
@@ -760,9 +784,8 @@ function initializeControls() {
 
   // For walls
   Object.entries(elementControls).forEach(([key, control]) => {
-    if (key.match(/^wall[123]?$/)) {
-      const element = key === 'wall' ? wall : 
-                     key === 'wall2' ? wall2 : wall3;
+    if (key.match(/^wall\d*$/)) {
+      const element = elementInstances[key];
       const widthSlider = control.querySelector('.width-slider');
       const heightSlider = control.querySelector('.height-slider');
       
@@ -1721,6 +1744,9 @@ const toggleVisibility = {
   wall: document.getElementById('wallToggle'),
   wall2: document.getElementById('wall2Toggle'),
   wall3: document.getElementById('wall3Toggle'),
+  wall4: document.getElementById('wall4Toggle'),
+  wall5: document.getElementById('wall5Toggle'),
+  wall6: document.getElementById('wall6Toggle'),
   segmentedWall: document.getElementById('segmentedWallToggle'),
   segmentedWall2: document.getElementById('segmentedWall2Toggle'),
   segmentedWall3: document.getElementById('segmentedWall3Toggle'),
@@ -1950,6 +1976,9 @@ function update(currentTime) {
   updateAttachedElement(wall);
   updateAttachedElement(wall2);
   updateAttachedElement(wall3);
+  updateAttachedElement(wall4);
+  updateAttachedElement(wall5);
+  updateAttachedElement(wall6);
   updateAttachedElement(mirrorDome);
   updateAttachedElement(mirrorDome2);
   updateAttachedElement(mirrorDome3);
@@ -2096,6 +2125,24 @@ function update(currentTime) {
   if (elementVisibility.wall3) {
     wall3.angle = wall3AngleSlider ? wall3AngleSlider.value : 360;
     wall3.draw(ctx);
+  }
+
+  if (elementVisibility.wall4) {
+    const wall4Slider = document.querySelector('#wall4Controls .rotation-slider');
+    wall4.angle = wall4Slider ? wall4Slider.value : 360;
+    wall4.draw(ctx);
+  }
+
+  if (elementVisibility.wall5) {
+    const wall5Slider = document.querySelector('#wall5Controls .rotation-slider');
+    wall5.angle = wall5Slider ? wall5Slider.value : 360;
+    wall5.draw(ctx);
+  }
+
+  if (elementVisibility.wall6) {
+    const wall6Slider = document.querySelector('#wall6Controls .rotation-slider');
+    wall6.angle = wall6Slider ? wall6Slider.value : 360;
+    wall6.draw(ctx);
   }
   
   if (elementVisibility.mirrorDome) {
@@ -2697,6 +2744,30 @@ function update(currentTime) {
         particle.fadeStartTime = performance.now();
       }
     }
+
+    if (elementVisibility.wall4 && wall4.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+      if (!particle.isFading) { particle.isFading = true; particle.fadeStartTime = performance.now(); }
+    }
+
+    if (elementVisibility.wall5 && wall5.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+      if (!particle.isFading) { particle.isFading = true; particle.fadeStartTime = performance.now(); }
+    }
+
+    if (elementVisibility.wall6 && wall6.checkCollision(particle)) {
+      particle.touchedOtherElement = true;
+      particle.velocity.x = 0;
+      particle.velocity.y = 0;
+      particle.speed = 0;
+      if (!particle.isFading) { particle.isFading = true; particle.fadeStartTime = performance.now(); }
+    }
     
     if (elementVisibility.segmentedWall && segmentedWall.checkCollision(particle)) {
       particle.touchedOtherElement = true;
@@ -3106,6 +3177,9 @@ function getElementKeyAtPoint(point) {
     'mirrorDome3',
     'mirrorDome2',
     'mirrorDome',
+    'wall6',
+    'wall5',
+    'wall4',
     'wall3',
     'wall2',
     'wall',
@@ -3217,6 +3291,24 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.x = point.x - wall3.x;
       dragOffset.y = point.y - wall3.y;
       wall3.attachedTo = null;
+      break;
+    case 'wall4':
+      isDraggingWall4 = true;
+      dragOffset.x = point.x - wall4.x;
+      dragOffset.y = point.y - wall4.y;
+      wall4.attachedTo = null;
+      break;
+    case 'wall5':
+      isDraggingWall5 = true;
+      dragOffset.x = point.x - wall5.x;
+      dragOffset.y = point.y - wall5.y;
+      wall5.attachedTo = null;
+      break;
+    case 'wall6':
+      isDraggingWall6 = true;
+      dragOffset.x = point.x - wall6.x;
+      dragOffset.y = point.y - wall6.y;
+      wall6.attachedTo = null;
       break;
     case 'mirrorDome':
       isDraggingMirror = true;
@@ -3538,6 +3630,21 @@ canvas.addEventListener('mousemove', (e) => {
     wall3.y = point.y - dragOffset.y;
   }
   
+  if (isDraggingWall4) {
+    wall4.x = point.x - dragOffset.x;
+    wall4.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingWall5) {
+    wall5.x = point.x - dragOffset.x;
+    wall5.y = point.y - dragOffset.y;
+  }
+  
+  if (isDraggingWall6) {
+    wall6.x = point.x - dragOffset.x;
+    wall6.y = point.y - dragOffset.y;
+  }
+  
   if (isDraggingMirror) {
     mirrorDome.x = point.x - dragOffset.x;
     mirrorDome.y = point.y - dragOffset.y;
@@ -3767,6 +3874,7 @@ canvas.addEventListener('mousemove', (e) => {
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
       isDraggingWall || isDraggingWall2 || isDraggingWall3 || 
+      isDraggingWall4 || isDraggingWall5 || isDraggingWall6 || 
       isDraggingMirror || isDraggingMirror2 || isDraggingMirror3 ||
       isDraggingRectangularMirror || isDraggingRectangularMirror2 || isDraggingRectangularMirror3 ||
       isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingSegmentedWall3 ||
@@ -3816,6 +3924,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(wall2, elementControls.wall2, e);
     } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
       showControls(wall3, elementControls.wall3, e);
+    } else if (elementVisibility.wall4 && wall4.containsPoint(point.x, point.y)) {
+      showControls(wall4, elementControls.wall4, e);
+    } else if (elementVisibility.wall5 && wall5.containsPoint(point.x, point.y)) {
+      showControls(wall5, elementControls.wall5, e);
+    } else if (elementVisibility.wall6 && wall6.containsPoint(point.x, point.y)) {
+      showControls(wall6, elementControls.wall6, e);
     } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
       showControls(mirrorDome, elementControls.mirrorDome, e);
     } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
@@ -3940,6 +4054,18 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingWall3) { 
     checkAttachment(wall3); 
     isDraggingWall3 = false;
+  }
+  if (isDraggingWall4) { 
+    checkAttachment(wall4); 
+    isDraggingWall4 = false;
+  }
+  if (isDraggingWall5) { 
+    checkAttachment(wall5); 
+    isDraggingWall5 = false;
+  }
+  if (isDraggingWall6) { 
+    checkAttachment(wall6); 
+    isDraggingWall6 = false;
   }
   if (isDraggingMirror) { 
     checkAttachment(mirrorDome); 
@@ -4112,6 +4238,9 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingWall = false;
   isDraggingWall2 = false;
   isDraggingWall3 = false;
+  isDraggingWall4 = false;
+  isDraggingWall5 = false;
+  isDraggingWall6 = false;
   isDraggingMirror = false;
   isDraggingMirror2 = false;
   isDraggingMirror3 = false;
@@ -4164,6 +4293,7 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 ||
     isDraggingLight || isDraggingLight2 || isDraggingLight3 ||
     isDraggingWall || isDraggingWall2 || isDraggingWall3 ||
+    isDraggingWall4 || isDraggingWall5 || isDraggingWall6 ||
     isDraggingMirror || isDraggingMirror2 || isDraggingMirror3 ||
     isDraggingRectangularMirror || isDraggingRectangularMirror2 || isDraggingRectangularMirror3 ||
     isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingSegmentedWall3 ||
@@ -4228,6 +4358,15 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingWall3) {
     adjustSlider('#wall3Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWall4) {
+    adjustSlider('#wall4Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWall5) {
+    adjustSlider('#wall5Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingWall6) {
+    adjustSlider('#wall6Controls .rotation-slider', stepDeg);
   }
 
   // Mirror domes
@@ -4549,6 +4688,7 @@ function updateCursor(x, y) {
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
       isDraggingWall || isDraggingWall2 || isDraggingWall3 || 
+      isDraggingWall4 || isDraggingWall5 || isDraggingWall6 || 
       isDraggingMirror || isDraggingMirror2 || isDraggingMirror3 ||
       isDraggingRectangularMirror || isDraggingRectangularMirror2 || isDraggingRectangularMirror3 ||
       isDraggingSegmentedWall || isDraggingSegmentedWall2 || isDraggingSegmentedWall3 ||
@@ -4727,6 +4867,30 @@ if (isMobile()) {
       dragOffset.x = point.x - wall3.x;
       dragOffset.y = point.y - wall3.y;
       wall3.attachedTo = null;  // Detach when starting to drag
+      grabbed = true;
+    }
+    
+    if (!grabbed && elementVisibility.wall4 && wall4.containsPoint(point.x, point.y)) {
+      isDraggingWall4 = true;
+      dragOffset.x = point.x - wall4.x;
+      dragOffset.y = point.y - wall4.y;
+      wall4.attachedTo = null;  // Detach when starting to drag
+      grabbed = true;
+    }
+    
+    if (!grabbed && elementVisibility.wall5 && wall5.containsPoint(point.x, point.y)) {
+      isDraggingWall5 = true;
+      dragOffset.x = point.x - wall5.x;
+      dragOffset.y = point.y - wall5.y;
+      wall5.attachedTo = null;  // Detach when starting to drag
+      grabbed = true;
+    }
+    
+    if (!grabbed && elementVisibility.wall6 && wall6.containsPoint(point.x, point.y)) {
+      isDraggingWall6 = true;
+      dragOffset.x = point.x - wall6.x;
+      dragOffset.y = point.y - wall6.y;
+      wall6.attachedTo = null;  // Detach when starting to drag
       grabbed = true;
     }
     
@@ -5153,6 +5317,21 @@ if (isMobile()) {
       wall3.y = point.y - dragOffset.y;
     }
     
+    if (isDraggingWall4) {
+      wall4.x = point.x - dragOffset.x;
+      wall4.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWall5) {
+      wall5.x = point.x - dragOffset.x;
+      wall5.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWall6) {
+      wall6.x = point.x - dragOffset.x;
+      wall6.y = point.y - dragOffset.y;
+    }
+    
     if (isDraggingMirror) {
       mirrorDome.x = point.x - dragOffset.x;
       mirrorDome.y = point.y - dragOffset.y;
@@ -5412,6 +5591,12 @@ if (isMobile()) {
         showControls(wall2, elementControls.wall2, e);
       } else if (elementVisibility.wall3 && wall3.containsPoint(point.x, point.y)) {
         showControls(wall3, elementControls.wall3, e);
+      } else if (elementVisibility.wall4 && wall4.containsPoint(point.x, point.y)) {
+        showControls(wall4, elementControls.wall4, e);
+      } else if (elementVisibility.wall5 && wall5.containsPoint(point.x, point.y)) {
+        showControls(wall5, elementControls.wall5, e);
+      } else if (elementVisibility.wall6 && wall6.containsPoint(point.x, point.y)) {
+        showControls(wall6, elementControls.wall6, e);
       } else if (elementVisibility.mirrorDome && mirrorDome.containsPoint(point.x, point.y)) {
         showControls(mirrorDome, elementControls.mirrorDome, e);
       } else if (elementVisibility.mirrorDome2 && mirrorDome2.containsPoint(point.x, point.y)) {
@@ -5503,6 +5688,9 @@ if (isMobile()) {
     isDraggingWall = false;
     isDraggingWall2 = false;
     isDraggingWall3 = false;
+    isDraggingWall4 = false;
+    isDraggingWall5 = false;
+    isDraggingWall6 = false;
     isDraggingMirror = false;
     isDraggingMirror2 = false;
     isDraggingMirror3 = false;
