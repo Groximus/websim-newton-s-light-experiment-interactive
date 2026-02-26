@@ -3767,6 +3767,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(opticalMount2, elementControls.opticalMount2, e);
     } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
       showControls(opticalMount3, elementControls.opticalMount3, e);
+    } else if (elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(point.x, point.y)) {
+      showControls(wavelengthDetector, elementControls.wavelengthDetector, e);
+    } else if (elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
+      showControls(wavelengthDetector2, elementControls.wavelengthDetector2, e);
+    } else if (elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
+      showControls(wavelengthDetector3, elementControls.wavelengthDetector3, e);
     } else {
       hideAllControls();
     }
