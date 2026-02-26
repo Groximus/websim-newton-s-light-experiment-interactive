@@ -75,11 +75,12 @@ export class SpinningCircle {
 
   getSocketPositions() {
     const positions = [];
+    const socketRadius = 10;
     const socketOffsets = [
-      { x: -this.radius/2, y: -this.radius/2 },
-      { x: this.radius/2, y: -this.radius/2 },
-      { x: this.radius/2, y: this.radius/2 },
-      { x: -this.radius/2, y: this.radius/2 }
+      { x: -this.radius / 2, y: -this.radius / 2 },
+      { x: this.radius / 2, y: -this.radius / 2 },
+      { x: this.radius / 2, y: this.radius / 2 },
+      { x: -this.radius / 2, y: this.radius / 2 }
     ];
 
     const angle = this.angle;
@@ -91,7 +92,8 @@ export class SpinningCircle {
       const rotatedY = offset.x * sinAngle + offset.y * cosAngle;
       positions.push({
         x: this.x + rotatedX,
-        y: this.y + rotatedY
+        y: this.y + rotatedY,
+        r: socketRadius
       });
     });
 
