@@ -2310,8 +2310,27 @@ function update(currentTime) {
     particle.update(currentTime);
     particle.speed = newSpeed;
 
+    // Magnifying glass takes priority over centrifuge movement
+    let inMagnifierArea = false;
+    const mgList = [
+      { element: magnifyingGlass, visible: elementVisibility.magnifyingGlass },
+      { element: magnifyingGlass2, visible: elementVisibility.magnifyingGlass2 },
+      { element: magnifyingGlass3, visible: elementVisibility.magnifyingGlass3 }
+    ];
+
+    for (const mg of mgList) {
+      if (mg.visible) {
+        const dx = particle.x - mg.element.x;
+        const dy = particle.y - mg.element.y;
+        if (Math.sqrt(dx * dx + dy * dy) <= mg.element.radius) {
+          inMagnifierArea = true;
+          break;
+        }
+      }
+    }
+
     // Light centrifuge interactions: capture particles that touch and spin them
-    if (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3) {
+    if (!inMagnifierArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
       // Primary centrifuge
       if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
         particle.touchedOtherElement = true;
@@ -2346,6 +2365,11 @@ function update(currentTime) {
       } else if (lightCentrifuge3.isParticleCaptured(particle.id)) {
         lightCentrifuge3.releaseParticle(particle.id);
       }
+    } else {
+      // If particle is in a magnifier area or centrifuges are off, ensure they are released
+      if (lightCentrifuge.isParticleCaptured(particle.id)) lightCentrifuge.releaseParticle(particle.id);
+      if (lightCentrifuge2.isParticleCaptured(particle.id)) lightCentrifuge2.releaseParticle(particle.id);
+      if (lightCentrifuge3.isParticleCaptured(particle.id)) lightCentrifuge3.releaseParticle(particle.id);
     }
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
