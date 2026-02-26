@@ -12,6 +12,7 @@ import { SpinningCircle } from './spinningCircle.js';
 import { TintedGlass } from './tintedGlass.js';
 import { PhotoSensor } from './photoSensor.js';
 import { ThermalVision } from './thermalVision.js';
+import { LightCentrifuge } from './lightCentrifuge.js';
 import { InfraredFilter } from './infraredFilter.js';
 import { OpticalMount } from './opticalMount.js';
 import { WavelengthDetector } from './waveleghtDetector.js';
@@ -325,8 +326,6 @@ const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
 const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
 const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.height / 2 - 150);
-const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 - 150, canvas.height / 2 - 150);
-const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 + 150, canvas.height / 2 - 150);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -387,8 +386,6 @@ let isDraggingOpticalMount = false;
 let isDraggingOpticalMount2 = false;
 let isDraggingOpticalMount3 = false;
 let isDraggingWavelengthDetector = false;
-let isDraggingWavelengthDetector2 = false;
-let isDraggingWavelengthDetector3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -448,8 +445,6 @@ const elementVisibility = {
   opticalMount2: false,
   opticalMount3: false,
   wavelengthDetector: false,
-  wavelengthDetector2: false,
-  wavelengthDetector3: false,
 };
 
 const elementInstances = {
@@ -502,8 +497,6 @@ const elementInstances = {
   opticalMount2,
   opticalMount3,
   wavelengthDetector,
-  wavelengthDetector2,
-  wavelengthDetector3,
 };
 
 function ensureElementInView(element) {
@@ -572,8 +565,6 @@ const elementControls = {
   opticalMount2: document.querySelector('#opticalMount2Controls'),
   opticalMount3: document.querySelector('#opticalMount3Controls'),
   wavelengthDetector: document.querySelector('#wavelengthDetectorControls'),
-  wavelengthDetector2: document.querySelector('#wavelengthDetector2Controls'),
-  wavelengthDetector3: document.querySelector('#wavelengthDetector3Controls'),
 };
 
 // Initialize sliders
@@ -1273,20 +1264,12 @@ function initializeControls() {
     }
   });
 
-  // For wavelength detectors
+  // For wavelength detector
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('wavelengthDetector')) {
-      let element;
-      if (key === 'wavelengthDetector') {
-        element = wavelengthDetector;
-      } else if (key === 'wavelengthDetector2') {
-        element = wavelengthDetector2;
-      } else if (key === 'wavelengthDetector3') {
-        element = wavelengthDetector3;
-      }
-      if (!element || !control) return;
-
+      const element = wavelengthDetector;
       const sizeSlider = control.querySelector('.size-slider');
+
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
           element.radius = parseInt(e.target.value, 10);
@@ -1733,8 +1716,6 @@ const toggleVisibility = {
   opticalMount2: document.getElementById('opticalMount2Toggle'),
   opticalMount3: document.getElementById('opticalMount3Toggle'),
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
-  wavelengthDetector2: document.getElementById('wavelengthDetector2Toggle'),
-  wavelengthDetector3: document.getElementById('wavelengthDetector3Toggle'),
 };
 
  // Add visibility toggle event listeners
@@ -1964,8 +1945,6 @@ function update(currentTime) {
   updateAttachedElement(opticalMount2);
   updateAttachedElement(opticalMount3);
   updateAttachedElement(wavelengthDetector);
-  updateAttachedElement(wavelengthDetector2);
-  updateAttachedElement(wavelengthDetector3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2251,14 +2230,6 @@ function update(currentTime) {
   if (elementVisibility.wavelengthDetector) {
     wavelengthDetector.updateAverage(particles);
     wavelengthDetector.draw(ctx);
-  }
-  if (elementVisibility.wavelengthDetector2) {
-    wavelengthDetector2.updateAverage(particles);
-    wavelengthDetector2.draw(ctx);
-  }
-  if (elementVisibility.wavelengthDetector3) {
-    wavelengthDetector3.updateAverage(particles);
-    wavelengthDetector3.draw(ctx);
   }
 
   // Update active thermal vision regions for particle rendering
@@ -2951,8 +2922,6 @@ function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
     'opticalMount3',
-    'wavelengthDetector3',
-    'wavelengthDetector2',
     'wavelengthDetector',
     'opticalMount2',
     'opticalMount',
@@ -3344,18 +3313,6 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - wavelengthDetector.y;
       wavelengthDetector.attachedTo = null;
       break;
-    case 'wavelengthDetector2':
-      isDraggingWavelengthDetector2 = true;
-      dragOffset.x = point.x - wavelengthDetector2.x;
-      dragOffset.y = point.y - wavelengthDetector2.y;
-      wavelengthDetector2.attachedTo = null;
-      break;
-    case 'wavelengthDetector3':
-      isDraggingWavelengthDetector3 = true;
-      dragOffset.x = point.x - wavelengthDetector3.x;
-      dragOffset.y = point.y - wavelengthDetector3.y;
-      wavelengthDetector3.attachedTo = null;
-      break;
     default:
       break;
   }
@@ -3627,14 +3584,6 @@ canvas.addEventListener('mousemove', (e) => {
     wavelengthDetector.x = point.x - dragOffset.x;
     wavelengthDetector.y = point.y - dragOffset.y;
   }
-  if (isDraggingWavelengthDetector2) {
-    wavelengthDetector2.x = point.x - dragOffset.x;
-    wavelengthDetector2.y = point.y - dragOffset.y;
-  }
-  if (isDraggingWavelengthDetector3) {
-    wavelengthDetector3.x = point.x - dragOffset.x;
-    wavelengthDetector3.y = point.y - dragOffset.y;
-  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -3767,12 +3716,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(opticalMount2, elementControls.opticalMount2, e);
     } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
       showControls(opticalMount3, elementControls.opticalMount3, e);
-    } else if (elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(point.x, point.y)) {
-      showControls(wavelengthDetector, elementControls.wavelengthDetector, e);
-    } else if (elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
-      showControls(wavelengthDetector2, elementControls.wavelengthDetector2, e);
-    } else if (elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
-      showControls(wavelengthDetector3, elementControls.wavelengthDetector3, e);
     } else {
       hideAllControls();
     }
@@ -3961,14 +3904,6 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingWavelengthDetector) {
     checkAttachment(wavelengthDetector);
     isDraggingWavelengthDetector = false;
-  }
-  if (isDraggingWavelengthDetector2) {
-    checkAttachment(wavelengthDetector2);
-    isDraggingWavelengthDetector2 = false;
-  }
-  if (isDraggingWavelengthDetector3) {
-    checkAttachment(wavelengthDetector3);
-    isDraggingWavelengthDetector3 = false;
   }
 
   // Reset all dragging states
@@ -4231,12 +4166,6 @@ canvas.addEventListener('wheel', (e) => {
   if (isDraggingWavelengthDetector) {
     adjustSlider('#wavelengthDetectorControls .size-slider', stepDeg);
   }
-  if (isDraggingWavelengthDetector2) {
-    adjustSlider('#wavelengthDetector2Controls .size-slider', stepDeg);
-  }
-  if (isDraggingWavelengthDetector3) {
-    adjustSlider('#wavelengthDetector3Controls .size-slider', stepDeg);
-  }
 
   // Spinning circles: rotate their angle directly (no rotation slider)
   if (isDraggingSpinningCircle) {
@@ -4332,8 +4261,6 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingOpticalMount2 = false;
   isDraggingOpticalMount3 = false;
   isDraggingWavelengthDetector = false;
-  isDraggingWavelengthDetector2 = false;
-  isDraggingWavelengthDetector3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -4401,8 +4328,6 @@ function updateCursor(x, y) {
   const isOpticalMount2Hovered = elementVisibility.opticalMount2 && opticalMount2.containsPoint(x, y);
   const isOpticalMount3Hovered = elementVisibility.opticalMount3 && opticalMount3.containsPoint(x, y);
   const isWavelengthDetectorHovered = elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(x, y);
-  const isWavelengthDetector2Hovered = elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(x, y);
-  const isWavelengthDetector3Hovered = elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -4420,9 +4345,9 @@ function updateCursor(x, y) {
       isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
       isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
       isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
-      isDraggingWavelengthDetector || isDraggingWavelengthDetector2 || isDraggingWavelengthDetector3) {
+      isDraggingWavelengthDetector) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isWavelengthDetector2Hovered || isWavelengthDetector3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -4930,20 +4855,6 @@ if (isMobile()) {
       wavelengthDetector.attachedTo = null;
       grabbed = true;
     }
-    if (!grabbed && elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
-      isDraggingWavelengthDetector2 = true;
-      dragOffset.x = point.x - wavelengthDetector2.x;
-      dragOffset.y = point.y - wavelengthDetector2.y;
-      wavelengthDetector2.attachedTo = null;
-      grabbed = true;
-    }
-    if (!grabbed && elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
-      isDraggingWavelengthDetector3 = true;
-      dragOffset.x = point.x - wavelengthDetector3.x;
-      dragOffset.y = point.y - wavelengthDetector3.y;
-      wavelengthDetector3.attachedTo = null;
-      grabbed = true;
-    }
     
     updateCursor(point.x, point.y);
   });
@@ -5209,14 +5120,6 @@ if (isMobile()) {
       wavelengthDetector.x = point.x - dragOffset.x;
       wavelengthDetector.y = point.y - dragOffset.y;
     }
-    if (isDraggingWavelengthDetector2) {
-      wavelengthDetector2.x = point.x - dragOffset.x;
-      wavelengthDetector2.y = point.y - dragOffset.y;
-    }
-    if (isDraggingWavelengthDetector3) {
-      wavelengthDetector3.x = point.x - dragOffset.x;
-      wavelengthDetector3.y = point.y - dragOffset.y;
-    }
     
     updateCursor(point.x, point.y);
   });
@@ -5324,12 +5227,6 @@ if (isMobile()) {
         showControls(opticalMount2, elementControls.opticalMount2, e);
       } else if (elementVisibility.opticalMount3 && opticalMount3.containsPoint(point.x, point.y)) {
         showControls(opticalMount3, elementControls.opticalMount3, e);
-      } else if (elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(point.x, point.y)) {
-        showControls(wavelengthDetector, elementControls.wavelengthDetector, e);
-      } else if (elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
-        showControls(wavelengthDetector2, elementControls.wavelengthDetector2, e);
-      } else if (elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
-        showControls(wavelengthDetector3, elementControls.wavelengthDetector3, e);
       } else {
         hideAllControls();
       }
@@ -5385,8 +5282,6 @@ if (isMobile()) {
     isDraggingOpticalMount2 = false;
     isDraggingOpticalMount3 = false;
     isDraggingWavelengthDetector = false;
-    isDraggingWavelengthDetector2 = false;
-    isDraggingWavelengthDetector3 = false;
     
     updateCursor(point.x, point.y);
   });
