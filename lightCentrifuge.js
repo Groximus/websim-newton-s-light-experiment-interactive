@@ -5,11 +5,22 @@ export class LightCentrifuge {
     this.radius = radius;
     this.angle = 0;
     this.attachedTo = null;
-    this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed}
+    this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed, lastSeenFrame}
     this.particleLimit = 1000; // Maximum particles the centrifuge can hold
+    this.frameCounter = 0;
   }
 
   draw(ctx) {
+    this.frameCounter++;
+    // Cleanup particles that were not seen in the previous frame
+    // This handles particles that were deleted (off-screen, hit wall, etc.)
+    // or those that were released but not explicitly cleared
+    for (const [id, data] of this.capturedParticles) {
+      if (data.lastSeenFrame < this.frameCounter - 1) {
+        this.capturedParticles.delete(id);
+      }
+    }
+
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate((this.angle * Math.PI) / 180);
@@ -85,6 +96,7 @@ export class LightCentrifuge {
     if (this.capturedParticles.has(particle.id)) {
       // Already captured, update orbit
       const data = this.capturedParticles.get(particle.id);
+      data.lastSeenFrame = this.frameCounter;
       
       // Increment orbital angle for continuous rotation
       data.angle += data.speed;
@@ -119,7 +131,8 @@ export class LightCentrifuge {
       this.capturedParticles.set(particle.id, {
         angle: currentAngle,
         distance: clampedDistance,
-        speed: 0.05 // Orbital speed (radians per frame)
+        speed: 0.05, // Orbital speed (radians per frame)
+        lastSeenFrame: this.frameCounter
       });
       
       return true; // Successfully captured
