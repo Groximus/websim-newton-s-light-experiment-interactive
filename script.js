@@ -3637,6 +3637,18 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(tintedGlass3); 
     isDraggingTintedGlass3 = false;
   }
+  if (isDraggingSpinningCircle) { 
+    checkAttachment(spinningCircle); 
+    isDraggingSpinningCircle = false;
+  }
+  if (isDraggingSpinningCircle2) { 
+    checkAttachment(spinningCircle2); 
+    isDraggingSpinningCircle2 = false;
+  }
+  if (isDraggingSpinningCircle3) { 
+    checkAttachment(spinningCircle3); 
+    isDraggingSpinningCircle3 = false;
+  }
   if (isDraggingPhotoSensor) { 
     checkAttachment(photoSensor); 
     isDraggingPhotoSensor = false;
