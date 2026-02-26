@@ -169,6 +169,30 @@ body {
   cursor: pointer;
 }
 
+/* Small gear button shown for active elements in the Elements menu */
+.element-gear {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin-right: 2px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.9;
+  flex-shrink: 0;
+  visibility: hidden; /* only visible when the element is active */
+}
+
+.element-gear:hover {
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+
 .element-toggle:hover {
   color: #4a90e2;
 }

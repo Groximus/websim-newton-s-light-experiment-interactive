@@ -1360,6 +1360,56 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeControls();
   makeValuesEditable();
 
+  // Add gear icons in the Elements menu for active elements
+  document.querySelectorAll('.elements-menu .element-toggle').forEach((row) => {
+    const checkbox = row.querySelector('input[type="checkbox"]');
+    const label = row.querySelector('label');
+    if (!checkbox || !label) return;
+
+    // Avoid duplicates
+    if (row.querySelector('.element-gear')) return;
+
+    const gearBtn = document.createElement('button');
+    gearBtn.type = 'button';
+    gearBtn.className = 'element-gear';
+    gearBtn.textContent = '⚙';
+    gearBtn.title = 'Open Controls';
+
+    // Initial visibility based on checkbox state
+    gearBtn.style.visibility = checkbox.checked ? 'visible' : 'hidden';
+
+    // Insert gear before the label text
+    label.parentElement.insertBefore(gearBtn, label);
+
+    gearBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+
+      const key = getElementKeyFromToggleId(checkbox.id);
+      if (!key) return;
+
+      const element = elementInstances[key];
+      // Map element key to controls key (lights use "light", "light2", ...)
+      let controlsKey;
+      if (key.startsWith('lightSource')) {
+        controlsKey = key.replace('lightSource', 'light');
+      } else {
+        controlsKey = key;
+      }
+      const controls = elementControls[controlsKey];
+      if (!element || !controls) return;
+
+      const rect = gearBtn.getBoundingClientRect();
+      const fakeEvent = {
+        clientX: rect.right,
+        clientY: rect.top + rect.height / 2,
+        stopPropagation: () => {}
+      };
+
+      showControls(element, controls, fakeEvent);
+    });
+  });
+
   // Inject a close ("×") button into every popup-controls panel
   document.querySelectorAll('.popup-controls').forEach((popup) => {
     // Avoid adding duplicates if called again
@@ -1585,6 +1635,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+function getElementKeyFromToggleId(toggleId) {
+  if (!toggleId) return null;
+  return toggleId.replace('Toggle', '');
+}
+
 // Element controls toggles
 const toggleVisibility = {
   lightSource: document.getElementById('lightSourceToggle'),
@@ -1644,6 +1699,15 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
     element.addEventListener('click', () => {
       elementVisibility[key] = element.checked;
 
+      // Show/hide the gear icon next to this toggle based on active state
+      const row = element.closest('.element-toggle');
+      if (row) {
+        const gear = row.querySelector('.element-gear');
+        if (gear) {
+          gear.style.visibility = element.checked ? 'visible' : 'hidden';
+        }
+      }
+
       // When an element is enabled, ensure it is positioned within the visible viewport
       if (element.checked) {
         const instance = elementInstances[key];
@@ -1659,6 +1723,15 @@ Object.entries(toggleVisibility).forEach(([key, element]) => {
 Object.entries(toggleVisibility).forEach(([key, element]) => {
   if (element) {
     elementVisibility[key] = element.checked;
+
+    // Sync initial gear visibility as well
+    const row = element.closest('.element-toggle');
+    if (row) {
+      const gear = row.querySelector('.element-gear');
+      if (gear) {
+        gear.style.visibility = element.checked ? 'visible' : 'hidden';
+      }
+    }
   }
 });
 
