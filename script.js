@@ -2299,6 +2299,34 @@ function update(currentTime) {
   particles = particles.filter(particle => {
     particle.update(currentTime);
     particle.speed = newSpeed;
+
+    // Light centrifuge interactions: capture particles that touch and spin them
+    if (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3) {
+      // Primary centrifuge
+      if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        lightCentrifuge.captureParticle(particle);
+      } else if (lightCentrifuge.isParticleCaptured(particle.id)) {
+        // Release when no longer inside
+        lightCentrifuge.releaseParticle(particle.id);
+      }
+
+      // Second centrifuge
+      if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        lightCentrifuge2.captureParticle(particle);
+      } else if (lightCentrifuge2.isParticleCaptured(particle.id)) {
+        lightCentrifuge2.releaseParticle(particle.id);
+      }
+
+      // Third centrifuge
+      if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        lightCentrifuge3.captureParticle(particle);
+      } else if (lightCentrifuge3.isParticleCaptured(particle.id)) {
+        lightCentrifuge3.releaseParticle(particle.id);
+      }
+    }
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
       particle.touchedOtherElement = true;
