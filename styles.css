@@ -605,7 +605,7 @@ label {
 
 .hide-hud-btn {
   position: fixed;
-  bottom: 190px;
+  bottom: 220px;
   right: 10px;
   padding: 5px 10px;
   background: rgba(74, 144, 226, 0.7);
@@ -627,6 +627,32 @@ label {
 
 .hide-hud-btn:hover {
   background: rgba(53, 122, 189, 0.8);
+}
+
+.ultraviolet-btn {
+  position: fixed;
+  bottom: 190px;
+  right: 10px;
+  padding: 5px 10px;
+  background: rgba(120, 80, 200, 0.7);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  transition: background 0.3s;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+.ultraviolet-btn input[type="checkbox"] {
+  margin-right: 5px;
+}
+
+.ultraviolet-btn:hover {
+  background: rgba(100, 60, 170, 0.8);
 }
 
 .infrared-btn {
@@ -653,32 +679,6 @@ label {
 
 .infrared-btn:hover {
   background: rgba(170, 60, 60, 0.8);
-}
-
-.ultraviolet-btn {
-  position: fixed;
-  bottom: 190px;
-  right: 10px;
-  padding: 5px 10px;
-  background: rgba(120, 80, 200, 0.7);
-  border: none;
-  border-radius: 4px;
-  color: white;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: Arial, sans-serif;
-  transition: background 0.3s;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-}
-
-.ultraviolet-btn input[type="checkbox"] {
-  margin-right: 5px;
-}
-
-.ultraviolet-btn:hover {
-  background: rgba(90, 60, 170, 0.8);
 }
 
 .trail-btn {

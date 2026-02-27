@@ -127,7 +127,6 @@ resizeCanvas();
 
  // Global flags
 window.enableInfrared = false;
-window.enableUltraviolet = false;
 window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
 window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
@@ -1715,6 +1714,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const ultravioletToggle = document.getElementById('ultravioletToggle');
+  if (ultravioletToggle) {
+    ultravioletToggle.checked = false;
+    ultravioletToggle.addEventListener('change', (e) => {
+      window.enableUltraviolet = e.target.checked;
+      if (!window.enableUltraviolet && Array.isArray(particles)) {
+        particles = particles.filter(p => {
+          if (!p) return true;
+          return p.wavelength !== 300;
+        });
+      }
+    });
+  }
+
+  const ultravioletToggle = document.getElementById('ultravioletToggle');
+  if (ultravioletToggle) {
+    ultravioletToggle.checked = false;
+    ultravioletToggle.addEventListener('change', (e) => {
+      window.enableUltraviolet = e.target.checked;
+      if (!window.enableUltraviolet && Array.isArray(particles)) {
+        particles = particles.filter(p => {
+          if (!p) return true;
+          return p.wavelength !== 300;
+        });
+      }
+    });
+  }
+
   // Settings modal handling
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsModal = document.querySelector('.settings-modal');
@@ -2626,6 +2653,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2655,6 +2683,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2684,6 +2713,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2713,6 +2743,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2742,6 +2773,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2771,6 +2803,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2800,6 +2833,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2829,6 +2863,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2858,6 +2893,7 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.wavelength = colorInfo.wavelength;
           clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
@@ -2981,6 +3017,7 @@ function update(currentTime) {
         const colors = coloredWall.getSpectrumColors();
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
           decomposedParticle.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
           decomposedParticle.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
           decomposedParticle.isRefracted = true;
@@ -3029,6 +3066,7 @@ function update(currentTime) {
         const colors = coloredWall2.getSpectrumColors();
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
           decomposedParticle.isRefracted = true;
           decomposedParticle.velocity.x = particle.velocity.x;
           decomposedParticle.velocity.y = particle.velocity.y;
@@ -3075,6 +3113,7 @@ function update(currentTime) {
         const colors = coloredWall3.getSpectrumColors();
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
           decomposedParticle.isRefracted = true;
           decomposedParticle.velocity.x = particle.velocity.x;
           decomposedParticle.velocity.y = particle.velocity.y;

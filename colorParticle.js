@@ -299,7 +299,7 @@ export class ColorParticle {
         name: 'Ultraviolet',
         hex: '#000000',
         wavelength: 300,
-        refractionIndex: 1.0522,
+        refractionIndex: 1.0523,
         baseAngle: 0.0240,
         gravity: 0.00
       });
@@ -314,6 +314,7 @@ export class ColorParticle {
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.wavelength = colorInfo.wavelength;
       clonedParticle.lastCentrifugeMultiplier = this.lastCentrifugeMultiplier;
       clonedParticle.lastMagnifierMultiplier = this.lastMagnifierMultiplier;
       clonedParticle.isRefracted = true;

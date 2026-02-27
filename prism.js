@@ -183,7 +183,7 @@ export class Prism {
         name: 'Ultraviolet',
         hex: '#000000',
         wavelength: 300,
-        refractionIndex: 1.0522,
+        refractionIndex: 1.0523,
         baseAngle: 0.0240,
         gravity: 0.001
       });
@@ -198,6 +198,7 @@ export class Prism {
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.wavelength = colorInfo.wavelength;
       clonedParticle.isRefracted = true;
       clonedParticle.gravity = colorInfo.gravity;
 
