@@ -2365,7 +2365,20 @@ function update(currentTime) {
   let newParticles = [];
   particles = particles.filter(particle => {
     particle.update(currentTime);
+
+    // Initial speed from global slider
     particle.speed = newSpeed;
+
+    // Apply centrifuge speed multiplier if inside any active centrifuge.
+    // This allows priority elements (mirrors, glasses) to use the "centrifuged" speed
+    // even if they override the centrifuge's movement logic.
+    if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
+      particle.speed *= lightCentrifuge.speedMultiplier;
+    } else if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
+      particle.speed *= lightCentrifuge2.speedMultiplier;
+    } else if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
+      particle.speed *= lightCentrifuge3.speedMultiplier;
+    }
 
     // Magnifying glass and mirrors take priority over centrifuge movement
     let inMagnifierArea = false;
@@ -2407,35 +2420,46 @@ function update(currentTime) {
     }
 
     // Light centrifuge interactions: capture particles that touch and spin them
-    // Centrifuges apply their speed multiplier even if priority elements (Magnifiers/Mirrors) are active,
-    // but they only move the particle to an orbit if NO priority element is currently overriding it.
-    const skipCentrifugeMovement = inMagnifierArea || inMirrorArea;
+    if (!inMagnifierArea && !inMirrorArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
+      // Primary centrifuge
+      if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        const captured = lightCentrifuge.captureParticle(particle);
+        if (!captured) {
+          // Particle limit reached, delete the particle
+          return false;
+        }
+      } else if (lightCentrifuge.isParticleCaptured(particle.id)) {
+        // Release when no longer inside
+        lightCentrifuge.releaseParticle(particle.id);
+      }
 
-    // Primary centrifuge
-    if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const captured = lightCentrifuge.captureParticle(particle, skipCentrifugeMovement);
-      if (!captured) return false; // Particle limit reached
-    } else if (lightCentrifuge.isParticleCaptured(particle.id)) {
-      lightCentrifuge.releaseParticle(particle.id);
-    }
+      // Second centrifuge
+      if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        const captured = lightCentrifuge2.captureParticle(particle);
+        if (!captured) {
+          return false;
+        }
+      } else if (lightCentrifuge2.isParticleCaptured(particle.id)) {
+        lightCentrifuge2.releaseParticle(particle.id);
+      }
 
-    // Second centrifuge
-    if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const captured = lightCentrifuge2.captureParticle(particle, skipCentrifugeMovement);
-      if (!captured) return false;
-    } else if (lightCentrifuge2.isParticleCaptured(particle.id)) {
-      lightCentrifuge2.releaseParticle(particle.id);
-    }
-
-    // Third centrifuge
-    if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
-      particle.touchedOtherElement = true;
-      const captured = lightCentrifuge3.captureParticle(particle, skipCentrifugeMovement);
-      if (!captured) return false;
-    } else if (lightCentrifuge3.isParticleCaptured(particle.id)) {
-      lightCentrifuge3.releaseParticle(particle.id);
+      // Third centrifuge
+      if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        const captured = lightCentrifuge3.captureParticle(particle);
+        if (!captured) {
+          return false;
+        }
+      } else if (lightCentrifuge3.isParticleCaptured(particle.id)) {
+        lightCentrifuge3.releaseParticle(particle.id);
+      }
+    } else {
+      // If particle is in a magnifier area or centrifuges are off, ensure they are released
+      if (lightCentrifuge.isParticleCaptured(particle.id)) lightCentrifuge.releaseParticle(particle.id);
+      if (lightCentrifuge2.isParticleCaptured(particle.id)) lightCentrifuge2.releaseParticle(particle.id);
+      if (lightCentrifuge3.isParticleCaptured(particle.id)) lightCentrifuge3.releaseParticle(particle.id);
     }
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
