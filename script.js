@@ -2366,21 +2366,7 @@ function update(currentTime) {
   particles = particles.filter(particle => {
     particle.update(currentTime);
 
-    // Initial speed from global slider
-    particle.speed = newSpeed;
-
-    // Apply centrifuge speed multiplier if inside any active centrifuge.
-    // This allows priority elements (mirrors, glasses) to use the "centrifuged" speed
-    // even if they override the centrifuge's movement logic.
-    if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
-      particle.speed *= lightCentrifuge.speedMultiplier;
-    } else if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
-      particle.speed *= lightCentrifuge2.speedMultiplier;
-    } else if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
-      particle.speed *= lightCentrifuge3.speedMultiplier;
-    }
-
-    // Magnifying glass and mirrors take priority over centrifuge movement
+    // Check priority areas (magnifiers and mirrors)
     let inMagnifierArea = false;
     const mgList = [
       { element: magnifyingGlass, visible: elementVisibility.magnifyingGlass },
@@ -2418,6 +2404,30 @@ function update(currentTime) {
         break;
       }
     }
+
+    // Centrifuge speed logic: persist speed multiplier if in priority elements
+    let currentCentrifugeMultiplier = 1;
+    let inAnyCentrifuge = false;
+    if (elementVisibility.lightCentrifuge && lightCentrifuge.checkCollision(particle)) {
+      currentCentrifugeMultiplier = lightCentrifuge.speedMultiplier;
+      inAnyCentrifuge = true;
+    } else if (elementVisibility.lightCentrifuge2 && lightCentrifuge2.checkCollision(particle)) {
+      currentCentrifugeMultiplier = lightCentrifuge2.speedMultiplier;
+      inAnyCentrifuge = true;
+    } else if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.checkCollision(particle)) {
+      currentCentrifugeMultiplier = lightCentrifuge3.speedMultiplier;
+      inAnyCentrifuge = true;
+    }
+
+    if (inAnyCentrifuge) {
+      particle.lastCentrifugeMultiplier = currentCentrifugeMultiplier;
+    } else if (!inMagnifierArea && !inMirrorArea) {
+      // Clear centrifuge multiplier only if not in a priority zone
+      particle.lastCentrifugeMultiplier = 1;
+    }
+
+    // Apply combined speed (base speed * centrifuge boost)
+    particle.speed = newSpeed * (particle.lastCentrifugeMultiplier || 1);
 
     // Light centrifuge interactions: capture particles that touch and spin them
     if (!inMagnifierArea && !inMirrorArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
@@ -2460,14 +2470,6 @@ function update(currentTime) {
       if (lightCentrifuge.isParticleCaptured(particle.id)) lightCentrifuge.releaseParticle(particle.id);
       if (lightCentrifuge2.isParticleCaptured(particle.id)) lightCentrifuge2.releaseParticle(particle.id);
       if (lightCentrifuge3.isParticleCaptured(particle.id)) lightCentrifuge3.releaseParticle(particle.id);
-    }
-
-    // Sync velocity magnitude to the current speed property (handles centrifuge boosts/base speed)
-    const currentV = Math.sqrt(particle.velocity.x ** 2 + particle.velocity.y ** 2);
-    if (currentV > 0 && !particle.isFading) {
-      const scale = particle.speed / currentV;
-      particle.velocity.x *= scale;
-      particle.velocity.y *= scale;
     }
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
@@ -2846,10 +2848,8 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          
-          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
-          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
-          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall.handleParticleCollision(decomposedParticle);
@@ -2894,10 +2894,8 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          
-          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
-          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
-          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall2.handleParticleCollision(decomposedParticle);
@@ -2942,10 +2940,8 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          
-          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
-          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
-          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall3.handleParticleCollision(decomposedParticle);
