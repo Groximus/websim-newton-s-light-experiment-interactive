@@ -172,6 +172,12 @@ export class ColorParticle {
       const coreRadius = 2.5 * sizeMul * softnessFactor;
       const glowRadius = 8 * sizeMul * softnessFactor;
 
+      // Safety check for finite coordinates and radius to prevent CanvasRenderingContext2D errors
+      if (!isFinite(this.x) || !isFinite(this.y) || !isFinite(glowRadius) || glowRadius <= 0) {
+        ctx.restore();
+        return;
+      }
+
       // Core
       ctx.beginPath();
       ctx.arc(this.x, this.y, coreRadius, 0, Math.PI * 2);
@@ -298,7 +304,9 @@ export class ColorParticle {
       const n2 = colorInfo.refractionIndex;
 
       const theta1 = incidentAngle - prismAngle;
-      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+      const ratio = (n1 * Math.sin(theta1)) / n2;
+      // Clamp to [-1, 1] to avoid NaN from Math.asin due to float precision or total internal reflection
+      const theta2 = Math.asin(Math.max(-1, Math.min(1, ratio)));
 
       const finalAngle = prismAngle + theta2 + colorInfo.angle;
 

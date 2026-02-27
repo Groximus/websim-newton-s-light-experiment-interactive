@@ -195,7 +195,8 @@ export class Prism {
       const n2 = colorInfo.refractionIndex;
 
       const theta1 = incidentAngle - prismAngle;
-      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
+      const ratio = (n1 * Math.sin(theta1)) / n2;
+      const theta2 = Math.asin(Math.max(-1, Math.min(1, ratio)));
 
       const finalAngle = prismAngle + theta2 + colorInfo.angle;
 

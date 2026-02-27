@@ -105,6 +105,11 @@ export class MagnifyingGlass {
     const dy = focusY - particle.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
+    // Prevent division by zero if particle is exactly on the focus point
+    if (distance <= 0) {
+      return { remove: false };
+    }
+
     const dirX = dx / distance;
     const dirY = dy / distance;
 
