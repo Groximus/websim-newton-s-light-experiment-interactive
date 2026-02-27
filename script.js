@@ -232,19 +232,6 @@ window.addEventListener('resize', () => {
   infraredFilter2.y *= heightRatio;
   infraredFilter3.x *= widthRatio;
   infraredFilter3.y *= heightRatio;
-
-  if (typeof gravitationalField !== 'undefined') {
-    gravitationalField.x *= widthRatio;
-    gravitationalField.y *= heightRatio;
-  }
-  if (typeof gravitationalField2 !== 'undefined') {
-    gravitationalField2.x *= widthRatio;
-    gravitationalField2.y *= heightRatio;
-  }
-  if (typeof gravitationalField3 !== 'undefined') {
-    gravitationalField3.x *= widthRatio;
-    gravitationalField3.y *= heightRatio;
-  }
   
   opticalMount.x *= widthRatio;
   opticalMount.y *= heightRatio;
@@ -252,6 +239,18 @@ window.addEventListener('resize', () => {
   opticalMount2.y *= heightRatio;
   opticalMount3.x *= widthRatio;
   opticalMount3.y *= heightRatio;
+
+  if (typeof wavelengthDetector !== 'undefined') {
+    wavelengthDetector.x *= widthRatio;
+    wavelengthDetector.y *= heightRatio;
+  }
+
+  gravitationalField.x *= widthRatio;
+  gravitationalField.y *= heightRatio;
+  gravitationalField2.x *= widthRatio;
+  gravitationalField2.y *= heightRatio;
+  gravitationalField3.x *= widthRatio;
+  gravitationalField3.y *= heightRatio;
   
   previousWidth = canvas.width;
   previousHeight = canvas.height;
@@ -355,9 +354,9 @@ const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.heigh
 const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2);
 const lightCentrifuge2 = new LightCentrifuge(canvas.width / 2 + 250, canvas.height / 2);
 const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.height / 2);
-const gravitationalField = new GravitationalField(200, canvas.height - 200);
-const gravitationalField2 = new GravitationalField(300, canvas.height - 200);
-const gravitationalField3 = new GravitationalField(400, canvas.height - 200);
+const gravitationalField = new GravitationalField(canvas.width / 2, canvas.height / 2);
+const gravitationalField2 = new GravitationalField(canvas.width / 4, canvas.height / 4);
+const gravitationalField3 = new GravitationalField(canvas.width / 4, (canvas.height / 4) * 3);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -492,7 +491,7 @@ const elementVisibility = {
   lightCentrifuge: true,
   lightCentrifuge2: false,
   lightCentrifuge3: false,
-  gravitationalField: false,
+  gravitationalField: true,
   gravitationalField2: false,
   gravitationalField3: false,
 };
@@ -1385,8 +1384,7 @@ function initializeControls() {
 
     // For gravitational fields
     if (key.startsWith('gravitationalField')) {
-      const element = key === 'gravitationalField' ? gravitationalField :
-                     key === 'gravitationalField2' ? gravitationalField2 : gravitationalField3;
+      const element = elementInstances[key];
       const sizeSlider = control.querySelector('.size-slider');
       const rateSlider = control.querySelector('.rate-slider');
 
@@ -2429,6 +2427,46 @@ function update(currentTime) {
   
   // Sort particles by z-index before drawing
   particles.sort((a, b) => a.zIndex - b.zIndex);
+
+  // Helper for color transitions
+  function lerpHex(a, b, t) {
+    const parse = (c) => {
+      let hex = c.replace('#', '');
+      if (hex.length === 3) hex = hex.split('').map(x => x + x).join('');
+      const num = parseInt(hex, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    };
+    const [r1, g1, b1] = parse(a);
+    const [r2, g2, b2] = parse(b);
+    const r = Math.round(r1 + (r2 - r1) * t);
+    const g = Math.round(g1 + (g2 - g1) * t);
+    const b = Math.round(b1 + (b2 - b1) * t);
+    const f = (n) => n.toString(16).padStart(2, '0');
+    return `#${f(r)}${f(g)}${f(b)}`;
+  }
+
+  function wavelengthToHex(wl) {
+    const spectrum = [
+      { wl: 400, hex: '#8B00FF' },
+      { wl: 420, hex: '#4B0082' },
+      { wl: 470, hex: '#0000FF' },
+      { wl: 490, hex: '#00FFFF' },
+      { wl: 530, hex: '#00FF00' },
+      { wl: 580, hex: '#FFFF00' },
+      { wl: 620, hex: '#FF7F00' },
+      { wl: 700, hex: '#FF0000' },
+      { wl: 800, hex: '#000000' }
+    ];
+    if (wl <= 400) return spectrum[0].hex;
+    if (wl >= 800) return spectrum[spectrum.length - 1].hex;
+    for (let i = 0; i < spectrum.length - 1; i++) {
+      if (wl >= spectrum[i].wl && wl <= spectrum[i + 1].wl) {
+        const t = (wl - spectrum[i].wl) / (spectrum[i + 1].wl - spectrum[i].wl);
+        return lerpHex(spectrum[i].hex, spectrum[i + 1].hex, t);
+      }
+    }
+    return '#FFFFFF';
+  }
   
   // Update and draw particles
   let newParticles = [];
@@ -3179,6 +3217,31 @@ function update(currentTime) {
       }
     }
 
+    // Gravitational Fields: redshift particles (increase wavelength)
+    const gFs = [
+      { el: gravitationalField, vis: elementVisibility.gravitationalField },
+      { el: gravitationalField2, vis: elementVisibility.gravitationalField2 },
+      { el: gravitationalField3, vis: elementVisibility.gravitationalField3 }
+    ];
+
+    gFs.forEach(gf => {
+      if (gf.vis && gf.el.containsPoint(particle.x, particle.y)) {
+        particle.touchedOtherElement = true;
+        const rate = gf.el.increaseRate || 1;
+        // 1 rate = 1nm per 100ms. At ~60fps, it's roughly 0.166nm per frame.
+        const currentWl = particle.getApproxWavelength(particle.color);
+        const newWl = Math.min(800, currentWl + rate * 0.166);
+        const newHex = wavelengthToHex(newWl);
+        if (newHex !== particle.color) {
+          particle.color = newHex;
+          particle.isRefracted = true;
+          if (typeof particle.setZIndex === 'function') {
+            particle.setZIndex(newHex);
+          }
+        }
+      }
+    });
+
     // Handle fading out
     if (particle.isFading) {
       const elapsed = performance.now() - particle.fadeStartTime;
@@ -3228,16 +3291,6 @@ function update(currentTime) {
   }
   if (elementVisibility.waterTube3) {
     waterTube3.updateParticles(particles, currentTime);
-  }
-
-  if (elementVisibility.gravitationalField) {
-    gravitationalField.updateParticles(particles, currentTime);
-  }
-  if (elementVisibility.gravitationalField2) {
-    gravitationalField2.updateParticles(particles, currentTime);
-  }
-  if (elementVisibility.gravitationalField3) {
-    gravitationalField3.updateParticles(particles, currentTime);
   }
   
   // Add the new colored particles
@@ -4027,10 +4080,12 @@ canvas.addEventListener('mousemove', (e) => {
     gravitationalField.x = point.x - dragOffset.x;
     gravitationalField.y = point.y - dragOffset.y;
   }
+
   if (isDraggingGravitationalField2) {
     gravitationalField2.x = point.x - dragOffset.x;
     gravitationalField2.y = point.y - dragOffset.y;
   }
+
   if (isDraggingGravitationalField3) {
     gravitationalField3.x = point.x - dragOffset.x;
     gravitationalField3.y = point.y - dragOffset.y;
@@ -4399,26 +4454,17 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(lightCentrifuge3);
     isDraggingLightCentrifuge3 = false;
   }
+
   if (isDraggingGravitationalField) {
     checkAttachment(gravitationalField);
     isDraggingGravitationalField = false;
   }
+
   if (isDraggingGravitationalField2) {
     checkAttachment(gravitationalField2);
     isDraggingGravitationalField2 = false;
   }
-  if (isDraggingGravitationalField3) {
-    checkAttachment(gravitationalField3);
-    isDraggingGravitationalField3 = false;
-  }
-  if (isDraggingGravitationalField) {
-    checkAttachment(gravitationalField);
-    isDraggingGravitationalField = false;
-  }
-  if (isDraggingGravitationalField2) {
-    checkAttachment(gravitationalField2);
-    isDraggingGravitationalField2 = false;
-  }
+
   if (isDraggingGravitationalField3) {
     checkAttachment(gravitationalField3);
     isDraggingGravitationalField3 = false;
@@ -4479,9 +4525,6 @@ canvas.addEventListener('mouseup', (e) => {
   isDraggingLightCentrifuge = false;
   isDraggingLightCentrifuge2 = false;
   isDraggingLightCentrifuge3 = false;
-  isDraggingGravitationalField = false;
-  isDraggingGravitationalField2 = false;
-  isDraggingGravitationalField3 = false;
   
   updateCursor(point.x, point.y);
 });
@@ -5802,10 +5845,12 @@ if (isMobile()) {
       gravitationalField.x = point.x - dragOffset.x;
       gravitationalField.y = point.y - dragOffset.y;
     }
+
     if (isDraggingGravitationalField2) {
       gravitationalField2.x = point.x - dragOffset.x;
       gravitationalField2.y = point.y - dragOffset.y;
     }
+
     if (isDraggingGravitationalField3) {
       gravitationalField3.x = point.x - dragOffset.x;
       gravitationalField3.y = point.y - dragOffset.y;
