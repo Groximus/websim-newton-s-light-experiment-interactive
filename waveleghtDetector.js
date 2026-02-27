@@ -71,7 +71,7 @@ export class WavelengthDetector {
       const dy = p.y - this.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= this.radius) {
-        const wl = this.getApproxWavelength(p.color);
+        const wl = (p.wavelength !== undefined) ? p.wavelength : this.getApproxWavelength(p.color);
         totalWl += wl;
         count++;
       }

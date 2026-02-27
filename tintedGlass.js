@@ -98,7 +98,7 @@ export class TintedGlass {
     } else {
       // For colored particles and colored glass, decide based on wavelength distance
       const glassWavelength = this.getWavelengthFromColor(this.color);
-      const particleWavelength = this.getWavelengthFromColor(particle.color);
+      const particleWavelength = (particle.wavelength !== undefined) ? particle.wavelength : this.getWavelengthFromColor(particle.color);
 
       // If we can't determine wavelengths, just let it pass before opacity
       if (glassWavelength === null || particleWavelength === null) {

@@ -15,6 +15,7 @@ export class ColorParticle {
     this.isFading = false;
     this.fadeStartTime = 0;
     this.opacity = 1;
+    this.wavelength = this.getApproxWavelength(color);
     this.setZIndex(color);
     this.inMagnifyingGlass = false;
     this.entryTimeInMagnifyingGlass = null;
@@ -39,7 +40,6 @@ export class ColorParticle {
       'white': 8    
     };
     this.zIndex = zIndexMap[color] || 1;
-    this.wavelength = this.getApproxWavelength(color);
   }
 
   update(currentTime) {
@@ -105,7 +105,7 @@ export class ColorParticle {
     if (typeof window !== 'undefined' && Array.isArray(window.activeThermalVisionRects)) {
       for (const tv of window.activeThermalVisionRects) {
         if (tv && typeof tv.containsPoint === 'function' && tv.containsPoint(this.x, this.y)) {
-          let wl = this.getApproxWavelength(this.color);
+          let wl = (this.wavelength !== undefined) ? this.wavelength : this.getApproxWavelength(this.color);
 
           // Treat white light as at least infrared, and give it a small extra boost
           let extraBoost = 0;

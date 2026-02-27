@@ -86,7 +86,7 @@ export class InfraredFilter {
       return 'transmit';
     }
 
-    const wavelength = this.getWavelengthFromColor(particle.color);
+    const wavelength = (particle.wavelength !== undefined) ? particle.wavelength : this.getWavelengthFromColor(particle.color);
     
     if (wavelength === null) {
       return 'absorb';
