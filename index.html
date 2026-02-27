@@ -272,6 +272,58 @@
           <input type="checkbox" id="lightCentrifuge3Toggle">
           <label for="lightCentrifuge3Toggle">Light Centrifuge 3</label>
         </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="gravitationalFieldToggle" checked>
+          <label for="gravitationalFieldToggle">Gravitational Field</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="gravitationalField2Toggle">
+          <label for="gravitationalField2Toggle">Gravitational Field 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="gravitationalField3Toggle">
+          <label for="gravitationalField3Toggle">Gravitational Field 3</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="retroreflectorToggle" checked>
+          <label for="retroreflectorToggle">Retroreflector</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="retroreflector2Toggle">
+          <label for="retroreflector2Toggle">Retroreflector 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="retroreflector3Toggle">
+          <label for="retroreflector3Toggle">Retroreflector 3</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilterToggle" checked>
+          <label for="notchFilterToggle">Notch Filter</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilter2Toggle">
+          <label for="notchFilter2Toggle">Notch Filter 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilter3Toggle">
+          <label for="notchFilter3Toggle">Notch Filter 3</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilterToggle" checked>
+          <label for="bandPassFilterToggle">Band-Pass Filter</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilter2Toggle">
+          <label for="bandPassFilter2Toggle">Band-Pass Filter 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilter3Toggle">
+          <label for="bandPassFilter3Toggle">Band-Pass Filter 3</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="sphereProjectorToggle" checked>
+          <label for="sphereProjectorToggle">Sphere Projector</label>
+        </div>
       </div>
     </div>
 
@@ -308,6 +360,13 @@
     </label>
 
     <button id="fullscreenBtn" class="fullscreen-btn">Full Screen</button>
+
+    <!-- Ultraviolet Toggle -->
+    <label class="ultraviolet-btn" for="ultravioletToggle">
+      <input type="checkbox" id="ultravioletToggle">
+      Enable Ultraviolet
+    </label>
+
   <!-- Element Controls -->
   <div id="elementControls" class="element-controls">
     <!-- Light Source Controls -->
@@ -1526,6 +1585,245 @@
       <div class="slider-group">
         <label>Speed Multiplier <span class="value speed-multiplier-value">1.0</span></label>
         <input type="range" class="speed-multiplier-slider" min="0.1" max="10" step="0.1" value="1">
+      </div>
+    </div>
+
+    <!-- Gravitational Field Controls -->
+    <div id="gravitationalFieldControls" class="popup-controls gravitational-field-controls hidden">
+      <h3>Gravitational Field</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">80</span></label>
+        <input type="range" class="size-slider" min="30" max="300" value="80">
+      </div>
+      <div class="slider-group">
+        <label>Wavelength Rate <span class="value rate-value">1.00</span></label>
+        <input type="range" class="rate-slider" min="-1000" max="1000" step="0.01" value="1">
+      </div>
+    </div>
+
+    <!-- Gravitational Field 2 Controls -->
+    <div id="gravitationalField2Controls" class="popup-controls gravitational-field-controls hidden">
+      <h3>Gravitational Field 2</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">80</span></label>
+        <input type="range" class="size-slider" min="30" max="300" value="80">
+      </div>
+      <div class="slider-group">
+        <label>Wavelength Rate <span class="value rate-value">1.00</span></label>
+        <input type="range" class="rate-slider" min="-1000" max="1000" step="0.01" value="1">
+      </div>
+    </div>
+
+    <!-- Gravitational Field 3 Controls -->
+    <div id="gravitationalField3Controls" class="popup-controls gravitational-field-controls hidden">
+      <h3>Gravitational Field 3</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">80</span></label>
+        <input type="range" class="size-slider" min="30" max="300" value="80">
+      </div>
+      <div class="slider-group">
+        <label>Wavelength Rate <span class="value rate-value">1.00</span></label>
+        <input type="range" class="rate-slider" min="-1000" max="1000" step="0.01" value="1">
+      </div>
+    </div>
+
+    <!-- Retroreflector Controls -->
+    <div id="retroreflectorControls" class="popup-controls retroreflector-controls hidden">
+      <h3>Retroreflector</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">50</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
+    <!-- Retroreflector 2 Controls -->
+    <div id="retroreflector2Controls" class="popup-controls retroreflector-controls hidden">
+      <h3>Retroreflector 2</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">50</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
+    <!-- Retroreflector 3 Controls -->
+    <div id="retroreflector3Controls" class="popup-controls retroreflector-controls hidden">
+      <h3>Retroreflector 3</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">50</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
+    <!-- Notch Filter Controls -->
+    <div id="notchFilterControls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Notch Filter 2 Controls -->
+    <div id="notchFilter2Controls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Notch Filter 3 Controls -->
+    <div id="notchFilter3Controls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter Controls -->
+    <div id="bandPassFilterControls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter 2 Controls -->
+    <div id="bandPassFilter2Controls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter 3 Controls -->
+    <div id="bandPassFilter3Controls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Sphere Projector Controls -->
+    <div id="sphereProjectorControls" class="popup-controls sphere-projector-controls hidden">
+      <h3>Sphere Projector</h3>
+      <div class="slider-group">
+        <label>Size <span class="value size-value">60</span></label>
+        <input type="range" class="size-slider" min="20" max="200" value="60">
+      </div>
+      <div class="slider-group">
+        <label>Spiral Step <span class="value spiral-step-value">4</span>°</label>
+        <input type="range" class="spiral-step-slider" min="1" max="45" value="4">
+      </div>
+      <div class="slider-group">
+        <label>Redirection Cooldown <span class="value cooldown-value">1000</span>ms</label>
+        <input type="range" class="cooldown-slider" min="10" max="5000" step="10" value="1000">
+      </div>
+      <div class="slider-group">
+        <label>
+          <input type="checkbox" class="decompose-toggle" checked>
+          Decomposes White
+        </label>
       </div>
     </div>
   </div>

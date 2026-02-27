@@ -2461,6 +2461,14 @@ function update(currentTime) {
       if (lightCentrifuge2.isParticleCaptured(particle.id)) lightCentrifuge2.releaseParticle(particle.id);
       if (lightCentrifuge3.isParticleCaptured(particle.id)) lightCentrifuge3.releaseParticle(particle.id);
     }
+
+    // Sync velocity magnitude to the current speed property (handles centrifuge boosts/base speed)
+    const currentV = Math.sqrt(particle.velocity.x ** 2 + particle.velocity.y ** 2);
+    if (currentV > 0 && !particle.isFading) {
+      const scale = particle.speed / currentV;
+      particle.velocity.x *= scale;
+      particle.velocity.y *= scale;
+    }
     
     if (elementVisibility.prism && prism.checkCollision(particle)) {
       particle.touchedOtherElement = true;
@@ -2838,8 +2846,10 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          decomposedParticle.velocity.x = particle.velocity.x;
-          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
+          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
+          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall.handleParticleCollision(decomposedParticle);
@@ -2884,8 +2894,10 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          decomposedParticle.velocity.x = particle.velocity.x;
-          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
+          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
+          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall2.handleParticleCollision(decomposedParticle);
@@ -2930,8 +2942,10 @@ function update(currentTime) {
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
           decomposedParticle.isRefracted = true;
-          decomposedParticle.velocity.x = particle.velocity.x;
-          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          const angle = Math.atan2(particle.velocity.y, particle.velocity.x);
+          decomposedParticle.velocity.x = particle.speed * Math.cos(angle);
+          decomposedParticle.velocity.y = particle.speed * Math.sin(angle);
           
           // Check if this color reflects or absorbs
           const colorInteraction = coloredWall3.handleParticleCollision(decomposedParticle);
