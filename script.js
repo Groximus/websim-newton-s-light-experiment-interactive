@@ -1907,6 +1907,10 @@ const toggleVisibility = {
   opticalMount2: document.getElementById('opticalMount2Toggle'),
   opticalMount3: document.getElementById('opticalMount3Toggle'),
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
+  // Gravitational fields toggles (ensure gear buttons sync and controls open)
+  gravitationalField: document.getElementById('gravitationalFieldToggle'),
+  gravitationalField2: document.getElementById('gravitationalField2Toggle'),
+  gravitationalField3: document.getElementById('gravitationalField3Toggle'),
 };
 
  // Add visibility toggle event listeners
