@@ -27,42 +27,6 @@ export class ColorParticle {
     this.lastMagnifierTransformTime = 0;
   }
 
-  wavelengthToHex(wl) {
-    if (wl >= 800) return '#000000'; // Infrared floor
-    if (wl <= 400) return '#8B00FF'; // Violet floor
-
-    const colors = [
-      { wl: 400, hex: '#8B00FF' }, // Violet
-      { wl: 420, hex: '#4B0082' }, // Indigo
-      { wl: 470, hex: '#0000FF' }, // Blue
-      { wl: 490, hex: '#00FFFF' }, // Cyan
-      { wl: 530, hex: '#00FF00' }, // Green
-      { wl: 580, hex: '#FFFF00' }, // Yellow
-      { wl: 620, hex: '#FF7F00' }, // Orange
-      { wl: 700, hex: '#FF0000' }, // Red
-      { wl: 800, hex: '#000000' }  // Infrared
-    ];
-
-    for (let i = 0; i < colors.length - 1; i++) {
-      if (wl >= colors[i].wl && wl <= colors[i + 1].wl) {
-        const t = (wl - colors[i].wl) / (colors[i + 1].wl - colors[i].wl);
-        return this.lerpColor(colors[i].hex, colors[i + 1].hex, t);
-      }
-    }
-    return '#000000';
-  }
-
-  lerpColor(a, b, t) {
-    const ah = parseInt(a.replace(/#/g, ''), 16),
-      ar = ah >> 16, ag = (ah >> 8) & 0xff, ab = ah & 0xff,
-      bh = parseInt(b.replace(/#/g, ''), 16),
-      br = bh >> 16, bg = (bh >> 8) & 0xff, bb = bh & 0xff,
-      rr = ar + t * (br - ar),
-      rg = ag + t * (bg - ag),
-      rb = ab + t * (bb - ab);
-    return '#' + ((1 << 24) + (rr << 16) + (rg << 8) + rb | 0).toString(16).slice(1);
-  }
-
   setZIndex(color) {
     const zIndexMap = {
       '#FF0000': 7, 
@@ -208,12 +172,6 @@ export class ColorParticle {
       const coreRadius = 2.5 * sizeMul * softnessFactor;
       const glowRadius = 8 * sizeMul * softnessFactor;
 
-      // Safety check for finite coordinates and radius to prevent CanvasRenderingContext2D errors
-      if (!isFinite(this.x) || !isFinite(this.y) || !isFinite(glowRadius) || glowRadius <= 0) {
-        ctx.restore();
-        return;
-      }
-
       // Core
       ctx.beginPath();
       ctx.arc(this.x, this.y, coreRadius, 0, Math.PI * 2);
@@ -340,9 +298,7 @@ export class ColorParticle {
       const n2 = colorInfo.refractionIndex;
 
       const theta1 = incidentAngle - prismAngle;
-      const ratio = (n1 * Math.sin(theta1)) / n2;
-      // Clamp to [-1, 1] to avoid NaN from Math.asin due to float precision or total internal reflection
-      const theta2 = Math.asin(Math.max(-1, Math.min(1, ratio)));
+      const theta2 = Math.asin((n1 * Math.sin(theta1)) / n2);
 
       const finalAngle = prismAngle + theta2 + colorInfo.angle;
 

@@ -16,7 +16,6 @@ import { InfraredFilter } from './infraredFilter.js';
 import { OpticalMount } from './opticalMount.js';
 import { WavelengthDetector } from './waveleghtDetector.js';
 import { LightCentrifuge } from './lightCentrifuge.js';
-import { GravitationalField } from './gravitationalField.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -342,9 +341,6 @@ const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.heigh
 const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2);
 const lightCentrifuge2 = new LightCentrifuge(canvas.width / 2 + 250, canvas.height / 2);
 const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.height / 2);
-const gravitationalField = new GravitationalField(canvas.width / 2 - 200, canvas.height / 2);
-const gravitationalField2 = new GravitationalField(canvas.width / 2 - 300, canvas.height / 2);
-const gravitationalField3 = new GravitationalField(canvas.width / 2 - 400, canvas.height / 2);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -411,9 +407,6 @@ let isDraggingWavelengthDetector = false;
 let isDraggingLightCentrifuge = false;
 let isDraggingLightCentrifuge2 = false;
 let isDraggingLightCentrifuge3 = false;
-let isDraggingGravitationalField = false;
-let isDraggingGravitationalField2 = false;
-let isDraggingGravitationalField3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -479,9 +472,6 @@ const elementVisibility = {
   lightCentrifuge: true,
   lightCentrifuge2: false,
   lightCentrifuge3: false,
-  gravitationalField: false,
-  gravitationalField2: false,
-  gravitationalField3: false,
 };
 
 const elementInstances = {
@@ -540,9 +530,6 @@ const elementInstances = {
   lightCentrifuge,
   lightCentrifuge2,
   lightCentrifuge3,
-  gravitationalField,
-  gravitationalField2,
-  gravitationalField3,
 };
 
 function ensureElementInView(element) {
@@ -617,9 +604,6 @@ const elementControls = {
   lightCentrifuge: document.querySelector('#lightCentrifugeControls'),
   lightCentrifuge2: document.querySelector('#lightCentrifuge2Controls'),
   lightCentrifuge3: document.querySelector('#lightCentrifuge3Controls'),
-  gravitationalField: document.querySelector('#gravitationalFieldControls'),
-  gravitationalField2: document.querySelector('#gravitationalField2Controls'),
-  gravitationalField3: document.querySelector('#gravitationalField3Controls'),
 };
 
 // Initialize sliders
@@ -1369,31 +1353,6 @@ function initializeControls() {
         });
       }
     }
-
-    // Gravitational Field controls
-    if (key.startsWith('gravitationalField')) {
-      const element = key === 'gravitationalField' ? gravitationalField :
-                     key === 'gravitationalField2' ? gravitationalField2 : gravitationalField3;
-      const sizeSlider = control.querySelector('.size-slider');
-      const strengthSlider = control.querySelector('.strength-slider');
-
-      if (sizeSlider) {
-        sizeSlider.addEventListener('input', (e) => {
-          element.radius = parseInt(e.target.value, 10);
-          const sizeLabel = control.querySelector('.size-value');
-          if (sizeLabel) sizeLabel.textContent = e.target.value;
-        });
-      }
-
-      if (strengthSlider) {
-        element.strength = parseFloat(strengthSlider.value) || 1;
-        strengthSlider.addEventListener('input', (e) => {
-          element.strength = parseFloat(e.target.value) || 1;
-          const strengthLabel = control.querySelector('.strength-value');
-          if (strengthLabel) strengthLabel.textContent = e.target.value;
-        });
-      }
-    }
   });
 }
 
@@ -2073,12 +2032,6 @@ function update(currentTime) {
   updateAttachedElement(lightCentrifuge);
   updateAttachedElement(lightCentrifuge2);
   updateAttachedElement(lightCentrifuge3);
-  updateAttachedElement(gravitationalField);
-  updateAttachedElement(gravitationalField2);
-  updateAttachedElement(gravitationalField3);
-
-  // Use a stable delta time for field effects (approx 16.6ms per frame)
-  const dt = 16.6; 
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2394,21 +2347,6 @@ function update(currentTime) {
 
   if (elementVisibility.lightCentrifuge3) {
     lightCentrifuge3.draw(ctx);
-  }
-
-  if (elementVisibility.gravitationalField) {
-    gravitationalField.updateParticles(particles, dt);
-    gravitationalField.draw(ctx);
-  }
-
-  if (elementVisibility.gravitationalField2) {
-    gravitationalField2.updateParticles(particles, dt);
-    gravitationalField2.draw(ctx);
-  }
-
-  if (elementVisibility.gravitationalField3) {
-    gravitationalField3.updateParticles(particles, dt);
-    gravitationalField3.draw(ctx);
   }
 
   // Update active thermal vision regions for particle rendering
@@ -3683,24 +3621,6 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - lightCentrifuge3.y;
       lightCentrifuge3.attachedTo = null;
       break;
-    case 'gravitationalField':
-      isDraggingGravitationalField = true;
-      dragOffset.x = point.x - gravitationalField.x;
-      dragOffset.y = point.y - gravitationalField.y;
-      gravitationalField.attachedTo = null;
-      break;
-    case 'gravitationalField2':
-      isDraggingGravitationalField2 = true;
-      dragOffset.x = point.x - gravitationalField2.x;
-      dragOffset.y = point.y - gravitationalField2.y;
-      gravitationalField2.attachedTo = null;
-      break;
-    case 'gravitationalField3':
-      isDraggingGravitationalField3 = true;
-      dragOffset.x = point.x - gravitationalField3.x;
-      dragOffset.y = point.y - gravitationalField3.y;
-      gravitationalField3.attachedTo = null;
-      break;
     default:
       break;
   }
@@ -4003,21 +3923,6 @@ canvas.addEventListener('mousemove', (e) => {
     lightCentrifuge3.y = point.y - dragOffset.y;
   }
   
-  if (isDraggingGravitationalField) {
-    gravitationalField.x = point.x - dragOffset.x;
-    gravitationalField.y = point.y - dragOffset.y;
-  }
-  
-  if (isDraggingGravitationalField2) {
-    gravitationalField2.x = point.x - dragOffset.x;
-    gravitationalField2.y = point.y - dragOffset.y;
-  }
-  
-  if (isDraggingGravitationalField3) {
-    gravitationalField3.x = point.x - dragOffset.x;
-    gravitationalField3.y = point.y - dragOffset.y;
-  }
-  
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -4162,12 +4067,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(lightCentrifuge2, elementControls.lightCentrifuge2, e);
     } else if (elementVisibility.lightCentrifuge3 && lightCentrifuge3.containsPoint(point.x, point.y)) {
       showControls(lightCentrifuge3, elementControls.lightCentrifuge3, e);
-    } else if (elementVisibility.gravitationalField && gravitationalField.containsPoint(point.x, point.y)) {
-      showControls(gravitationalField, elementControls.gravitationalField, e);
-    } else if (elementVisibility.gravitationalField2 && gravitationalField2.containsPoint(point.x, point.y)) {
-      showControls(gravitationalField2, elementControls.gravitationalField2, e);
-    } else if (elementVisibility.gravitationalField3 && gravitationalField3.containsPoint(point.x, point.y)) {
-      showControls(gravitationalField3, elementControls.gravitationalField3, e);
     } else {
       hideAllControls();
     }
@@ -4381,18 +4280,6 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(lightCentrifuge3);
     isDraggingLightCentrifuge3 = false;
   }
-  if (isDraggingGravitationalField) {
-    checkAttachment(gravitationalField);
-    isDraggingGravitationalField = false;
-  }
-  if (isDraggingGravitationalField2) {
-    checkAttachment(gravitationalField2);
-    isDraggingGravitationalField2 = false;
-  }
-  if (isDraggingGravitationalField3) {
-    checkAttachment(gravitationalField3);
-    isDraggingGravitationalField3 = false;
-  }
 
   // Reset all dragging states
   isDraggingPrism = false;
@@ -4474,8 +4361,7 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
     isDraggingWavelengthDetector ||
-    isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
-    isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3;
+    isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
@@ -4684,17 +4570,6 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#lightCentrifuge3Controls .size-slider', stepDeg);
   }
 
-  // Gravitational fields: change strength via strength slider
-  if (isDraggingGravitationalField) {
-    adjustSlider('#gravitationalFieldControls .strength-slider', stepDeg);
-  }
-  if (isDraggingGravitationalField2) {
-    adjustSlider('#gravitationalField2Controls .strength-slider', stepDeg);
-  }
-  if (isDraggingGravitationalField3) {
-    adjustSlider('#gravitationalField3Controls .strength-slider', stepDeg);
-  }
-
   // Spinning circles: rotate their angle directly (no rotation slider)
   if (isDraggingSpinningCircle) {
     spinningCircle.angle += stepRad;
@@ -4862,9 +4737,6 @@ function updateCursor(x, y) {
   const isLightCentrifugeHovered = elementVisibility.lightCentrifuge && lightCentrifuge.containsPoint(x, y);
   const isLightCentrifuge2Hovered = elementVisibility.lightCentrifuge2 && lightCentrifuge2.containsPoint(x, y);
   const isLightCentrifuge3Hovered = elementVisibility.lightCentrifuge3 && lightCentrifuge3.containsPoint(x, y);
-  const isGravitationalFieldHovered = elementVisibility.gravitationalField && gravitationalField.containsPoint(x, y);
-  const isGravitationalField2Hovered = elementVisibility.gravitationalField2 && gravitationalField2.containsPoint(x, y);
-  const isGravitationalField3Hovered = elementVisibility.gravitationalField3 && gravitationalField3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -4884,10 +4756,9 @@ function updateCursor(x, y) {
       isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
       isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
       isDraggingWavelengthDetector ||
-      isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
-      isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3) {
+      isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';

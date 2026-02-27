@@ -114,7 +114,6 @@ export class MirrorDome {
     const rotatedY = dx * Math.sin(angle) + dy * Math.cos(angle);
     
     const distance = Math.sqrt(rotatedX * rotatedX + rotatedY * rotatedY);
-    if (distance <= 0) return { decompose: false };
     let nx = rotatedX / distance;
     let ny = rotatedY / distance;
     
@@ -283,10 +282,8 @@ export class RectangularMirror {
 
     // Normalize velocity to maintain constant speed
     const speed = Math.sqrt(particle.velocity.x * particle.velocity.x + particle.velocity.y * particle.velocity.y);
-    if (speed > 0) {
-      particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
-      particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
-    }
+    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
+    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
 
     return { decompose: false };
   }
@@ -474,10 +471,8 @@ export class TriangularMirror {
       particle.velocity.x * particle.velocity.x +
         particle.velocity.y * particle.velocity.y
     );
-    if (speed > 0) {
-      particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
-      particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
-    }
+    particle.velocity.x = (particle.velocity.x / speed) * particle.speed;
+    particle.velocity.y = (particle.velocity.y / speed) * particle.speed;
 
     return { decompose: false };
   }
