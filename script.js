@@ -1674,6 +1674,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function setHudHidden(hidden) {
     const hudSelectors = [
       '.infrared-btn',
+      '.ultraviolet-btn',
       '.trail-btn',
       '.high-quality-btn',
       '.hide-connections-btn',
