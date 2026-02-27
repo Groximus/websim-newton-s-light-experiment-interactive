@@ -178,6 +178,17 @@ export class Prism {
       });
     }
 
+    if (typeof window !== 'undefined' && window.enableUltraviolet) {
+      colors.push({
+        name: 'Ultraviolet',
+        hex: '#000000',
+        wavelength: 300,
+        refractionIndex: 1.0522,
+        baseAngle: 0.0240,
+        gravity: 0.001
+      });
+    }
+
     // Apply angle differentiation multiplier
     colors.forEach(color => {
       const diff = color.baseAngle - referenceAngle;

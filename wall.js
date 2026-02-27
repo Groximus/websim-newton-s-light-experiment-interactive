@@ -265,6 +265,14 @@ export class ColoredWall {
       });
     }
 
+    if (typeof window !== 'undefined' && window.enableUltraviolet) {
+      colors.push({
+        name: 'Ultraviolet',
+        hex: '#000000',
+        wavelength: 300
+      });
+    }
+
     return colors;
   }
 

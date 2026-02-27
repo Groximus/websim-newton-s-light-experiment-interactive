@@ -127,6 +127,7 @@ resizeCanvas();
 
  // Global flags
 window.enableInfrared = false;
+window.enableUltraviolet = false;
 window.activeThermalVisionRects = [];
 window.angleDifferentiation = 1.0; // Default multiplier for angle spread
 window.particleSizeMultiplier = 1.0; // Default multiplier for particle & trail size
@@ -2629,6 +2630,7 @@ function update(currentTime) {
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
+          clonedParticle.wavelength = colorInfo.wavelength;
           
           const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
           const finalAngle = baseAngle + colorInfo.angle;
