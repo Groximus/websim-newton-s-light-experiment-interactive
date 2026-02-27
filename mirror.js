@@ -89,6 +89,16 @@ export class MirrorDome {
         });
       }
 
+      // Add Ultraviolet
+      colors.push({
+        name: 'Ultraviolet',
+        hex: '#000000',
+        wavelength: 300,
+        refractionIndex: 1.0525,
+        baseAngle: 0.0240,
+        gravity: 0.001015
+      });
+
       // Apply angle differentiation multiplier
       colors.forEach(color => {
         const diff = color.baseAngle - referenceAngle;
@@ -241,6 +251,16 @@ export class RectangularMirror {
           gravity: 0.001
         });
       }
+
+      // Add Ultraviolet
+      colors.push({
+        name: 'Ultraviolet',
+        hex: '#000000',
+        wavelength: 300,
+        refractionIndex: 1.0525,
+        baseAngle: 0.0240,
+        gravity: 0.001015
+      });
 
       // Apply angle differentiation multiplier
       colors.forEach(color => {
@@ -437,6 +457,16 @@ export class TriangularMirror {
           gravity: 0.001
         });
       }
+
+      // Add Ultraviolet
+      colors.push({
+        name: 'Ultraviolet',
+        hex: '#000000',
+        wavelength: 300,
+        refractionIndex: 1.0525,
+        baseAngle: 0.0240,
+        gravity: 0.001015
+      });
 
       colors.forEach((color) => {
         const diff = color.baseAngle - referenceAngle;
