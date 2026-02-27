@@ -2438,11 +2438,11 @@ function update(currentTime) {
     };
     const [r1, g1, b1] = parse(a);
     const [r2, g2, b2] = parse(b);
-    const r = Math.round(r1 + (r2 - r1) * t);
-    const g = Math.round(g1 + (g2 - g1) * t);
-    const b = Math.round(b1 + (b2 - b1) * t);
+    const resR = Math.round(r1 + (r2 - r1) * t);
+    const resG = Math.round(g1 + (g2 - g1) * t);
+    const resB = Math.round(b1 + (b2 - b1) * t);
     const f = (n) => n.toString(16).padStart(2, '0');
-    return `#${f(r)}${f(g)}${f(b)}`;
+    return `#${f(resR)}${f(resG)}${f(resB)}`;
   }
 
   function wavelengthToHex(wl) {
