@@ -1342,6 +1342,16 @@ function initializeControls() {
           if (limitLabel) limitLabel.textContent = e.target.value;
         });
       }
+
+      const speedMultiplierSlider = control.querySelector('.speed-multiplier-slider');
+      if (speedMultiplierSlider) {
+        element.speedMultiplier = parseFloat(speedMultiplierSlider.value) || 1.0;
+        speedMultiplierSlider.addEventListener('input', (e) => {
+          element.speedMultiplier = parseFloat(e.target.value) || 1.0;
+          const speedLabel = control.querySelector('.speed-multiplier-value');
+          if (speedLabel) speedLabel.textContent = element.speedMultiplier.toFixed(1);
+        });
+      }
     }
   });
 }

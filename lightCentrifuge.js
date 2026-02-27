@@ -7,6 +7,7 @@ export class LightCentrifuge {
     this.attachedTo = null;
     this.capturedParticles = new Map(); // Map of particle.id -> {angle, distance, speed, lastSeenFrame}
     this.particleLimit = 1000; // Maximum particles the centrifuge can hold
+    this.speedMultiplier = 1; // Multiplier for particle speed inside
     this.frameCounter = 0;
   }
 
@@ -106,9 +107,14 @@ export class LightCentrifuge {
       particle.x = this.x + Math.cos(data.angle) * data.distance;
       particle.y = this.y + Math.sin(data.angle) * data.distance;
 
-      // Update velocity to match tangential direction
-      particle.velocity.x = -Math.sin(data.angle) * particle.speed;
-      particle.velocity.y = Math.cos(data.angle) * particle.speed;
+      // Apply speed multiplier to particle's movement speed while inside
+      const baseSpeed = particle.speed;
+      const effectiveSpeed = baseSpeed * this.speedMultiplier;
+      particle.speed = effectiveSpeed;
+
+      // Update velocity to match tangential direction with the modified speed
+      particle.velocity.x = -Math.sin(data.angle) * effectiveSpeed;
+      particle.velocity.y = Math.cos(data.angle) * effectiveSpeed;
       
       return true; // Successfully updated
     } else {
