@@ -136,6 +136,7 @@ export class TintedGlass {
     if (Math.random() < finalPassChance) {
       // Particle passes and is "painted" to the glass color
       particle.color = this.color;
+      particle.wavelength = this.getWavelengthFromColor(this.color);
       particle.isRefracted = true;
       return 'transmit';
     } else {

@@ -3233,12 +3233,19 @@ function update(currentTime) {
       if (gf.vis && gf.el.containsPoint(particle.x, particle.y)) {
         particle.touchedOtherElement = true;
         const rate = typeof gf.el.increaseRate === 'number' ? gf.el.increaseRate : 1;
-        // 1 rate = 1nm per 1000ms (1 second).
-        // increment = rate * (deltaTime / 1000)
-        const currentWl = particle.getApproxWavelength(particle.color);
+        
+        // Use persistent wavelength for calculations to maintain precision during progressive shifts
+        if (particle.wavelength === undefined) {
+          particle.wavelength = particle.getApproxWavelength(particle.color);
+        }
+
         const increment = rate * (deltaTime / 1000);
-        const newWl = Math.max(400, Math.min(800, currentWl + increment));
-        const newHex = wavelengthToHex(newWl);
+        particle.wavelength += increment;
+        
+        // Clamp wavelength to simulation boundaries (400nm - 800nm)
+        particle.wavelength = Math.max(400, Math.min(800, particle.wavelength));
+        
+        const newHex = wavelengthToHex(particle.wavelength);
         if (newHex !== particle.color) {
           particle.color = newHex;
           particle.isRefracted = true;

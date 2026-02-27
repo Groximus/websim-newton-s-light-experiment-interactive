@@ -39,6 +39,7 @@ export class ColorParticle {
       'white': 8    
     };
     this.zIndex = zIndexMap[color] || 1;
+    this.wavelength = this.getApproxWavelength(color);
   }
 
   update(currentTime) {

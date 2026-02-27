@@ -174,6 +174,7 @@ export class MagnifyingGlass {
     }
 
     particle.color = combinedColor;
+    particle.wavelength = particle.getApproxWavelength(combinedColor);
     
     // Set isRefracted to false if the particle becomes white
     if (this.isWhiteLight(combinedColor)) {

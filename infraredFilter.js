@@ -81,6 +81,7 @@ export class InfraredFilter {
     // Convert white particles to infrared
     if (particle.color === 'white' || particle.color === '#FFFFFF') {
       particle.color = '#000000'; // Infrared is represented as black
+      particle.wavelength = 800;
       particle.isRefracted = true;
       return 'transmit';
     }
