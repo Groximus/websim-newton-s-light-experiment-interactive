@@ -1692,8 +1692,8 @@ document.addEventListener('DOMContentLoaded', () => {
       hideHudLabel.style.display = '';
       // Move the Hide HUD button depending on state:
       // - When HUD is hidden -> move down to fullscreen button position (bottom: 40px)
-      // - When HUD is visible -> keep original position (bottom: 190px)
-      hideHudLabel.style.bottom = hidden ? '40px' : '190px';
+      // - When HUD is visible -> restore original position (bottom: 220px)
+      hideHudLabel.style.bottom = hidden ? '40px' : '220px';
     }
 
     // Close open menus/modals when hiding HUD
