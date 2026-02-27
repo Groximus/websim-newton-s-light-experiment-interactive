@@ -93,56 +93,55 @@ export class LightCentrifuge {
     return distance <= this.radius;
   }
 
-  captureParticle(particle) {
-    if (this.capturedParticles.has(particle.id)) {
-      // Already captured, update orbit
-      const data = this.capturedParticles.get(particle.id);
-      data.lastSeenFrame = this.frameCounter;
-      
-      // Increment orbital angle for continuous rotation, scaled by speed multiplier
-      data.angle += data.speed * this.speedMultiplier;
-      if (data.angle >= Math.PI * 2) data.angle -= Math.PI * 2;
+  captureParticle(particle, skipMovement = false) {
+    // Determine if we are already capturing this particle
+    let data = this.capturedParticles.get(particle.id);
 
-      // Update particle position to orbit around centrifuge
-      particle.x = this.x + Math.cos(data.angle) * data.distance;
-      particle.y = this.y + Math.sin(data.angle) * data.distance;
-
-      // Apply speed multiplier to particle's movement speed while inside
-      const baseSpeed = particle.speed;
-      const effectiveSpeed = baseSpeed * this.speedMultiplier;
-      particle.speed = effectiveSpeed;
-
-      // Update velocity to match tangential direction with the modified speed
-      particle.velocity.x = -Math.sin(data.angle) * effectiveSpeed;
-      particle.velocity.y = Math.cos(data.angle) * effectiveSpeed;
-      
-      return true; // Successfully updated
-    } else {
-      // Check if particle limit is reached
+    if (!data) {
+      // Check if particle limit is reached for new capture
       if (this.capturedParticles.size >= this.particleLimit) {
-        return false; // Particle limit reached, should be deleted
+        return false;
       }
-      
-      // New capture
+
+      // New capture setup
       const dx = particle.x - this.x;
       const dy = particle.y - this.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
       const currentAngle = Math.atan2(dy, dx);
 
-      // Pull particles a bit further inside the centrifuge so they don't skim the edge
       const minOrbit = this.radius * 0.35;
       const maxOrbit = this.radius * 0.6;
       const clampedDistance = Math.max(minOrbit, Math.min(distance, maxOrbit));
 
-      this.capturedParticles.set(particle.id, {
+      data = {
         angle: currentAngle,
         distance: clampedDistance,
         speed: 0.05, // Orbital speed (radians per frame)
         lastSeenFrame: this.frameCounter
-      });
-      
-      return true; // Successfully captured
+      };
+      this.capturedParticles.set(particle.id, data);
+    } else {
+      // Update entry for existing capture
+      data.lastSeenFrame = this.frameCounter;
+      // Track orbital angle internally even if skipMovement is true
+      data.angle += data.speed * this.speedMultiplier;
+      if (data.angle >= Math.PI * 2) data.angle -= Math.PI * 2;
     }
+
+    // ALWAYS apply the centrifuge's speed multiplier to the particle's movement speed while inside
+    const baseSpeed = particle.speed;
+    const effectiveSpeed = baseSpeed * this.speedMultiplier;
+    particle.speed = effectiveSpeed;
+
+    // Only force orbital position and tangential velocity if not skipping movement for priority elements
+    if (!skipMovement) {
+      particle.x = this.x + Math.cos(data.angle) * data.distance;
+      particle.y = this.y + Math.sin(data.angle) * data.distance;
+      particle.velocity.x = -Math.sin(data.angle) * effectiveSpeed;
+      particle.velocity.y = Math.cos(data.angle) * effectiveSpeed;
+    }
+
+    return true;
   }
 
   releaseParticle(particleId) {
