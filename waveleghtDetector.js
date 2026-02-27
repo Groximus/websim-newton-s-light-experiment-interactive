@@ -106,10 +106,17 @@ export class WavelengthDetector {
     if (map[c] !== undefined) return map[c];
 
     const { r, g, b } = this.hexToRgbSafe(color);
-    const sum = r + g + b || 1;
+    const total = r + g + b;
+    const sum = total || 1;
     const rRatio = r / sum;
     const gRatio = g / sum;
     const bRatio = b / sum;
+
+    // Detect infrared transition: dark-red colors map to 700-800nm
+    if (rRatio > 0.8 && r < 255) {
+      return 800 - (r / 255) * 100;
+    }
+
     return (
       rRatio * 700 +
       gRatio * 530 +

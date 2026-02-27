@@ -229,10 +229,18 @@ export class ColorParticle {
 
     // Fallback: approximate from RGB
     const { r, g, b } = this.hexToRgbSafe(color);
-    const sum = r + g + b || 1;
+    const total = r + g + b;
+    const sum = total || 1;
     const rRatio = r / sum;
     const gRatio = g / sum;
     const bRatio = b / sum;
+
+    // Redshift detection: as pure red (#FF0000, 700nm) gets darker, it tends toward black (#000000, 800nm)
+    if (rRatio > 0.8 && r < 255) {
+      // Linear interpolation between 700nm (r=255) and 800nm (r=0)
+      return 800 - (r / 255) * 100;
+    }
+
     return (
       rRatio * 700 +
       gRatio * 530 +

@@ -18,6 +18,46 @@ import { WavelengthDetector } from './waveleghtDetector.js';
 import { LightCentrifuge } from './lightCentrifuge.js';
 import { GravitationalField } from './gravitationalField.js';
 
+// --- Global Color Helpers ---
+function lerpHex(colorA, colorB, t) {
+  const parse = (c) => {
+    let hex = (c || '#FFFFFF').replace('#', '');
+    if (hex.length === 3) hex = hex.split('').map(x => x + x).join('');
+    const num = parseInt(hex, 16);
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  };
+  const [r1, g1, b1] = parse(colorA);
+  const [r2, g2, b2] = parse(colorB);
+  const resR = Math.round(r1 + (r2 - r1) * t);
+  const resG = Math.round(g1 + (g2 - g1) * t);
+  const resB = Math.round(b1 + (b2 - b1) * t);
+  const f = (n) => n.toString(16).padStart(2, '0');
+  return `#${f(resR)}${f(resG)}${f(resB)}`;
+}
+
+function wavelengthToHex(wl) {
+  const spectrum = [
+    { wl: 400, hex: '#8B00FF' },
+    { wl: 420, hex: '#4B0082' },
+    { wl: 470, hex: '#0000FF' },
+    { wl: 490, hex: '#00FFFF' },
+    { wl: 530, hex: '#00FF00' },
+    { wl: 580, hex: '#FFFF00' },
+    { wl: 620, hex: '#FF7F00' },
+    { wl: 700, hex: '#FF0000' },
+    { wl: 800, hex: '#000000' }
+  ];
+  if (wl <= 400) return spectrum[0].hex;
+  if (wl >= 800) return spectrum[spectrum.length - 1].hex;
+  for (let i = 0; i < spectrum.length - 1; i++) {
+    if (wl >= spectrum[i].wl && wl <= spectrum[i + 1].wl) {
+      const t = (wl - spectrum[i].wl) / (spectrum[i + 1].wl - spectrum[i].wl);
+      return lerpHex(spectrum[i].hex, spectrum[i + 1].hex, t);
+    }
+  }
+  return '#FFFFFF';
+}
+
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const trailCanvas = document.createElement('canvas');
@@ -2029,6 +2069,11 @@ function createParticles(source, intensitySlider, speedSlider, angleSlider) {
 
 // Update function with null checks
 function update(currentTime) {
+  // Calculate deltaTime for accurate rate-based logic (redshift)
+  if (!window._lastUpdateTimestamp) window._lastUpdateTimestamp = currentTime;
+  const deltaTime = Math.min(50, currentTime - window._lastUpdateTimestamp);
+  window._lastUpdateTimestamp = currentTime;
+
   Matter.Engine.update(engine);
   
   // Update attached elements
@@ -2427,46 +2472,6 @@ function update(currentTime) {
   
   // Sort particles by z-index before drawing
   particles.sort((a, b) => a.zIndex - b.zIndex);
-
-  // Helper for color transitions
-  function lerpHex(a, b, t) {
-    const parse = (c) => {
-      let hex = c.replace('#', '');
-      if (hex.length === 3) hex = hex.split('').map(x => x + x).join('');
-      const num = parseInt(hex, 16);
-      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-    };
-    const [r1, g1, b1] = parse(a);
-    const [r2, g2, b2] = parse(b);
-    const resR = Math.round(r1 + (r2 - r1) * t);
-    const resG = Math.round(g1 + (g2 - g1) * t);
-    const resB = Math.round(b1 + (b2 - b1) * t);
-    const f = (n) => n.toString(16).padStart(2, '0');
-    return `#${f(resR)}${f(resG)}${f(resB)}`;
-  }
-
-  function wavelengthToHex(wl) {
-    const spectrum = [
-      { wl: 400, hex: '#8B00FF' },
-      { wl: 420, hex: '#4B0082' },
-      { wl: 470, hex: '#0000FF' },
-      { wl: 490, hex: '#00FFFF' },
-      { wl: 530, hex: '#00FF00' },
-      { wl: 580, hex: '#FFFF00' },
-      { wl: 620, hex: '#FF7F00' },
-      { wl: 700, hex: '#FF0000' },
-      { wl: 800, hex: '#000000' }
-    ];
-    if (wl <= 400) return spectrum[0].hex;
-    if (wl >= 800) return spectrum[spectrum.length - 1].hex;
-    for (let i = 0; i < spectrum.length - 1; i++) {
-      if (wl >= spectrum[i].wl && wl <= spectrum[i + 1].wl) {
-        const t = (wl - spectrum[i].wl) / (spectrum[i + 1].wl - spectrum[i].wl);
-        return lerpHex(spectrum[i].hex, spectrum[i + 1].hex, t);
-      }
-    }
-    return '#FFFFFF';
-  }
   
   // Update and draw particles
   let newParticles = [];
@@ -3228,9 +3233,11 @@ function update(currentTime) {
       if (gf.vis && gf.el.containsPoint(particle.x, particle.y)) {
         particle.touchedOtherElement = true;
         const rate = gf.el.increaseRate || 1;
-        // 1 rate = 1nm per 100ms. At ~60fps, it's roughly 0.166nm per frame.
+        // 1 rate = 1nm per 100ms. 
+        // increment = rate * (deltaTime / 100)
         const currentWl = particle.getApproxWavelength(particle.color);
-        const newWl = Math.min(800, currentWl + rate * 0.166);
+        const increment = rate * (deltaTime / 100);
+        const newWl = Math.min(800, currentWl + increment);
         const newHex = wavelengthToHex(newWl);
         if (newHex !== particle.color) {
           particle.color = newHex;
