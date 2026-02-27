@@ -1728,20 +1728,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const ultravioletToggle = document.getElementById('ultravioletToggle');
-  if (ultravioletToggle) {
-    ultravioletToggle.checked = false;
-    ultravioletToggle.addEventListener('change', (e) => {
-      window.enableUltraviolet = e.target.checked;
-      if (!window.enableUltraviolet && Array.isArray(particles)) {
-        particles = particles.filter(p => {
-          if (!p) return true;
-          return p.wavelength !== 300;
-        });
-      }
-    });
-  }
-
   // Settings modal handling
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsModal = document.querySelector('.settings-modal');
