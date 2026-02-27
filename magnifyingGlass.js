@@ -109,6 +109,7 @@ export class MagnifyingGlass {
     const dirY = dy / distance;
 
     // Apply speed multiplier to redirected particle
+    particle.lastMagnifierMultiplier *= (this.speedMultiplier || 1.0);
     const newSpeed = particle.speed * (this.speedMultiplier || 1.0);
     particle.speed = newSpeed;
     particle.velocity.x = dirX * newSpeed;

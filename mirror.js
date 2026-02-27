@@ -100,7 +100,9 @@ export class MirrorDome {
         colors: colors,
         position: { x: particle.x, y: particle.y },
         velocity: particle.velocity,
-        speed: particle.speed
+        speed: particle.speed,
+        lastCentrifugeMultiplier: particle.lastCentrifugeMultiplier || 1.0,
+        lastMagnifierMultiplier: particle.lastMagnifierMultiplier || 1.0
       };
     }
 
@@ -250,7 +252,9 @@ export class RectangularMirror {
         colors: colors,
         position: { x: particle.x, y: particle.y },
         velocity: particle.velocity,
-        speed: particle.speed
+        speed: particle.speed,
+        lastCentrifugeMultiplier: particle.lastCentrifugeMultiplier || 1.0,
+        lastMagnifierMultiplier: particle.lastMagnifierMultiplier || 1.0
       };
     }
 
@@ -441,7 +445,9 @@ export class TriangularMirror {
         colors,
         position: { x: particle.x, y: particle.y },
         velocity: particle.velocity,
-        speed: particle.speed
+        speed: particle.speed,
+        lastCentrifugeMultiplier: particle.lastCentrifugeMultiplier || 1.0,
+        lastMagnifierMultiplier: particle.lastMagnifierMultiplier || 1.0
       };
     }
 

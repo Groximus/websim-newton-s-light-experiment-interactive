@@ -2426,8 +2426,8 @@ function update(currentTime) {
       particle.lastCentrifugeMultiplier = 1;
     }
 
-    // Apply combined speed (base speed * centrifuge boost)
-    particle.speed = newSpeed * (particle.lastCentrifugeMultiplier || 1);
+    // Apply combined speed (base speed * centrifuge boost * magnifier boost)
+    particle.speed = newSpeed * (particle.lastCentrifugeMultiplier || 1) * (particle.lastMagnifierMultiplier || 1);
 
     // Light centrifuge interactions: capture particles that touch and spin them
     if (!inMagnifierArea && !inMirrorArea && (elementVisibility.lightCentrifuge || elementVisibility.lightCentrifuge2 || elementVisibility.lightCentrifuge3)) {
@@ -2510,6 +2510,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2537,6 +2539,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2564,6 +2568,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2591,6 +2597,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2618,6 +2626,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2645,6 +2655,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2672,6 +2684,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2699,6 +2713,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2726,6 +2742,8 @@ function update(currentTime) {
             colorInfo.hex,
             result.speed
           );
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
           
@@ -2847,6 +2865,8 @@ function update(currentTime) {
         const colors = coloredWall.getSpectrumColors();
         colors.forEach((colorInfo) => {
           const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
+          decomposedParticle.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
           decomposedParticle.isRefracted = true;
           decomposedParticle.velocity.x = particle.velocity.x;
           decomposedParticle.velocity.y = particle.velocity.y;

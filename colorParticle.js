@@ -20,6 +20,8 @@ export class ColorParticle {
     this.entryTimeInMagnifyingGlass = null;
     this.touchedMagnifyingGlass = false;
     this.touchedOtherElement = false; 
+    this.lastCentrifugeMultiplier = 1.0;
+    this.lastMagnifierMultiplier = 1.0;
     // Tracking for magnifying glass color feedback
     this.wasTransformedByMagnifier = false;
     this.lastMagnifierTransformTime = 0;
@@ -286,6 +288,8 @@ export class ColorParticle {
     const clonedParticles = [];
     colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
+      clonedParticle.lastCentrifugeMultiplier = this.lastCentrifugeMultiplier;
+      clonedParticle.lastMagnifierMultiplier = this.lastMagnifierMultiplier;
       clonedParticle.isRefracted = true;
       clonedParticle.gravity = colorInfo.gravity;
 
