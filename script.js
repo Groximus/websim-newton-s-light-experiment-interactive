@@ -295,14 +295,6 @@ window.addEventListener('resize', () => {
     wavelengthDetector3.x *= widthRatio;
     wavelengthDetector3.y *= heightRatio;
   }
-  if (typeof wavelengthDetector2 !== 'undefined') {
-    wavelengthDetector2.x *= widthRatio;
-    wavelengthDetector2.y *= heightRatio;
-  }
-  if (typeof wavelengthDetector3 !== 'undefined') {
-    wavelengthDetector3.x *= widthRatio;
-    wavelengthDetector3.y *= heightRatio;
-  }
 
   gravitationalField.x *= widthRatio;
   gravitationalField.y *= heightRatio;
@@ -410,8 +402,8 @@ const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
 const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
 const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.height / 2 - 150);
-const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 + 120, canvas.height / 2 - 150);
-const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 - 120, canvas.height / 2 - 150);
+const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 - 100, canvas.height / 2 - 150);
+const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 + 100, canvas.height / 2 - 150);
 const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2);
 const lightCentrifuge2 = new LightCentrifuge(canvas.width / 2 + 250, canvas.height / 2);
 const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.height / 2);
@@ -549,6 +541,8 @@ const elementVisibility = {
   opticalMount2: false,
   opticalMount3: false,
   wavelengthDetector: false,
+  wavelengthDetector2: false,
+  wavelengthDetector3: false,
   lightCentrifuge: true,
   lightCentrifuge2: false,
   lightCentrifuge3: false,
@@ -610,8 +604,6 @@ const elementInstances = {
   opticalMount2,
   opticalMount3,
   wavelengthDetector,
-  wavelengthDetector2,
-  wavelengthDetector3,
   wavelengthDetector2,
   wavelengthDetector3,
   lightCentrifuge,
@@ -691,8 +683,6 @@ const elementControls = {
   opticalMount2: document.querySelector('#opticalMount2Controls'),
   opticalMount3: document.querySelector('#opticalMount3Controls'),
   wavelengthDetector: document.querySelector('#wavelengthDetectorControls'),
-  wavelengthDetector2: document.querySelector('#wavelengthDetector2Controls'),
-  wavelengthDetector3: document.querySelector('#wavelengthDetector3Controls'),
   wavelengthDetector2: document.querySelector('#wavelengthDetector2Controls'),
   wavelengthDetector3: document.querySelector('#wavelengthDetector3Controls'),
   lightCentrifuge: document.querySelector('#lightCentrifugeControls'),
@@ -1399,10 +1389,11 @@ function initializeControls() {
     }
   });
 
-  // For wavelength detector
+  // For wavelength detectors
   Object.entries(elementControls).forEach(([key, control]) => {
     if (key.startsWith('wavelengthDetector')) {
-      const element = wavelengthDetector;
+      const element = elementInstances[key];
+      if (!element) return;
       const sizeSlider = control.querySelector('.size-slider');
 
       if (sizeSlider) {
@@ -1935,8 +1926,6 @@ const toggleVisibility = {
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
   wavelengthDetector2: document.getElementById('wavelengthDetector2Toggle'),
   wavelengthDetector3: document.getElementById('wavelengthDetector3Toggle'),
-  wavelengthDetector2: document.getElementById('wavelengthDetector2Toggle'),
-  wavelengthDetector3: document.getElementById('wavelengthDetector3Toggle'),
   // Gravitational fields toggles (ensure gear buttons sync and controls open)
   gravitationalField: document.getElementById('gravitationalFieldToggle'),
   gravitationalField2: document.getElementById('gravitationalField2Toggle'),
@@ -2178,6 +2167,8 @@ function update(currentTime) {
   updateAttachedElement(opticalMount2);
   updateAttachedElement(opticalMount3);
   updateAttachedElement(wavelengthDetector);
+  updateAttachedElement(wavelengthDetector2);
+  updateAttachedElement(wavelengthDetector3);
   updateAttachedElement(lightCentrifuge);
   updateAttachedElement(lightCentrifuge2);
   updateAttachedElement(lightCentrifuge3);
@@ -2484,7 +2475,20 @@ function update(currentTime) {
     opticalMount3.draw(ctx);
   }
 
-  // (already added above - ensure duplication avoided)
+  if (elementVisibility.wavelengthDetector) {
+    wavelengthDetector.updateAverage(particles);
+    wavelengthDetector.draw(ctx);
+  }
+
+  if (elementVisibility.wavelengthDetector2) {
+    wavelengthDetector2.updateAverage(particles);
+    wavelengthDetector2.draw(ctx);
+  }
+
+  if (elementVisibility.wavelengthDetector3) {
+    wavelengthDetector3.updateAverage(particles);
+    wavelengthDetector3.draw(ctx);
+  }
 
   if (elementVisibility.lightCentrifuge) {
     lightCentrifuge.draw(ctx);
@@ -3816,25 +3820,13 @@ canvas.addEventListener('mousedown', (e) => {
       wavelengthDetector.attachedTo = null;
       break;
     case 'wavelengthDetector2':
-      isDraggingWavelengthDetector = true;
+      isDraggingWavelengthDetector2 = true;
       dragOffset.x = point.x - wavelengthDetector2.x;
       dragOffset.y = point.y - wavelengthDetector2.y;
       wavelengthDetector2.attachedTo = null;
       break;
     case 'wavelengthDetector3':
-      isDraggingWavelengthDetector = true;
-      dragOffset.x = point.x - wavelengthDetector3.x;
-      dragOffset.y = point.y - wavelengthDetector3.y;
-      wavelengthDetector3.attachedTo = null;
-      break;
-    case 'wavelengthDetector2':
-      isDraggingWavelengthDetector = true;
-      dragOffset.x = point.x - wavelengthDetector2.x;
-      dragOffset.y = point.y - wavelengthDetector2.y;
-      wavelengthDetector2.attachedTo = null;
-      break;
-    case 'wavelengthDetector3':
-      isDraggingWavelengthDetector = true;
+      isDraggingWavelengthDetector3 = true;
       dragOffset.x = point.x - wavelengthDetector3.x;
       dragOffset.y = point.y - wavelengthDetector3.y;
       wavelengthDetector3.attachedTo = null;
@@ -4160,6 +4152,16 @@ canvas.addEventListener('mousemove', (e) => {
   if (isDraggingWavelengthDetector) {
     wavelengthDetector.x = point.x - dragOffset.x;
     wavelengthDetector.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingWavelengthDetector2) {
+    wavelengthDetector2.x = point.x - dragOffset.x;
+    wavelengthDetector2.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingWavelengthDetector3) {
+    wavelengthDetector3.x = point.x - dragOffset.x;
+    wavelengthDetector3.y = point.y - dragOffset.y;
   }
 
   if (isDraggingLightCentrifuge) {
@@ -4542,6 +4544,14 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingWavelengthDetector) {
     checkAttachment(wavelengthDetector);
     isDraggingWavelengthDetector = false;
+  }
+  if (isDraggingWavelengthDetector2) {
+    checkAttachment(wavelengthDetector2);
+    isDraggingWavelengthDetector2 = false;
+  }
+  if (isDraggingWavelengthDetector3) {
+    checkAttachment(wavelengthDetector3);
+    isDraggingWavelengthDetector3 = false;
   }
   if (isDraggingLightCentrifuge) {
     checkAttachment(lightCentrifuge);
@@ -4965,6 +4975,8 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingOpticalMount2 = false;
   isDraggingOpticalMount3 = false;
   isDraggingWavelengthDetector = false;
+  isDraggingWavelengthDetector2 = false;
+  isDraggingWavelengthDetector3 = false;
   isDraggingLightCentrifuge = false;
   isDraggingLightCentrifuge2 = false;
   isDraggingLightCentrifuge3 = false;
@@ -5038,6 +5050,8 @@ function updateCursor(x, y) {
   const isOpticalMount2Hovered = elementVisibility.opticalMount2 && opticalMount2.containsPoint(x, y);
   const isOpticalMount3Hovered = elementVisibility.opticalMount3 && opticalMount3.containsPoint(x, y);
   const isWavelengthDetectorHovered = elementVisibility.wavelengthDetector && wavelengthDetector.containsPoint(x, y);
+  const isWavelengthDetector2Hovered = elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(x, y);
+  const isWavelengthDetector3Hovered = elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(x, y);
   const isLightCentrifugeHovered = elementVisibility.lightCentrifuge && lightCentrifuge.containsPoint(x, y);
   const isLightCentrifuge2Hovered = elementVisibility.lightCentrifuge2 && lightCentrifuge2.containsPoint(x, y);
   const isLightCentrifuge3Hovered = elementVisibility.lightCentrifuge3 && lightCentrifuge3.containsPoint(x, y);
@@ -5062,11 +5076,11 @@ function updateCursor(x, y) {
       isDraggingThermalVision || isDraggingThermalVision2 || isDraggingThermalVision3 ||
       isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
       isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
-      isDraggingWavelengthDetector ||
+      isDraggingWavelengthDetector || isDraggingWavelengthDetector2 || isDraggingWavelengthDetector3 ||
       isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
       isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isWavelengthDetector2Hovered || isWavelengthDetector3Hovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -5598,15 +5612,17 @@ if (isMobile()) {
       wavelengthDetector.attachedTo = null;
       grabbed = true;
     }
+    
     if (!grabbed && elementVisibility.wavelengthDetector2 && wavelengthDetector2.containsPoint(point.x, point.y)) {
-      isDraggingWavelengthDetector = true;
+      isDraggingWavelengthDetector2 = true;
       dragOffset.x = point.x - wavelengthDetector2.x;
       dragOffset.y = point.y - wavelengthDetector2.y;
       wavelengthDetector2.attachedTo = null;
       grabbed = true;
     }
+    
     if (!grabbed && elementVisibility.wavelengthDetector3 && wavelengthDetector3.containsPoint(point.x, point.y)) {
-      isDraggingWavelengthDetector = true;
+      isDraggingWavelengthDetector3 = true;
       dragOffset.x = point.x - wavelengthDetector3.x;
       dragOffset.y = point.y - wavelengthDetector3.y;
       wavelengthDetector3.attachedTo = null;
@@ -5940,6 +5956,16 @@ if (isMobile()) {
       wavelengthDetector.x = point.x - dragOffset.x;
       wavelengthDetector.y = point.y - dragOffset.y;
     }
+    
+    if (isDraggingWavelengthDetector2) {
+      wavelengthDetector2.x = point.x - dragOffset.x;
+      wavelengthDetector2.y = point.y - dragOffset.y;
+    }
+    
+    if (isDraggingWavelengthDetector3) {
+      wavelengthDetector3.x = point.x - dragOffset.x;
+      wavelengthDetector3.y = point.y - dragOffset.y;
+    }
 
     if (isDraggingLightCentrifuge) {
       lightCentrifuge.x = point.x - dragOffset.x;
@@ -6153,6 +6179,8 @@ if (isMobile()) {
     isDraggingOpticalMount2 = false;
     isDraggingOpticalMount3 = false;
     isDraggingWavelengthDetector = false;
+    isDraggingWavelengthDetector2 = false;
+    isDraggingWavelengthDetector3 = false;
     isDraggingLightCentrifuge = false;
     isDraggingLightCentrifuge2 = false;
     isDraggingLightCentrifuge3 = false;
