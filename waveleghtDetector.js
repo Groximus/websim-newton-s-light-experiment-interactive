@@ -101,8 +101,7 @@ export class WavelengthDetector {
       'white': 550,
       '#000000': 800,
       'black': 800,
-      'infrared': 800,
-      'ultraviolet': 300
+      'infrared': 800
     };
     if (map[c] !== undefined) return map[c];
 

@@ -2630,7 +2630,6 @@ function update(currentTime) {
           clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
           clonedParticle.isRefracted = true;
           clonedParticle.gravity = colorInfo.gravity;
-          clonedParticle.wavelength = colorInfo.wavelength;
           
           const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
           const finalAngle = baseAngle + colorInfo.angle;
