@@ -1560,7 +1560,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (startupWarning) {
     setTimeout(() => {
       startupWarning.remove();
-    }, 15000);
+    }, 60000);
   }
 
   const hideHudToggle = document.getElementById('hideHudToggle');
