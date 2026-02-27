@@ -1437,11 +1437,11 @@ function initializeControls() {
       }
 
       if (rateSlider) {
-        element.increaseRate = parseInt(rateSlider.value, 10);
+        element.increaseRate = parseFloat(rateSlider.value);
         rateSlider.addEventListener('input', (e) => {
-          element.increaseRate = parseInt(e.target.value, 10);
+          element.increaseRate = parseFloat(e.target.value);
           const rateLabel = control.querySelector('.rate-value');
-          if (rateLabel) rateLabel.textContent = e.target.value;
+          if (rateLabel) rateLabel.textContent = parseFloat(e.target.value).toFixed(2);
         });
       }
     }
@@ -3232,12 +3232,12 @@ function update(currentTime) {
     gFs.forEach(gf => {
       if (gf.vis && gf.el.containsPoint(particle.x, particle.y)) {
         particle.touchedOtherElement = true;
-        const rate = gf.el.increaseRate || 1;
-        // 1 rate = 1nm per 100ms. 
-        // increment = rate * (deltaTime / 100)
+        const rate = typeof gf.el.increaseRate === 'number' ? gf.el.increaseRate : 1;
+        // 1 rate = 1nm per 1000ms (1 second).
+        // increment = rate * (deltaTime / 1000)
         const currentWl = particle.getApproxWavelength(particle.color);
-        const increment = rate * (deltaTime / 100);
-        const newWl = Math.min(800, currentWl + increment);
+        const increment = rate * (deltaTime / 1000);
+        const newWl = Math.max(400, Math.min(800, currentWl + increment));
         const newHex = wavelengthToHex(newWl);
         if (newHex !== particle.color) {
           particle.color = newHex;
