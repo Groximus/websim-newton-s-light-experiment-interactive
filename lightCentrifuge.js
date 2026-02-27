@@ -70,8 +70,8 @@ export class LightCentrifuge {
 
     ctx.restore();
 
-    // Slowly rotate the visual indicator
-    this.angle += 0.5;
+    // Rotate the visual indicator, scaled by speed multiplier
+    this.angle += 0.5 * this.speedMultiplier;
     if (this.angle >= 360) this.angle -= 360;
   }
 
@@ -99,8 +99,8 @@ export class LightCentrifuge {
       const data = this.capturedParticles.get(particle.id);
       data.lastSeenFrame = this.frameCounter;
       
-      // Increment orbital angle for continuous rotation
-      data.angle += data.speed;
+      // Increment orbital angle for continuous rotation, scaled by speed multiplier
+      data.angle += data.speed * this.speedMultiplier;
       if (data.angle >= Math.PI * 2) data.angle -= Math.PI * 2;
 
       // Update particle position to orbit around centrifuge
