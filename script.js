@@ -3363,6 +3363,9 @@ function update(currentTime) {
   requestAnimationFrame(update);
 }
 
+// Prevent context menu to allow right-click panning
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
 // Event listeners
 function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
@@ -3448,8 +3451,8 @@ function getElementKeyAtPoint(point) {
 }
 
 canvas.addEventListener('mousedown', (e) => {
-  // Middle mouse button: start camera panning instead of grabbing elements
-  if (e.button === 1) {
+  // Middle mouse button (1) or Right mouse button (2): start camera panning
+  if (e.button === 1 || e.button === 2) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -4162,8 +4165,8 @@ canvas.addEventListener('mousemove', (e) => {
 });
 
 canvas.addEventListener('mouseup', (e) => {
-  // Stop camera panning on middle mouse release
-  if (e.button === 1 && isPanning) {
+  // Stop camera panning on middle or right mouse release
+  if ((e.button === 1 || e.button === 2) && isPanning) {
     isPanning = false;
     canvas.style.cursor = 'default';
     return;
