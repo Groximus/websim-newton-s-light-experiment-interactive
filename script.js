@@ -18,6 +18,7 @@ import { WavelengthDetector } from './waveleghtDetector.js';
 import { LightCentrifuge } from './lightCentrifuge.js';
 import { GravitationalField } from './gravitationalField.js';
 import { Retroreflector } from './retroreflector.js';
+import { NotchFilter } from './notchFilter.js';
 
 // --- Global Color Helpers ---
 function lerpHex(colorA, colorB, t) {
@@ -289,6 +290,13 @@ window.addEventListener('resize', () => {
     wavelengthDetector.y *= heightRatio;
   }
 
+  notchFilter.x *= widthRatio;
+  notchFilter.y *= heightRatio;
+  notchFilter2.x *= widthRatio;
+  notchFilter2.y *= heightRatio;
+  notchFilter3.x *= widthRatio;
+  notchFilter3.y *= heightRatio;
+
   gravitationalField.x *= widthRatio;
   gravitationalField.y *= heightRatio;
   gravitationalField2.x *= widthRatio;
@@ -404,6 +412,9 @@ const gravitationalField3 = new GravitationalField(canvas.width / 4, (canvas.hei
 const retroreflector = new Retroreflector(canvas.width / 2, canvas.height / 2 + 100);
 const retroreflector2 = new Retroreflector(canvas.width / 2 + 100, canvas.height / 2 + 100);
 const retroreflector3 = new Retroreflector(canvas.width / 2 - 100, canvas.height / 2 + 100);
+const notchFilter = new NotchFilter(canvas.width / 2 - 200, canvas.height / 2 + 100);
+const notchFilter2 = new NotchFilter(canvas.width / 2 - 250, canvas.height / 2 + 100);
+const notchFilter3 = new NotchFilter(canvas.width / 2 - 300, canvas.height / 2 + 100);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -476,6 +487,9 @@ let isDraggingGravitationalField3 = false;
 let isDraggingRetroreflector = false;
 let isDraggingRetroreflector2 = false;
 let isDraggingRetroreflector3 = false;
+let isDraggingNotchFilter = false;
+let isDraggingNotchFilter2 = false;
+let isDraggingNotchFilter3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -547,6 +561,9 @@ const elementVisibility = {
   retroreflector: true,
   retroreflector2: false,
   retroreflector3: false,
+  notchFilter: true,
+  notchFilter2: false,
+  notchFilter3: false,
 };
 
 const elementInstances = {
@@ -611,6 +628,9 @@ const elementInstances = {
   retroreflector,
   retroreflector2,
   retroreflector3,
+  notchFilter,
+  notchFilter2,
+  notchFilter3,
 };
 
 function ensureElementInView(element) {
@@ -691,6 +711,9 @@ const elementControls = {
   retroreflector: document.querySelector('#retroreflectorControls'),
   retroreflector2: document.querySelector('#retroreflector2Controls'),
   retroreflector3: document.querySelector('#retroreflector3Controls'),
+  notchFilter: document.querySelector('#notchFilterControls'),
+  notchFilter2: document.querySelector('#notchFilter2Controls'),
+  notchFilter3: document.querySelector('#notchFilter3Controls'),
 };
 
 // Initialize sliders
@@ -1454,6 +1477,52 @@ function initializeControls() {
       }
     }
 
+    // For Notch filters
+    if (key.startsWith('notchFilter')) {
+      const element = elementInstances[key];
+      const rotationSlider = control.querySelector('.rotation-slider');
+      const widthSlider = control.querySelector('.width-slider');
+      const heightSlider = control.querySelector('.height-slider');
+      const fromWlSlider = control.querySelector('.from-wl-slider');
+      const toWlSlider = control.querySelector('.to-wl-slider');
+
+      if (rotationSlider) {
+        rotationSlider.addEventListener('input', (e) => {
+          element.angle = parseInt(e.target.value);
+          const label = control.querySelector('label .value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+      if (widthSlider) {
+        widthSlider.addEventListener('input', (e) => {
+          element.width = parseInt(e.target.value);
+          const label = control.querySelector('.size-value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+      if (heightSlider) {
+        heightSlider.addEventListener('input', (e) => {
+          element.height = parseInt(e.target.value);
+          const label = control.querySelector('.height-value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+      if (fromWlSlider) {
+        fromWlSlider.addEventListener('input', (e) => {
+          element.fromWl = parseInt(e.target.value);
+          const label = control.querySelector('.from-wl-value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+      if (toWlSlider) {
+        toWlSlider.addEventListener('input', (e) => {
+          element.toWl = parseInt(e.target.value);
+          const label = control.querySelector('.to-wl-value');
+          if (label) label.textContent = e.target.value;
+        });
+      }
+    }
+
     // For gravitational fields
     if (key.startsWith('gravitationalField')) {
       const element = elementInstances[key];
@@ -1936,6 +2005,9 @@ const toggleVisibility = {
   opticalMount2: document.getElementById('opticalMount2Toggle'),
   opticalMount3: document.getElementById('opticalMount3Toggle'),
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
+  notchFilter: document.getElementById('notchFilterToggle'),
+  notchFilter2: document.getElementById('notchFilter2Toggle'),
+  notchFilter3: document.getElementById('notchFilter3Toggle'),
   // Gravitational fields toggles (ensure gear buttons sync and controls open)
   gravitationalField: document.getElementById('gravitationalFieldToggle'),
   gravitationalField2: document.getElementById('gravitationalField2Toggle'),
@@ -2186,6 +2258,9 @@ function update(currentTime) {
   updateAttachedElement(gravitationalField);
   updateAttachedElement(gravitationalField2);
   updateAttachedElement(gravitationalField3);
+  updateAttachedElement(notchFilter);
+  updateAttachedElement(notchFilter2);
+  updateAttachedElement(notchFilter3);
   updateAttachedElement(retroreflector);
   updateAttachedElement(retroreflector2);
   updateAttachedElement(retroreflector3);
@@ -2530,6 +2605,18 @@ function update(currentTime) {
     retroreflector3.draw(ctx);
   }
 
+  if (elementVisibility.notchFilter) {
+    notchFilter.draw(ctx);
+  }
+
+  if (elementVisibility.notchFilter2) {
+    notchFilter2.draw(ctx);
+  }
+
+  if (elementVisibility.notchFilter3) {
+    notchFilter3.draw(ctx);
+  }
+
   // Update active thermal vision regions for particle rendering
   window.activeThermalVisionRects = [];
   if (elementVisibility.thermalVision) window.activeThermalVisionRects.push(thermalVision);
@@ -2598,6 +2685,28 @@ function update(currentTime) {
         particle.touchedOtherElement = true;
         rr.element.reflect(particle);
         break;
+      }
+    }
+
+    // Check notch filters
+    const notchList = [
+      { element: notchFilter, visible: elementVisibility.notchFilter },
+      { element: notchFilter2, visible: elementVisibility.notchFilter2 },
+      { element: notchFilter3, visible: elementVisibility.notchFilter3 }
+    ];
+
+    for (const nf of notchList) {
+      if (nf.visible && nf.element.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        if (nf.element.handleParticle(particle) === 'absorb') {
+          particle.velocity.x = 0;
+          particle.velocity.y = 0;
+          particle.speed = 0;
+          if (!particle.isFading) {
+            particle.isFading = true;
+            particle.fadeStartTime = performance.now();
+          }
+        }
       }
     }
 
@@ -3453,6 +3562,9 @@ function getElementKeyAtPoint(point) {
     'retroreflector3',
     'retroreflector2',
     'retroreflector',
+    'notchFilter3',
+    'notchFilter2',
+    'notchFilter',
     'gravitationalField3',
     'gravitationalField2',
     'gravitationalField',
@@ -3926,6 +4038,24 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - retroreflector3.y;
       retroreflector3.attachedTo = null;
       break;
+    case 'notchFilter':
+      isDraggingNotchFilter = true;
+      dragOffset.x = point.x - notchFilter.x;
+      dragOffset.y = point.y - notchFilter.y;
+      notchFilter.attachedTo = null;
+      break;
+    case 'notchFilter2':
+      isDraggingNotchFilter2 = true;
+      dragOffset.x = point.x - notchFilter2.x;
+      dragOffset.y = point.y - notchFilter2.y;
+      notchFilter2.attachedTo = null;
+      break;
+    case 'notchFilter3':
+      isDraggingNotchFilter3 = true;
+      dragOffset.x = point.x - notchFilter3.x;
+      dragOffset.y = point.y - notchFilter3.y;
+      notchFilter3.attachedTo = null;
+      break;
     default:
       break;
   }
@@ -4257,6 +4387,21 @@ canvas.addEventListener('mousemove', (e) => {
     retroreflector3.x = point.x - dragOffset.x;
     retroreflector3.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingNotchFilter) {
+    notchFilter.x = point.x - dragOffset.x;
+    notchFilter.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingNotchFilter2) {
+    notchFilter2.x = point.x - dragOffset.x;
+    notchFilter2.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingNotchFilter3) {
+    notchFilter3.x = point.x - dragOffset.x;
+    notchFilter3.y = point.y - dragOffset.y;
+  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -4273,7 +4418,8 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
       isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
-      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3) {
+      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
+      isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3) {
     isDragging = true;
   }
   
@@ -4414,6 +4560,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(retroreflector2, elementControls.retroreflector2, e);
     } else if (elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
       showControls(retroreflector3, elementControls.retroreflector3, e);
+    } else if (elementVisibility.notchFilter && notchFilter.containsPoint(point.x, point.y)) {
+      showControls(notchFilter, elementControls.notchFilter, e);
+    } else if (elementVisibility.notchFilter2 && notchFilter2.containsPoint(point.x, point.y)) {
+      showControls(notchFilter2, elementControls.notchFilter2, e);
+    } else if (elementVisibility.notchFilter3 && notchFilter3.containsPoint(point.x, point.y)) {
+      showControls(notchFilter3, elementControls.notchFilter3, e);
     } else {
       hideAllControls();
     }
@@ -4661,6 +4813,21 @@ canvas.addEventListener('mouseup', (e) => {
     isDraggingRetroreflector3 = false;
   }
 
+  if (isDraggingNotchFilter) {
+    checkAttachment(notchFilter);
+    isDraggingNotchFilter = false;
+  }
+
+  if (isDraggingNotchFilter2) {
+    checkAttachment(notchFilter2);
+    isDraggingNotchFilter2 = false;
+  }
+
+  if (isDraggingNotchFilter3) {
+    checkAttachment(notchFilter3);
+    isDraggingNotchFilter3 = false;
+  }
+
   // Reset all dragging states
   isDraggingPrism = false;
   isDraggingPrism2 = false;
@@ -4742,7 +4909,9 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
     isDraggingWavelengthDetector ||
     isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
-    isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3;
+    isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
+    isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3 ||
+    isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
@@ -4969,6 +5138,16 @@ canvas.addEventListener('wheel', (e) => {
   }
   if (isDraggingRetroreflector3) {
     adjustSlider('#retroreflector3Controls .size-slider', stepDeg);
+  }
+
+  if (isDraggingNotchFilter) {
+    adjustSlider('#notchFilterControls .rotation-slider', stepDeg);
+  }
+  if (isDraggingNotchFilter2) {
+    adjustSlider('#notchFilter2Controls .rotation-slider', stepDeg);
+  }
+  if (isDraggingNotchFilter3) {
+    adjustSlider('#notchFilter3Controls .rotation-slider', stepDeg);
   }
 
   // Spinning circles: rotate their angle directly (no rotation slider)

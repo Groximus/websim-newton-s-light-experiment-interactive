@@ -296,6 +296,18 @@
           <input type="checkbox" id="retroreflector3Toggle">
           <label for="retroreflector3Toggle">Retroreflector 3</label>
         </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilterToggle" checked>
+          <label for="notchFilterToggle">Notch Filter</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilter2Toggle">
+          <label for="notchFilter2Toggle">Notch Filter 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="notchFilter3Toggle">
+          <label for="notchFilter3Toggle">Notch Filter 3</label>
+        </div>
       </div>
     </div>
 
@@ -1623,6 +1635,81 @@
       <div class="slider-group">
         <label>Size <span class="value size-value">50</span></label>
         <input type="range" class="size-slider" min="20" max="200" value="50">
+      </div>
+    </div>
+
+    <!-- Notch Filter Controls -->
+    <div id="notchFilterControls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Notch Filter 2 Controls -->
+    <div id="notchFilter2Controls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Notch Filter 3 Controls -->
+    <div id="notchFilter3Controls" class="popup-controls notch-filter-controls hidden">
+      <h3>Notch Filter 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
       </div>
     </div>
   </div>
