@@ -287,14 +287,6 @@ window.addEventListener('resize', () => {
     wavelengthDetector.x *= widthRatio;
     wavelengthDetector.y *= heightRatio;
   }
-  if (typeof wavelengthDetector2 !== 'undefined') {
-    wavelengthDetector2.x *= widthRatio;
-    wavelengthDetector2.y *= heightRatio;
-  }
-  if (typeof wavelengthDetector3 !== 'undefined') {
-    wavelengthDetector3.x *= widthRatio;
-    wavelengthDetector3.y *= heightRatio;
-  }
 
   gravitationalField.x *= widthRatio;
   gravitationalField.y *= heightRatio;
@@ -402,8 +394,6 @@ const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
 const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
 const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.height / 2 - 150);
-const wavelengthDetector2 = new WavelengthDetector(canvas.width / 2 - 120, canvas.height / 2 - 150);
-const wavelengthDetector3 = new WavelengthDetector(canvas.width / 2 + 120, canvas.height / 2 - 150);
 const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2);
 const lightCentrifuge2 = new LightCentrifuge(canvas.width / 2 + 250, canvas.height / 2);
 const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.height / 2);
@@ -602,8 +592,6 @@ const elementInstances = {
   opticalMount2,
   opticalMount3,
   wavelengthDetector,
-  wavelengthDetector2,
-  wavelengthDetector3,
   lightCentrifuge,
   lightCentrifuge2,
   lightCentrifuge3,
@@ -681,8 +669,6 @@ const elementControls = {
   opticalMount2: document.querySelector('#opticalMount2Controls'),
   opticalMount3: document.querySelector('#opticalMount3Controls'),
   wavelengthDetector: document.querySelector('#wavelengthDetectorControls'),
-  wavelengthDetector2: document.querySelector('#wavelengthDetector2Controls'),
-  wavelengthDetector3: document.querySelector('#wavelengthDetector3Controls'),
   lightCentrifuge: document.querySelector('#lightCentrifugeControls'),
   lightCentrifuge2: document.querySelector('#lightCentrifuge2Controls'),
   lightCentrifuge3: document.querySelector('#lightCentrifuge3Controls'),
@@ -1921,10 +1907,6 @@ const toggleVisibility = {
   opticalMount2: document.getElementById('opticalMount2Toggle'),
   opticalMount3: document.getElementById('opticalMount3Toggle'),
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
-  wavelengthDetector2: document.getElementById('wavelengthDetector2Toggle'),
-  wavelengthDetector3: document.getElementById('wavelengthDetector3Toggle'),
-  wavelengthDetector2: document.getElementById('wavelengthDetector2Toggle'),
-  wavelengthDetector3: document.getElementById('wavelengthDetector3Toggle'),
   // Gravitational fields toggles (ensure gear buttons sync and controls open)
   gravitationalField: document.getElementById('gravitationalFieldToggle'),
   gravitationalField2: document.getElementById('gravitationalField2Toggle'),
@@ -2475,26 +2457,6 @@ function update(currentTime) {
   if (elementVisibility.wavelengthDetector) {
     wavelengthDetector.updateAverage(particles);
     wavelengthDetector.draw(ctx);
-  }
-
-  if (elementVisibility.wavelengthDetector2) {
-    wavelengthDetector2.updateAverage(particles);
-    wavelengthDetector2.draw(ctx);
-  }
-
-  if (elementVisibility.wavelengthDetector3) {
-    wavelengthDetector3.updateAverage(particles);
-    wavelengthDetector3.draw(ctx);
-  }
-
-  if (elementVisibility.wavelengthDetector2) {
-    wavelengthDetector2.updateAverage(particles);
-    wavelengthDetector2.draw(ctx);
-  }
-
-  if (elementVisibility.wavelengthDetector3) {
-    wavelengthDetector3.updateAverage(particles);
-    wavelengthDetector3.draw(ctx);
   }
 
   if (elementVisibility.lightCentrifuge) {

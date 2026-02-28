@@ -164,7 +164,9 @@ export class MagnifyingGlass {
 
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
-    if (isWhiteLight && particle.color !== 'white') {
+    // Only apply density reduction to particles that haven't been transformed by a magnifier yet.
+    // This prevents particles already shifted by gravitational fields from being repeatedly filtered out.
+    if (isWhiteLight && particle.color !== 'white' && !particle.wasTransformedByMagnifier) {
       const cycleSize =
         (typeof window !== 'undefined' && window.enableInfrared) ? 9 : 8;
       this.particleCounter = (this.particleCounter + 1) % cycleSize;
@@ -174,18 +176,25 @@ export class MagnifyingGlass {
     }
 
     particle.color = combinedColor;
-    particle.wavelength = particle.getApproxWavelength(combinedColor);
+    
+    // Only update wavelength if the color actually changed or it's a new interaction.
+    // This allows gravitational shifts to accumulate naturally while inside the magnifying glass.
+    if (combinedColor !== previousColor || particle.wavelength === undefined) {
+      particle.wavelength = particle.getApproxWavelength(combinedColor);
+    }
     
     // Set isRefracted to false if the particle becomes white
     if (this.isWhiteLight(combinedColor)) {
       particle.isRefracted = false;
     }
 
-    // Mark particles whose color was actually changed by this magnifier,
-    // so their contribution to future averages is limited in time.
+    // Mark particles as transformed by the magnifier to ensure persistence through combinations.
     if (combinedColor !== previousColor) {
       particle.wasTransformedByMagnifier = true;
       particle.lastMagnifierTransformTime = timestamp;
+    } else if (isWhiteLight) {
+      // Still ensure the transformation flag is active for white light logic
+      particle.wasTransformedByMagnifier = true;
     }
 
     return { remove: false };

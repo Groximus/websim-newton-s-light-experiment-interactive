@@ -71,16 +71,7 @@ export class WavelengthDetector {
       const dy = p.y - this.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= this.radius) {
-        // Ignore white particles when computing average wavelength
-        const colorStr = String(p.color || '').toLowerCase();
-        if (colorStr === 'white' || colorStr === '#ffffff') {
-          return;
-        }
-
         const wl = (p.wavelength !== undefined) ? p.wavelength : this.getApproxWavelength(p.color);
-        // If wavelength couldn't be determined, skip the particle
-        if (wl == null || !isFinite(wl)) return;
-
         totalWl += wl;
         count++;
       }
