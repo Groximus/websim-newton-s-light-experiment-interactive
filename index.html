@@ -308,6 +308,18 @@
           <input type="checkbox" id="notchFilter3Toggle">
           <label for="notchFilter3Toggle">Notch Filter 3</label>
         </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilterToggle" checked>
+          <label for="bandPassFilterToggle">Band-Pass Filter</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilter2Toggle">
+          <label for="bandPassFilter2Toggle">Band-Pass Filter 2</label>
+        </div>
+        <div class="element-toggle">
+          <input type="checkbox" id="bandPassFilter3Toggle">
+          <label for="bandPassFilter3Toggle">Band-Pass Filter 3</label>
+        </div>
       </div>
     </div>
 
@@ -1691,6 +1703,81 @@
     <!-- Notch Filter 3 Controls -->
     <div id="notchFilter3Controls" class="popup-controls notch-filter-controls hidden">
       <h3>Notch Filter 3</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter Controls -->
+    <div id="bandPassFilterControls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter 2 Controls -->
+    <div id="bandPassFilter2Controls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter 2</h3>
+      <div class="slider-group">
+        <label>Rotation <span class="value">0</span>°</label>
+        <input type="range" class="rotation-slider" min="0" max="720" value="0">
+      </div>
+      <div class="slider-group">
+        <label>Width <span class="value size-value">20</span></label>
+        <input type="range" class="width-slider" min="5" max="100" value="20">
+      </div>
+      <div class="slider-group">
+        <label>Height <span class="value height-value">100</span></label>
+        <input type="range" class="height-slider" min="20" max="400" value="100">
+      </div>
+      <div class="slider-group">
+        <label>From λ <span class="value from-wl-value">500</span>nm</label>
+        <input type="range" class="from-wl-slider" min="300" max="800" value="500">
+      </div>
+      <div class="slider-group">
+        <label>To λ <span class="value to-wl-value">600</span>nm</label>
+        <input type="range" class="to-wl-slider" min="300" max="800" value="600">
+      </div>
+    </div>
+
+    <!-- Band-Pass Filter 3 Controls -->
+    <div id="bandPassFilter3Controls" class="popup-controls band-pass-controls hidden">
+      <h3>Band-Pass Filter 3</h3>
       <div class="slider-group">
         <label>Rotation <span class="value">0</span>°</label>
         <input type="range" class="rotation-slider" min="0" max="720" value="0">
