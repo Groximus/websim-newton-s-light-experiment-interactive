@@ -4,7 +4,7 @@ export class NotchFilter {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.angle = 0;
+    this.angle = 360;
     this.fromWl = 500;
     this.toWl = 600;
     this.attachedTo = null;
@@ -91,6 +91,12 @@ export class NotchFilter {
   }
 
   handleParticle(particle) {
+    // Check if this is white light that should be decomposed
+    if ((particle.color === 'white' && !particle.isRefracted) || 
+        (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass)) {
+      return 'decompose';
+    }
+
     const wl = (particle.wavelength !== undefined) ? particle.wavelength : 550;
     // Notch filter: blocks (absorbs) if wavelength is WITHIN the range
     if (wl >= this.fromWl && wl <= this.toWl) {

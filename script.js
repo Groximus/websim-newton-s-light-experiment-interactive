@@ -2698,7 +2698,53 @@ function update(currentTime) {
     for (const nf of notchList) {
       if (nf.visible && nf.element.checkCollision(particle)) {
         particle.touchedOtherElement = true;
-        if (nf.element.handleParticle(particle) === 'absorb') {
+        const action = nf.element.handleParticle(particle);
+        
+        if (action === 'decompose') {
+          // Decompose white light like prism but without redirection (bending)
+          // Uses the standard decomposition spread angles
+          const referenceAngle = -0.032;
+          const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
+
+          const colors = [
+            { hex: '#FF0000', wavelength: 700, baseAngle: -0.0580, gravity: 0.001 },
+            { hex: '#FF7F00', wavelength: 620, baseAngle: -0.0514, gravity: 0.0010002 },
+            { hex: '#FFFF00', wavelength: 580, baseAngle: -0.0449, gravity: 0.001004 },
+            { hex: '#00FF00', wavelength: 530, baseAngle: -0.0383, gravity: 0.001006 },
+            { hex: '#00FFFF', wavelength: 490, baseAngle: -0.0317, gravity: 0.001007 },
+            { hex: '#0000FF', wavelength: 470, baseAngle: -0.0251, gravity: 0.001008 },
+            { hex: '#4B0082', wavelength: 420, baseAngle: -0.0186, gravity: 0.001010 },
+            { hex: '#8B00FF', wavelength: 400, baseAngle: -0.0120, gravity: 0.001012 }
+          ];
+
+          if (typeof window !== 'undefined' && window.enableInfrared) {
+            colors.push({ hex: '#000000', wavelength: 800, baseAngle: -0.066, gravity: 0.001 });
+          }
+          if (typeof window !== 'undefined' && window.enableUltraviolet) {
+            colors.push({ hex: '#000000', wavelength: 300, baseAngle: 0.0240, gravity: 0.001 });
+          }
+
+          const incidentAngle = Math.atan2(particle.velocity.y, particle.velocity.x);
+          const offset = ColorParticle.decompositionOffset % colors.length;
+          const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
+          ColorParticle.decompositionOffset++;
+
+          rotatedColors.forEach((colorInfo) => {
+            const spread = (colorInfo.baseAngle - referenceAngle) * multiplier;
+            const finalAngle = incidentAngle + spread;
+            
+            const cloned = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+            cloned.wavelength = colorInfo.wavelength;
+            cloned.isRefracted = true;
+            cloned.gravity = colorInfo.gravity;
+            cloned.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
+            cloned.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
+            cloned.velocity.x = particle.speed * Math.cos(finalAngle);
+            cloned.velocity.y = particle.speed * Math.sin(finalAngle);
+            newParticles.push(cloned);
+          });
+          return false; // Remove original white particle
+        } else if (action === 'absorb') {
           particle.velocity.x = 0;
           particle.velocity.y = 0;
           particle.speed = 0;
@@ -5329,6 +5375,9 @@ function updateCursor(x, y) {
   const isRetroreflectorHovered = elementVisibility.retroreflector && retroreflector.containsPoint(x, y);
   const isRetroreflector2Hovered = elementVisibility.retroreflector2 && retroreflector2.containsPoint(x, y);
   const isRetroreflector3Hovered = elementVisibility.retroreflector3 && retroreflector3.containsPoint(x, y);
+  const isNotchFilterHovered = elementVisibility.notchFilter && notchFilter.containsPoint(x, y);
+  const isNotchFilter2Hovered = elementVisibility.notchFilter2 && notchFilter2.containsPoint(x, y);
+  const isNotchFilter3Hovered = elementVisibility.notchFilter3 && notchFilter3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -5350,9 +5399,10 @@ function updateCursor(x, y) {
       isDraggingWavelengthDetector ||
       isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
       isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
-      isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3) {
+      isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3 ||
+      isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered || isNotchFilterHovered || isNotchFilter2Hovered || isNotchFilter3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
