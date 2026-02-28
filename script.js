@@ -17,6 +17,7 @@ import { OpticalMount } from './opticalMount.js';
 import { WavelengthDetector } from './waveleghtDetector.js';
 import { LightCentrifuge } from './lightCentrifuge.js';
 import { GravitationalField } from './gravitationalField.js';
+import { Retroreflector } from './retroreflector.js';
 
 // --- Global Color Helpers ---
 function lerpHex(colorA, colorB, t) {
@@ -400,6 +401,9 @@ const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.heig
 const gravitationalField = new GravitationalField(canvas.width / 2, 220);
 const gravitationalField2 = new GravitationalField(canvas.width / 4, canvas.height / 4);
 const gravitationalField3 = new GravitationalField(canvas.width / 4, (canvas.height / 4) * 3);
+const retroreflector = new Retroreflector(canvas.width / 2, canvas.height / 2 + 100);
+const retroreflector2 = new Retroreflector(canvas.width / 2 + 100, canvas.height / 2 + 100);
+const retroreflector3 = new Retroreflector(canvas.width / 2 - 100, canvas.height / 2 + 100);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -469,6 +473,9 @@ let isDraggingLightCentrifuge3 = false;
 let isDraggingGravitationalField = false;
 let isDraggingGravitationalField2 = false;
 let isDraggingGravitationalField3 = false;
+let isDraggingRetroreflector = false;
+let isDraggingRetroreflector2 = false;
+let isDraggingRetroreflector3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -537,6 +544,9 @@ const elementVisibility = {
   gravitationalField: true,
   gravitationalField2: false,
   gravitationalField3: false,
+  retroreflector: true,
+  retroreflector2: false,
+  retroreflector3: false,
 };
 
 const elementInstances = {
@@ -598,6 +608,9 @@ const elementInstances = {
   gravitationalField,
   gravitationalField2,
   gravitationalField3,
+  retroreflector,
+  retroreflector2,
+  retroreflector3,
 };
 
 function ensureElementInView(element) {
@@ -675,6 +688,9 @@ const elementControls = {
   gravitationalField: document.querySelector('#gravitationalFieldControls'),
   gravitationalField2: document.querySelector('#gravitationalField2Controls'),
   gravitationalField3: document.querySelector('#gravitationalField3Controls'),
+  retroreflector: document.querySelector('#retroreflectorControls'),
+  retroreflector2: document.querySelector('#retroreflector2Controls'),
+  retroreflector3: document.querySelector('#retroreflector3Controls'),
 };
 
 // Initialize sliders
@@ -1425,6 +1441,19 @@ function initializeControls() {
       }
     }
 
+    // For retroreflectors
+    if (key.startsWith('retroreflector')) {
+      const element = elementInstances[key];
+      const sizeSlider = control.querySelector('.size-slider');
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', (e) => {
+          element.radius = parseInt(e.target.value, 10);
+          const sizeLabel = control.querySelector('.size-value');
+          if (sizeLabel) sizeLabel.textContent = e.target.value;
+        });
+      }
+    }
+
     // For gravitational fields
     if (key.startsWith('gravitationalField')) {
       const element = elementInstances[key];
@@ -1911,6 +1940,9 @@ const toggleVisibility = {
   gravitationalField: document.getElementById('gravitationalFieldToggle'),
   gravitationalField2: document.getElementById('gravitationalField2Toggle'),
   gravitationalField3: document.getElementById('gravitationalField3Toggle'),
+  retroreflector: document.getElementById('retroreflectorToggle'),
+  retroreflector2: document.getElementById('retroreflector2Toggle'),
+  retroreflector3: document.getElementById('retroreflector3Toggle'),
 };
 
  // Add visibility toggle event listeners
@@ -2154,6 +2186,9 @@ function update(currentTime) {
   updateAttachedElement(gravitationalField);
   updateAttachedElement(gravitationalField2);
   updateAttachedElement(gravitationalField3);
+  updateAttachedElement(retroreflector);
+  updateAttachedElement(retroreflector2);
+  updateAttachedElement(retroreflector3);
 
   // Clear main canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2483,6 +2518,18 @@ function update(currentTime) {
     gravitationalField3.draw(ctx);
   }
 
+  if (elementVisibility.retroreflector) {
+    retroreflector.draw(ctx);
+  }
+
+  if (elementVisibility.retroreflector2) {
+    retroreflector2.draw(ctx);
+  }
+
+  if (elementVisibility.retroreflector3) {
+    retroreflector3.draw(ctx);
+  }
+
   // Update active thermal vision regions for particle rendering
   window.activeThermalVisionRects = [];
   if (elementVisibility.thermalVision) window.activeThermalVisionRects.push(thermalVision);
@@ -2535,6 +2582,21 @@ function update(currentTime) {
     for (const m of mirrorList) {
       if (m.visible && m.element.checkCollision(particle)) {
         inMirrorArea = true;
+        break;
+      }
+    }
+
+    // Check retroreflectors
+    const retroList = [
+      { element: retroreflector, visible: elementVisibility.retroreflector },
+      { element: retroreflector2, visible: elementVisibility.retroreflector2 },
+      { element: retroreflector3, visible: elementVisibility.retroreflector3 }
+    ];
+
+    for (const rr of retroList) {
+      if (rr.visible && rr.element.checkCollision(particle)) {
+        particle.touchedOtherElement = true;
+        rr.element.reflect(particle);
         break;
       }
     }
@@ -3388,6 +3450,9 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
+    'retroreflector3',
+    'retroreflector2',
+    'retroreflector',
     'gravitationalField3',
     'gravitationalField2',
     'gravitationalField',
@@ -3843,6 +3908,24 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - gravitationalField3.y;
       gravitationalField3.attachedTo = null;
       break;
+    case 'retroreflector':
+      isDraggingRetroreflector = true;
+      dragOffset.x = point.x - retroreflector.x;
+      dragOffset.y = point.y - retroreflector.y;
+      retroreflector.attachedTo = null;
+      break;
+    case 'retroreflector2':
+      isDraggingRetroreflector2 = true;
+      dragOffset.x = point.x - retroreflector2.x;
+      dragOffset.y = point.y - retroreflector2.y;
+      retroreflector2.attachedTo = null;
+      break;
+    case 'retroreflector3':
+      isDraggingRetroreflector3 = true;
+      dragOffset.x = point.x - retroreflector3.x;
+      dragOffset.y = point.y - retroreflector3.y;
+      retroreflector3.attachedTo = null;
+      break;
     default:
       break;
   }
@@ -4159,6 +4242,21 @@ canvas.addEventListener('mousemove', (e) => {
     gravitationalField3.x = point.x - dragOffset.x;
     gravitationalField3.y = point.y - dragOffset.y;
   }
+
+  if (isDraggingRetroreflector) {
+    retroreflector.x = point.x - dragOffset.x;
+    retroreflector.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingRetroreflector2) {
+    retroreflector2.x = point.x - dragOffset.x;
+    retroreflector2.y = point.y - dragOffset.y;
+  }
+
+  if (isDraggingRetroreflector3) {
+    retroreflector3.x = point.x - dragOffset.x;
+    retroreflector3.y = point.y - dragOffset.y;
+  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -4310,6 +4408,12 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(gravitationalField2, elementControls.gravitationalField2, e);
     } else if (elementVisibility.gravitationalField3 && gravitationalField3.containsPoint(point.x, point.y)) {
       showControls(gravitationalField3, elementControls.gravitationalField3, e);
+    } else if (elementVisibility.retroreflector && retroreflector.containsPoint(point.x, point.y)) {
+      showControls(retroreflector, elementControls.retroreflector, e);
+    } else if (elementVisibility.retroreflector2 && retroreflector2.containsPoint(point.x, point.y)) {
+      showControls(retroreflector2, elementControls.retroreflector2, e);
+    } else if (elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
+      showControls(retroreflector3, elementControls.retroreflector3, e);
     } else {
       hideAllControls();
     }
@@ -4537,6 +4641,24 @@ canvas.addEventListener('mouseup', (e) => {
   if (isDraggingGravitationalField3) {
     checkAttachment(gravitationalField3);
     isDraggingGravitationalField3 = false;
+    isDraggingRetroreflector = false;
+    isDraggingRetroreflector2 = false;
+    isDraggingRetroreflector3 = false;
+  }
+
+  if (isDraggingRetroreflector) {
+    checkAttachment(retroreflector);
+    isDraggingRetroreflector = false;
+  }
+
+  if (isDraggingRetroreflector2) {
+    checkAttachment(retroreflector2);
+    isDraggingRetroreflector2 = false;
+  }
+
+  if (isDraggingRetroreflector3) {
+    checkAttachment(retroreflector3);
+    isDraggingRetroreflector3 = false;
   }
 
   // Reset all dragging states
@@ -4839,6 +4961,16 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#gravitationalField3Controls .size-slider', stepDeg);
   }
 
+  if (isDraggingRetroreflector) {
+    adjustSlider('#retroreflectorControls .size-slider', stepDeg);
+  }
+  if (isDraggingRetroreflector2) {
+    adjustSlider('#retroreflector2Controls .size-slider', stepDeg);
+  }
+  if (isDraggingRetroreflector3) {
+    adjustSlider('#retroreflector3Controls .size-slider', stepDeg);
+  }
+
   // Spinning circles: rotate their angle directly (no rotation slider)
   if (isDraggingSpinningCircle) {
     spinningCircle.angle += stepRad;
@@ -4939,6 +5071,9 @@ canvas.addEventListener('mouseleave', () => {
   isDraggingGravitationalField = false;
   isDraggingGravitationalField2 = false;
   isDraggingGravitationalField3 = false;
+  isDraggingRetroreflector = false;
+  isDraggingRetroreflector2 = false;
+  isDraggingRetroreflector3 = false;
   canvas.style.cursor = 'default';
 });
 
@@ -5012,6 +5147,9 @@ function updateCursor(x, y) {
   const isGravitationalFieldHovered = elementVisibility.gravitationalField && gravitationalField.containsPoint(x, y);
   const isGravitationalField2Hovered = elementVisibility.gravitationalField2 && gravitationalField2.containsPoint(x, y);
   const isGravitationalField3Hovered = elementVisibility.gravitationalField3 && gravitationalField3.containsPoint(x, y);
+  const isRetroreflectorHovered = elementVisibility.retroreflector && retroreflector.containsPoint(x, y);
+  const isRetroreflector2Hovered = elementVisibility.retroreflector2 && retroreflector2.containsPoint(x, y);
+  const isRetroreflector3Hovered = elementVisibility.retroreflector3 && retroreflector3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -5032,9 +5170,10 @@ function updateCursor(x, y) {
       isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
       isDraggingWavelengthDetector ||
       isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
-      isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3) {
+      isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
+      isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -5614,6 +5753,30 @@ if (isMobile()) {
       gravitationalField3.attachedTo = null;
       grabbed = true;
     }
+
+    if (!grabbed && elementVisibility.retroreflector && retroreflector.containsPoint(point.x, point.y)) {
+      isDraggingRetroreflector = true;
+      dragOffset.x = point.x - retroreflector.x;
+      dragOffset.y = point.y - retroreflector.y;
+      retroreflector.attachedTo = null;
+      grabbed = true;
+    }
+
+    if (!grabbed && elementVisibility.retroreflector2 && retroreflector2.containsPoint(point.x, point.y)) {
+      isDraggingRetroreflector2 = true;
+      dragOffset.x = point.x - retroreflector2.x;
+      dragOffset.y = point.y - retroreflector2.y;
+      retroreflector2.attachedTo = null;
+      grabbed = true;
+    }
+
+    if (!grabbed && elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
+      isDraggingRetroreflector3 = true;
+      dragOffset.x = point.x - retroreflector3.x;
+      dragOffset.y = point.y - retroreflector3.y;
+      retroreflector3.attachedTo = null;
+      grabbed = true;
+    }
     
     updateCursor(point.x, point.y);
   });
@@ -6049,6 +6212,12 @@ if (isMobile()) {
         showControls(gravitationalField2, elementControls.gravitationalField2, e);
       } else if (elementVisibility.gravitationalField3 && gravitationalField3.containsPoint(point.x, point.y)) {
         showControls(gravitationalField3, elementControls.gravitationalField3, e);
+      } else if (elementVisibility.retroreflector && retroreflector.containsPoint(point.x, point.y)) {
+        showControls(retroreflector, elementControls.retroreflector, e);
+      } else if (elementVisibility.retroreflector2 && retroreflector2.containsPoint(point.x, point.y)) {
+        showControls(retroreflector2, elementControls.retroreflector2, e);
+      } else if (elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
+        showControls(retroreflector3, elementControls.retroreflector3, e);
       } else {
         hideAllControls();
       }
