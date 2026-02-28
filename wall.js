@@ -277,6 +277,9 @@ export class ColoredWall {
   }
 
   handleParticleCollision(particle) {
+    // Import ColorParticle for decomposition offset tracking if needed
+    // Note: ColorParticle is available via the particle instance anyway
+    
     // Black wall absorbs everything
     const wallColorRgb = this.hexToRgb(this.color);
     if (wallColorRgb.r === 0 && wallColorRgb.g === 0 && wallColorRgb.b === 0) {

@@ -2492,7 +2492,10 @@ function update(currentTime) {
   // Update particles speed from slider
   const newSpeed = speedSlider.value / 20;
   
-  // Update particles logic (without sorting yet to avoid bias in centrifuge capture)
+  // Sort particles by z-index before drawing
+  particles.sort((a, b) => a.zIndex - b.zIndex);
+  
+  // Update and draw particles
   let newParticles = [];
   particles = particles.filter(particle => {
     particle.update(currentTime);
@@ -2634,30 +2637,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = mirrorDome.reflect(particle);
       if (result.decompose) {
-        // Sequential picking for Mirrors to maintain density and avoid bias
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2666,29 +2667,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = mirrorDome2.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2697,29 +2697,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = mirrorDome3.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2728,29 +2727,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = rectangularMirror.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2759,29 +2757,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = rectangularMirror2.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2790,29 +2787,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = rectangularMirror3.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2821,29 +2817,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = triangularMirror.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2852,29 +2847,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = triangularMirror2.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -2883,29 +2877,28 @@ function update(currentTime) {
       particle.touchedOtherElement = true;
       const result = triangularMirror3.reflect(particle);
       if (result.decompose) {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
-        const colorInfo = result.colors[window.spectralCycle % result.colors.length];
-        window.spectralCycle++;
-
-        const clonedParticle = new ColorParticle(
-          result.position.x,
-          result.position.y,
-          colorInfo.hex,
-          result.speed
-        );
-        clonedParticle.wavelength = colorInfo.wavelength;
-        clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
-        clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
-        clonedParticle.isRefracted = true;
-        clonedParticle.gravity = colorInfo.gravity;
+        result.colors.forEach((colorInfo) => {
+          const clonedParticle = new ColorParticle(
+            result.position.x,
+            result.position.y,
+            colorInfo.hex,
+            result.speed
+          );
+          clonedParticle.wavelength = colorInfo.wavelength;
+          clonedParticle.lastCentrifugeMultiplier = result.lastCentrifugeMultiplier || 1.0;
+          clonedParticle.lastMagnifierMultiplier = result.lastMagnifierMultiplier || 1.0;
+          clonedParticle.isRefracted = true;
+          clonedParticle.gravity = colorInfo.gravity;
+          
+          const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
+          const finalAngle = baseAngle + colorInfo.angle;
+          
+          clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
+          clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
+          
+          newParticles.push(clonedParticle);
+        });
         
-        const baseAngle = Math.atan2(result.velocity.y, result.velocity.x);
-        const finalAngle = baseAngle + colorInfo.angle;
-        
-        clonedParticle.velocity.x = result.speed * Math.cos(finalAngle);
-        clonedParticle.velocity.y = result.speed * Math.sin(finalAngle);
-        
-        newParticles.push(clonedParticle);
         return false;
       }
     }
@@ -3011,31 +3004,38 @@ function update(currentTime) {
       const interaction = coloredWall.handleParticleCollision(particle);
       
       if (interaction.action === 'decompose') {
-        // Sequential Picking for Colored Walls
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
+        // Decompose white light into spectrum
         const colors = coloredWall.getSpectrumColors();
-        const colorInfo = colors[window.spectralCycle % colors.length];
-        window.spectralCycle++;
 
-        const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
-        decomposedParticle.wavelength = colorInfo.wavelength;
-        decomposedParticle.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
-        decomposedParticle.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
-        decomposedParticle.isRefracted = true;
-        decomposedParticle.velocity.x = particle.velocity.x;
-        decomposedParticle.velocity.y = particle.velocity.y;
-        
-        const colorInteraction = coloredWall.handleParticleCollision(decomposedParticle);
-        if (colorInteraction.action === 'reflect') {
-          const normalAngle = coloredWall.angle * Math.PI / 180;
-          const normalX = Math.cos(normalAngle);
-          const normalY = Math.sin(normalAngle);
-          const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
-          decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
-          decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
-          newParticles.push(decomposedParticle);
-        }
-        return false; 
+        // Rotate the order of colors to ensure fair distribution when limits are hit
+        const offset = ColorParticle.decompositionOffset % colors.length;
+        const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
+        ColorParticle.decompositionOffset++;
+
+        rotatedColors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
+          decomposedParticle.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
+          decomposedParticle.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
       } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
@@ -3059,28 +3059,36 @@ function update(currentTime) {
       const interaction = coloredWall2.handleParticleCollision(particle);
       
       if (interaction.action === 'decompose') {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
+        // Decompose white light into spectrum
         const colors = coloredWall2.getSpectrumColors();
-        const colorInfo = colors[window.spectralCycle % colors.length];
-        window.spectralCycle++;
 
-        const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
-        decomposedParticle.wavelength = colorInfo.wavelength;
-        decomposedParticle.isRefracted = true;
-        decomposedParticle.velocity.x = particle.velocity.x;
-        decomposedParticle.velocity.y = particle.velocity.y;
-        
-        const colorInteraction = coloredWall2.handleParticleCollision(decomposedParticle);
-        if (colorInteraction.action === 'reflect') {
-          const normalAngle = coloredWall2.angle * Math.PI / 180;
-          const normalX = Math.cos(normalAngle);
-          const normalY = Math.sin(normalAngle);
-          const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
-          decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
-          decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
-          newParticles.push(decomposedParticle);
-        }
-        return false;
+        // Rotate the order of colors to ensure fair distribution when limits are hit
+        const offset = ColorParticle.decompositionOffset % colors.length;
+        const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
+        ColorParticle.decompositionOffset++;
+
+        rotatedColors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall2.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall2.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
       } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
@@ -3104,28 +3112,36 @@ function update(currentTime) {
       const interaction = coloredWall3.handleParticleCollision(particle);
       
       if (interaction.action === 'decompose') {
-        if (window.spectralCycle === undefined) window.spectralCycle = 0;
+        // Decompose white light into spectrum
         const colors = coloredWall3.getSpectrumColors();
-        const colorInfo = colors[window.spectralCycle % colors.length];
-        window.spectralCycle++;
 
-        const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
-        decomposedParticle.wavelength = colorInfo.wavelength;
-        decomposedParticle.isRefracted = true;
-        decomposedParticle.velocity.x = particle.velocity.x;
-        decomposedParticle.velocity.y = particle.velocity.y;
-        
-        const colorInteraction = coloredWall3.handleParticleCollision(decomposedParticle);
-        if (colorInteraction.action === 'reflect') {
-          const normalAngle = coloredWall3.angle * Math.PI / 180;
-          const normalX = Math.cos(normalAngle);
-          const normalY = Math.sin(normalAngle);
-          const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
-          decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
-          decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
-          newParticles.push(decomposedParticle);
-        }
-        return false; 
+        // Rotate the order of colors to ensure fair distribution when limits are hit
+        const offset = ColorParticle.decompositionOffset % colors.length;
+        const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
+        ColorParticle.decompositionOffset++;
+
+        rotatedColors.forEach((colorInfo) => {
+          const decomposedParticle = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
+          decomposedParticle.wavelength = colorInfo.wavelength;
+          decomposedParticle.isRefracted = true;
+          decomposedParticle.velocity.x = particle.velocity.x;
+          decomposedParticle.velocity.y = particle.velocity.y;
+          
+          // Check if this color reflects or absorbs
+          const colorInteraction = coloredWall3.handleParticleCollision(decomposedParticle);
+          if (colorInteraction.action === 'reflect') {
+            // Reflect this colored particle
+            const normalAngle = coloredWall3.angle * Math.PI / 180;
+            const normalX = Math.cos(normalAngle);
+            const normalY = Math.sin(normalAngle);
+            const dot = decomposedParticle.velocity.x * normalX + decomposedParticle.velocity.y * normalY;
+            decomposedParticle.velocity.x = decomposedParticle.velocity.x - 2 * dot * normalX;
+            decomposedParticle.velocity.y = decomposedParticle.velocity.y - 2 * dot * normalY;
+            newParticles.push(decomposedParticle);
+          }
+          // If absorb, don't add to newParticles
+        });
+        return false; // Remove original white particle
       } else if (interaction.action === 'absorb') {
         particle.velocity.x = 0;
         particle.velocity.y = 0;
@@ -3325,16 +3341,12 @@ function update(currentTime) {
       trailCtx.restore();
     }
     
-    // Logic finished for this particle. We don't draw here yet to allow sorting.
-    // Return true to keep on screen
+    // Draw particle on main canvas
+    particle.draw(ctx);
+    
+    // Remove particles that are off screen
     return particle.isOnScreen(canvas.width, canvas.height);
   });
-
-  // Sort particles by z-index AFTER all interactions/limit checks to avoid bias
-  particles.sort((a, b) => a.zIndex - b.zIndex);
-  
-  // Draw particles now that they are sorted
-  particles.forEach(p => p.draw(ctx));
   
   // Update particles with water tube effects
   if (elementVisibility.waterTube) {

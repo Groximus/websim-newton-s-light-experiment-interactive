@@ -195,8 +195,13 @@ export class Prism {
       color.angle = referenceAngle + (diff * multiplier);
     });
 
+    // Rotate the order of colors to ensure fair distribution when limits are hit
+    const offset = ColorParticle.decompositionOffset % colors.length;
+    const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
+    ColorParticle.decompositionOffset++;
+
     const clonedParticles = [];
-    colors.forEach((colorInfo) => {
+    rotatedColors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
       clonedParticle.wavelength = colorInfo.wavelength;
       clonedParticle.isRefracted = true;

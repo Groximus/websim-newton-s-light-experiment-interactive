@@ -164,6 +164,17 @@ export class MagnifyingGlass {
 
     const isWhiteLight = this.isWhiteLight(combinedColor);
 
+    // Only apply density reduction to particles that haven't been transformed by a magnifier yet.
+    // This prevents particles already shifted by gravitational fields from being repeatedly filtered out.
+    if (isWhiteLight && particle.color !== 'white' && !particle.wasTransformedByMagnifier) {
+      const cycleSize =
+        (typeof window !== 'undefined' && window.enableInfrared) ? 9 : 8;
+      this.particleCounter = (this.particleCounter + 1) % cycleSize;
+      if (this.particleCounter >= 1) {
+        return { remove: true };
+      }
+    }
+
     particle.color = combinedColor;
     
     // Only update wavelength if the color actually changed or it's a new interaction.
