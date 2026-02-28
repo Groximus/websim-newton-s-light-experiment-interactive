@@ -272,47 +272,30 @@ export class ColorParticle {
     const referenceAngle = -0.066; // Cyan as reference (middle color)
     const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
 
-    const colors = [
-      { name: 'Red',    hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515,  baseAngle: -0.1360, gravity: 0.00 },
-      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516,  baseAngle: -0.1189, gravity: 0.00 },
-      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517,  baseAngle: -0.1017, gravity: 0.00 },
-      { name: 'Green',  hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518,  baseAngle: -0.0846, gravity: 0.00 },
-      { name: 'Cyan',   hex: '#00FFFF', wavelength: 490, refractionIndex: 1.05185, baseAngle: -0.0674, gravity: 0.00 },
-      { name: 'Blue',   hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519,  baseAngle: -0.0503, gravity: 0.00 },
-      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520,  baseAngle: -0.0331, gravity: 0.00 },
-      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521,  baseAngle: -0.0160, gravity: 0.00 }
+    // Sequential decomposition: pick ONE color from the spectrum to maintain density and avoid bias
+    const spectrum = [
+      { name: 'Ultraviolet', hex: '#000000', wavelength: 300, refractionIndex: 1.0523, baseAngle: 0.0240, gravity: 0.00, enabled: () => typeof window !== 'undefined' && window.enableUltraviolet },
+      { name: 'Violet', hex: '#8B00FF', wavelength: 400, refractionIndex: 1.0521,  baseAngle: -0.0160, gravity: 0.00, enabled: () => true },
+      { name: 'Indigo', hex: '#4B0082', wavelength: 420, refractionIndex: 1.0520,  baseAngle: -0.0331, gravity: 0.00, enabled: () => true },
+      { name: 'Blue',   hex: '#0000FF', wavelength: 470, refractionIndex: 1.0519,  baseAngle: -0.0503, gravity: 0.00, enabled: () => true },
+      { name: 'Cyan',   hex: '#00FFFF', wavelength: 490, refractionIndex: 1.05185, baseAngle: -0.0674, gravity: 0.00, enabled: () => true },
+      { name: 'Green',  hex: '#00FF00', wavelength: 530, refractionIndex: 1.0518,  baseAngle: -0.0846, gravity: 0.00, enabled: () => true },
+      { name: 'Yellow', hex: '#FFFF00', wavelength: 580, refractionIndex: 1.0517,  baseAngle: -0.1017, gravity: 0.00, enabled: () => true },
+      { name: 'Orange', hex: '#FF7F00', wavelength: 620, refractionIndex: 1.0516,  baseAngle: -0.1189, gravity: 0.00, enabled: () => true },
+      { name: 'Red',    hex: '#FF0000', wavelength: 700, refractionIndex: 1.0515,  baseAngle: -0.1360, gravity: 0.00, enabled: () => true },
+      { name: 'Infrared', hex: '#000000', wavelength: 800, refractionIndex: 1.0514, baseAngle: -0.176, gravity: 0.00, enabled: () => typeof window !== 'undefined' && window.enableInfrared }
     ];
 
-    if (typeof window !== 'undefined' && window.enableInfrared) {
-      colors.push({
-        name: 'Infrared',
-        hex: '#000000',
-        wavelength: 800,
-        refractionIndex: 1.0514,
-        baseAngle: -0.176,
-        gravity: 0.00
-      });
-    }
+    const availableColors = spectrum.filter(c => c.enabled());
+    
+    if (typeof window !== 'undefined') {
+      if (window.spectralCycle === undefined) window.spectralCycle = 0;
+      const colorInfo = availableColors[window.spectralCycle % availableColors.length];
+      window.spectralCycle++;
 
-    if (typeof window !== 'undefined' && window.enableUltraviolet) {
-      colors.push({
-        name: 'Ultraviolet',
-        hex: '#000000',
-        wavelength: 300,
-        refractionIndex: 1.0523,
-        baseAngle: 0.0240,
-        gravity: 0.00
-      });
-    }
+      const diff = colorInfo.baseAngle - referenceAngle;
+      const angleOffset = referenceAngle + (diff * multiplier);
 
-    // Apply angle differentiation multiplier
-    colors.forEach(color => {
-      const diff = color.baseAngle - referenceAngle;
-      color.angle = referenceAngle + (diff * multiplier);
-    });
-
-    const clonedParticles = [];
-    colors.forEach((colorInfo) => {
       const clonedParticle = new ColorParticle(this.x, this.y, colorInfo.hex, this.speed);
       clonedParticle.wavelength = colorInfo.wavelength;
       clonedParticle.lastCentrifugeMultiplier = this.lastCentrifugeMultiplier;
@@ -326,21 +309,18 @@ export class ColorParticle {
 
       const theta1 = incidentAngle - prismAngle;
       const ratio = (n1 * Math.sin(theta1)) / n2;
-      // Clamp to [-1, 1] to avoid NaN from Math.asin due to float precision or total internal reflection
       const theta2 = Math.asin(Math.max(-1, Math.min(1, ratio)));
 
-      const finalAngle = prismAngle + theta2 + colorInfo.angle;
+      const finalAngle = prismAngle + theta2 + angleOffset;
 
       clonedParticle.momentum.x = this.velocity.x;
       clonedParticle.momentum.y = this.velocity.y;
-
       clonedParticle.velocity.x = this.speed * Math.cos(finalAngle);
       clonedParticle.velocity.y = this.speed * Math.sin(finalAngle);
 
-      clonedParticles.push(clonedParticle);
-    });
-
-    return clonedParticles;
+      return [clonedParticle];
+    }
+    return [];
   }
 
   isOnScreen(width, height) {
