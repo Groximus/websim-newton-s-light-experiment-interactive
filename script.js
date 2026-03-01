@@ -1574,24 +1574,31 @@ function initializeControls() {
 
 function popupIdToElementKey(popupId) {
   if (!popupId) return null;
+
+  // Normalize: remove trailing "Controls"
   let base = popupId.replace('Controls', '');
 
-  // Lights: lightControls -> lightSource, light2Controls -> lightSource2, etc.
-  if (base.startsWith('light')) {
-    return base.replace('light', 'lightSource');
+  // Handle numbered clones (e.g. lightCentrifuge2Controls -> lightCentrifuge2)
+  // base already preserves numeric suffix if present.
+
+  // Special-case simple "light" popups that map to lightSource keys:
+  // - light -> lightSource
+  // - light2 -> lightSource2, etc.
+  if (/^light\d*$/.test(base)) {
+    return base.replace(/^light/, 'lightSource');
   }
 
-  // Rectangular mirrors: rectMirrorControls -> rectangularMirror, etc.
+  // Rectangular mirror shortcut: rectMirror -> rectangularMirror
   if (base.startsWith('rectMirror')) {
     return base.replace('rectMirror', 'rectangularMirror');
   }
 
-  // Wavelength detector uses the same id/key name (minus "Controls")
+  // Wavelength detector keeps the same base name
   if (base === 'wavelengthDetector') {
     return 'wavelengthDetector';
   }
 
-  // All other elements use the same base name as their visibility key
+  // Default: return the normalized base (covers numbered variants like lightCentrifuge2)
   return base;
 }
 
