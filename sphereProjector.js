@@ -9,7 +9,7 @@ export class SphereProjector {
 
     // Spiral behavior: angle in radians and step per emitted particle
     this.currentAngle = 0;
-    this.spiralStepDeg = 4; // degrees per particle
+    this.spiralStepDeg = 4; // degrees per particle (default)
   }
 
   draw(ctx) {
@@ -128,16 +128,28 @@ export class SphereProjector {
       return 'remove';
     }
 
-    // Non-white: simple radial redirect outward (no decomposition)
-    const dx = particle.x - this.x;
-    const dy = particle.y - this.y;
-    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    const dirX = dx / dist;
-    const dirY = dy / dist;
+    // Non-white: redirect in a spiral fashion (no further decomposition)
+    const stepRad = (this.spiralStepDeg * Math.PI) / 180;
+    const angle = this.currentAngle;
+    this.currentAngle += stepRad;
+
     const speed = particle.speed || 4.5;
 
-    particle.velocity.x = dirX * speed;
-    particle.velocity.y = dirY * speed;
+    // Set velocity along current spiral angle
+    particle.velocity.x = speed * Math.cos(angle);
+    particle.velocity.y = speed * Math.sin(angle);
+
+    // Gently push particle outward from the center along the spiral direction
+    const minRadius = this.radius * 0.5;
+    const dx = particle.x - this.x;
+    const dy = particle.y - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (!isFinite(dist) || dist < minRadius) {
+      particle.x = this.x + Math.cos(angle) * minRadius;
+      particle.y = this.y + Math.sin(angle) * minRadius;
+    }
+
     particle.touchedOtherElement = true;
 
     return 'keep';

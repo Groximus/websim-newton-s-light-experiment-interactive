@@ -422,8 +422,6 @@ const retroreflector = new Retroreflector(canvas.width / 2, canvas.height / 2 + 
 const retroreflector2 = new Retroreflector(canvas.width / 2 + 100, canvas.height / 2 + 100);
 const retroreflector3 = new Retroreflector(canvas.width / 2 - 100, canvas.height / 2 + 100);
 const sphereProjector = new SphereProjector(canvas.width / 2, canvas.height / 2 - 80);
-const sphereProjector2 = new SphereProjector(canvas.width / 2 + 160, canvas.height / 2 - 80);
-const sphereProjector3 = new SphereProjector(canvas.width / 2 - 160, canvas.height / 2 - 80);
 const notchFilter = new NotchFilter(canvas.width / 2 - 200, canvas.height / 2 + 100);
 const notchFilter2 = new NotchFilter(canvas.width / 2 - 250, canvas.height / 2 + 100);
 const notchFilter3 = new NotchFilter(canvas.width / 2 - 300, canvas.height / 2 + 100);
@@ -507,8 +505,6 @@ let isDraggingNotchFilter2 = false;
 let isDraggingNotchFilter3 = false;
 let isDraggingBandPassFilter = false;
 let isDraggingSphereProjector = false;
-let isDraggingSphereProjector2 = false;
-let isDraggingSphereProjector3 = false;
 let isDraggingBandPassFilter2 = false;
 let isDraggingBandPassFilter3 = false;
 let dragOffset = { x: 0, y: 0 };
@@ -583,8 +579,6 @@ const elementVisibility = {
   retroreflector2: false,
   retroreflector3: false,
   sphereProjector: true,
-  sphereProjector2: false,
-  sphereProjector3: false,
   notchFilter: true,
   notchFilter2: false,
   notchFilter3: false,
@@ -656,8 +650,6 @@ const elementInstances = {
   retroreflector2,
   retroreflector3,
   sphereProjector,
-  sphereProjector2,
-  sphereProjector3,
   notchFilter,
   notchFilter2,
   notchFilter3,
@@ -751,8 +743,6 @@ const elementControls = {
   bandPassFilter2: document.querySelector('#bandPassFilter2Controls'),
   bandPassFilter3: document.querySelector('#bandPassFilter3Controls'),
   sphereProjector: document.querySelector('#sphereProjectorControls'),
-  sphereProjector2: document.querySelector('#sphereProjector2Controls'),
-  sphereProjector3: document.querySelector('#sphereProjector3Controls'),
 };
 
 // Initialize sliders
@@ -1588,13 +1578,7 @@ function initializeControls() {
 
     // Sphere Projector controls
     if (key.startsWith('sphereProjector')) {
-      const element =
-        key === 'sphereProjector'
-          ? sphereProjector
-          : key === 'sphereProjector2'
-          ? sphereProjector2
-          : sphereProjector3;
-
+      const element = sphereProjector;
       const sizeSlider = control.querySelector('.size-slider');
       const spiralSlider = control.querySelector('.spiral-step-slider');
 
@@ -2094,9 +2078,6 @@ const toggleVisibility = {
   retroreflector: document.getElementById('retroreflectorToggle'),
   retroreflector2: document.getElementById('retroreflector2Toggle'),
   retroreflector3: document.getElementById('retroreflector3Toggle'),
-  sphereProjector: document.getElementById('sphereProjectorToggle'),
-  sphereProjector2: document.getElementById('sphereProjector2Toggle'),
-  sphereProjector3: document.getElementById('sphereProjector3Toggle'),
 };
 
  // Add visibility toggle event listeners
@@ -2718,14 +2699,6 @@ function update(currentTime) {
     sphereProjector.draw(ctx);
   }
 
-  if (elementVisibility.sphereProjector2) {
-    sphereProjector2.draw(ctx);
-  }
-
-  if (elementVisibility.sphereProjector3) {
-    sphereProjector3.draw(ctx);
-  }
-
   // Update active thermal vision regions for particle rendering
   window.activeThermalVisionRects = [];
   if (elementVisibility.thermalVision) window.activeThermalVisionRects.push(thermalVision);
@@ -2800,20 +2773,6 @@ function update(currentTime) {
     // Sphere Projector
     if (elementVisibility.sphereProjector && sphereProjector.checkCollision(particle)) {
       const result = sphereProjector.handleCollision(particle, newParticles, ColorParticle);
-      if (result === 'remove') {
-        return false;
-      }
-    }
-
-    if (elementVisibility.sphereProjector2 && sphereProjector2.checkCollision(particle)) {
-      const result = sphereProjector2.handleCollision(particle, newParticles, ColorParticle);
-      if (result === 'remove') {
-        return false;
-      }
-    }
-
-    if (elementVisibility.sphereProjector3 && sphereProjector3.checkCollision(particle)) {
-      const result = sphereProjector3.handleCollision(particle, newParticles, ColorParticle);
       if (result === 'remove') {
         return false;
       }
@@ -3739,6 +3698,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 function getElementKeyAtPoint(point) {
   // Order here is from visually topmost to bottom (reverse of draw order)
   const orderedKeys = [
+    'sphereProjector',
     'retroreflector3',
     'retroreflector2',
     'retroreflector',
@@ -4262,18 +4222,6 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.x = point.x - sphereProjector.x;
       dragOffset.y = point.y - sphereProjector.y;
       sphereProjector.attachedTo = null;
-      break;
-    case 'sphereProjector2':
-      isDraggingSphereProjector2 = true;
-      dragOffset.x = point.x - sphereProjector2.x;
-      dragOffset.y = point.y - sphereProjector2.y;
-      sphereProjector2.attachedTo = null;
-      break;
-    case 'sphereProjector3':
-      isDraggingSphereProjector3 = true;
-      dragOffset.x = point.x - sphereProjector3.x;
-      dragOffset.y = point.y - sphereProjector3.y;
-      sphereProjector3.attachedTo = null;
       break;
     default:
       break;
@@ -4813,10 +4761,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(bandPassFilter3, elementControls.bandPassFilter3, e);
     } else if (elementVisibility.sphereProjector && sphereProjector.containsPoint(point.x, point.y)) {
       showControls(sphereProjector, elementControls.sphereProjector, e);
-    } else if (elementVisibility.sphereProjector2 && sphereProjector2.containsPoint(point.x, point.y)) {
-      showControls(sphereProjector2, elementControls.sphereProjector2, e);
-    } else if (elementVisibility.sphereProjector3 && sphereProjector3.containsPoint(point.x, point.y)) {
-      showControls(sphereProjector3, elementControls.sphereProjector3, e);
     } else {
       hideAllControls();
     }
@@ -5093,23 +5037,11 @@ canvas.addEventListener('mouseup', (e) => {
     checkAttachment(bandPassFilter3);
     isDraggingBandPassFilter3 = false;
   isDraggingSphereProjector = false;
-  isDraggingSphereProjector2 = false;
-  isDraggingSphereProjector3 = false;
   }
 
   if (isDraggingSphereProjector) {
     checkAttachment(sphereProjector);
     isDraggingSphereProjector = false;
-  }
-
-  if (isDraggingSphereProjector2) {
-    checkAttachment(sphereProjector2);
-    isDraggingSphereProjector2 = false;
-  }
-
-  if (isDraggingSphereProjector3) {
-    checkAttachment(sphereProjector3);
-    isDraggingSphereProjector3 = false;
   }
 
   // Reset all dragging states
@@ -5427,12 +5359,6 @@ canvas.addEventListener('wheel', (e) => {
   if (isDraggingSphereProjector) {
     adjustSlider('#sphereProjectorControls .size-slider', stepDeg);
   }
-  if (isDraggingSphereProjector2) {
-    adjustSlider('#sphereProjector2Controls .size-slider', stepDeg);
-  }
-  if (isDraggingSphereProjector3) {
-    adjustSlider('#sphereProjector3Controls .size-slider', stepDeg);
-  }
 
   if (isDraggingNotchFilter) {
     adjustSlider('#notchFilterControls .rotation-slider', stepDeg);
@@ -5641,8 +5567,6 @@ function updateCursor(x, y) {
   const isBandPassFilter2Hovered = elementVisibility.bandPassFilter2 && bandPassFilter2.containsPoint(x, y);
   const isBandPassFilter3Hovered = elementVisibility.bandPassFilter3 && bandPassFilter3.containsPoint(x, y);
   const isSphereProjectorHovered = elementVisibility.sphereProjector && sphereProjector.containsPoint(x, y);
-  const isSphereProjector2Hovered = elementVisibility.sphereProjector2 && sphereProjector2.containsPoint(x, y);
-  const isSphereProjector3Hovered = elementVisibility.sphereProjector3 && sphereProjector3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -5667,9 +5591,9 @@ function updateCursor(x, y) {
       isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3 ||
       isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3 ||
       isDraggingBandPassFilter || isDraggingBandPassFilter2 || isDraggingBandPassFilter3 ||
-      isDraggingSphereProjector || isDraggingSphereProjector2 || isDraggingSphereProjector3) {
+      isDraggingSphereProjector) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered || isNotchFilterHovered || isNotchFilter2Hovered || isNotchFilter3Hovered || isBandPassFilterHovered || isBandPassFilter2Hovered || isBandPassFilter3Hovered || isSphereProjectorHovered || isSphereProjector2Hovered || isSphereProjector3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered || isNotchFilterHovered || isNotchFilter2Hovered || isNotchFilter3Hovered || isBandPassFilterHovered || isBandPassFilter2Hovered || isBandPassFilter3Hovered || isSphereProjectorHovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
@@ -6281,22 +6205,6 @@ if (isMobile()) {
       sphereProjector.attachedTo = null;
       grabbed = true;
     }
-
-    if (!grabbed && elementVisibility.sphereProjector2 && sphereProjector2.containsPoint(point.x, point.y)) {
-      isDraggingSphereProjector2 = true;
-      dragOffset.x = point.x - sphereProjector2.x;
-      dragOffset.y = point.y - sphereProjector2.y;
-      sphereProjector2.attachedTo = null;
-      grabbed = true;
-    }
-
-    if (!grabbed && elementVisibility.sphereProjector3 && sphereProjector3.containsPoint(point.x, point.y)) {
-      isDraggingSphereProjector3 = true;
-      dragOffset.x = point.x - sphereProjector3.x;
-      dragOffset.y = point.y - sphereProjector3.y;
-      sphereProjector3.attachedTo = null;
-      grabbed = true;
-    }
     
     updateCursor(point.x, point.y);
   });
@@ -6607,21 +6515,6 @@ if (isMobile()) {
       gravitationalField3.x = point.x - dragOffset.x;
       gravitationalField3.y = point.y - dragOffset.y;
     }
-
-    if (isDraggingSphereProjector) {
-      sphereProjector.x = point.x - dragOffset.x;
-      sphereProjector.y = point.y - dragOffset.y;
-    }
-
-    if (isDraggingSphereProjector2) {
-      sphereProjector2.x = point.x - dragOffset.x;
-      sphereProjector2.y = point.y - dragOffset.y;
-    }
-
-    if (isDraggingSphereProjector3) {
-      sphereProjector3.x = point.x - dragOffset.x;
-      sphereProjector3.y = point.y - dragOffset.y;
-    }
     
     updateCursor(point.x, point.y);
   });
@@ -6753,6 +6646,8 @@ if (isMobile()) {
         showControls(retroreflector2, elementControls.retroreflector2, e);
       } else if (elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
         showControls(retroreflector3, elementControls.retroreflector3, e);
+      } else if (elementVisibility.sphereProjector && sphereProjector.containsPoint(point.x, point.y)) {
+        showControls(sphereProjector, elementControls.sphereProjector, e);
       } else {
         hideAllControls();
       }
@@ -6815,9 +6710,7 @@ if (isMobile()) {
     isDraggingLightCentrifuge2 = false;
     isDraggingLightCentrifuge3 = false;
     isDraggingSphereProjector = false;
-    isDraggingSphereProjector2 = false;
-    isDraggingSphereProjector3 = false;
-
+    
     updateCursor(point.x, point.y);
   });
 
