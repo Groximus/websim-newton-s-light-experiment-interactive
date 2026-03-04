@@ -13,6 +13,9 @@ export class SphereProjector {
 
     // Cooldown before the same particle can be redirected again (ms)
     this.redirectionCooldownMs = 1000;
+
+    // When true, white light is decomposed into spectrum; when false, it is just redirected as white
+    this.decomposesWhite = true;
   }
 
   draw(ctx) {
