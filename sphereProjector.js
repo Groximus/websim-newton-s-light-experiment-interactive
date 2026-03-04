@@ -13,6 +13,7 @@ export class SphereProjector {
 
     // Cooldown before the same particle can be redirected again (ms)
     this.redirectionCooldownMs = 1000;
+    this.decomposesWhite = true;
   }
 
   draw(ctx) {
@@ -101,7 +102,7 @@ export class SphereProjector {
       (particle.color === 'white' && !particle.isRefracted) ||
       (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass && !particle.isRefracted);
 
-    if (isWhiteSource && ColorParticleClass) {
+    if (this.decomposesWhite && isWhiteSource && ColorParticleClass) {
       // Record redirection time for cooldown
       particle.lastSphereProjectorRedirectTime = now;
       // Spectrum set (no angle differentiation; spiral handles direction)

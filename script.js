@@ -1612,6 +1612,14 @@ function initializeControls() {
           if (cooldownLabel) cooldownLabel.textContent = clamped;
         });
       }
+
+      const decomposeToggle = control.querySelector('.decompose-toggle');
+      if (decomposeToggle) {
+        decomposeToggle.checked = element.decomposesWhite;
+        decomposeToggle.addEventListener('change', (e) => {
+          element.decomposesWhite = e.target.checked;
+        });
+      }
     }
   });
 }
