@@ -1582,7 +1582,6 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const spiralSlider = control.querySelector('.spiral-step-slider');
       const cooldownSlider = control.querySelector('.cooldown-slider');
-      const decomposeToggle = control.querySelector('.decompose-toggle');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -1611,14 +1610,6 @@ function initializeControls() {
           const clamped = Math.max(10, Math.min(5000, raw));
           element.redirectionCooldownMs = clamped;
           if (cooldownLabel) cooldownLabel.textContent = clamped;
-        });
-      }
-
-      if (decomposeToggle) {
-        element.decomposesWhite = true;
-        decomposeToggle.checked = true;
-        decomposeToggle.addEventListener('change', (e) => {
-          element.decomposesWhite = e.target.checked;
         });
       }
     }
