@@ -551,6 +551,12 @@ label {
   gap: 10px;
 }
 
+.sphere-projector-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .instructions {
   position: fixed;
   top: 20px;
