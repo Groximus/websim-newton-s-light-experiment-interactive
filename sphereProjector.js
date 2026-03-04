@@ -13,6 +13,9 @@ export class SphereProjector {
 
     // Cooldown before the same particle can be redirected again (ms)
     this.redirectionCooldownMs = 1000;
+
+    // When true, white light is decomposed into colors; when false it is redirected as white
+    this.decomposesWhite = true;
   }
 
   draw(ctx) {
@@ -97,11 +100,16 @@ export class SphereProjector {
       return 'keep';
     }
 
+    // As soon as a particle touches the sphere projector, snap it to the center
+    // so that all redirections originate from the projector's center.
+    particle.x = this.x;
+    particle.y = this.y;
+
     const isWhiteSource =
       (particle.color === 'white' && !particle.isRefracted) ||
       (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass && !particle.isRefracted);
 
-    if (isWhiteSource && ColorParticleClass) {
+    if (this.decomposesWhite && isWhiteSource && ColorParticleClass) {
       // Record redirection time for cooldown
       particle.lastSphereProjectorRedirectTime = now;
       // Spectrum set (no angle differentiation; spiral handles direction)
