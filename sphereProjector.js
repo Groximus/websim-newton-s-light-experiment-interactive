@@ -9,7 +9,7 @@ export class SphereProjector {
 
     // Spiral behavior: angle in radians and step per emitted particle
     this.currentAngle = 0;
-    this.spiralStepDeg = 12; // degrees per particle
+    this.spiralStepDeg = 4; // degrees per particle
   }
 
   draw(ctx) {
