@@ -421,7 +421,7 @@ const gravitationalField3 = new GravitationalField(canvas.width / 4, (canvas.hei
 const retroreflector = new Retroreflector(canvas.width / 2, canvas.height / 2 + 100);
 const retroreflector2 = new Retroreflector(canvas.width / 2 + 100, canvas.height / 2 + 100);
 const retroreflector3 = new Retroreflector(canvas.width / 2 - 100, canvas.height / 2 + 100);
-const sphereProjector = new SphereProjector(canvas.width / 2, canvas.height / 2 - 80);
+const sphereProjector = new SphereProjector(canvas.width / 2, canvas.height / 2 + 120);
 const notchFilter = new NotchFilter(canvas.width / 2 - 200, canvas.height / 2 + 100);
 const notchFilter2 = new NotchFilter(canvas.width / 2 - 250, canvas.height / 2 + 100);
 const notchFilter3 = new NotchFilter(canvas.width / 2 - 300, canvas.height / 2 + 100);
@@ -1582,7 +1582,6 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const spiralSlider = control.querySelector('.spiral-step-slider');
       const cooldownSlider = control.querySelector('.cooldown-slider');
-      const decomposeToggle = control.querySelector('.decompose-toggle');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -1611,14 +1610,6 @@ function initializeControls() {
           const clamped = Math.max(10, Math.min(5000, raw));
           element.redirectionCooldownMs = clamped;
           if (cooldownLabel) cooldownLabel.textContent = clamped;
-        });
-      }
-
-      if (decomposeToggle) {
-        element.decomposesWhite = true;
-        decomposeToggle.checked = true;
-        decomposeToggle.addEventListener('change', (e) => {
-          element.decomposesWhite = e.target.checked;
         });
       }
     }
