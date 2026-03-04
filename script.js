@@ -18,8 +18,6 @@ import { WavelengthDetector } from './waveleghtDetector.js';
 import { LightCentrifuge } from './lightCentrifuge.js';
 import { GravitationalField } from './gravitationalField.js';
 import { Retroreflector } from './retroreflector.js';
-import { NotchFilter } from './notchFilter.js';
-import { BandPassFilter } from './bandPassFilter.js';
 
 // --- Global Color Helpers ---
 function lerpHex(colorA, colorB, t) {
@@ -237,13 +235,6 @@ window.addEventListener('resize', () => {
 
   waterTube3.x *= widthRatio;
   waterTube3.y *= heightRatio;
-
-  bandPassFilter.x *= widthRatio;
-  bandPassFilter.y *= heightRatio;
-  bandPassFilter2.x *= widthRatio;
-  bandPassFilter2.y *= heightRatio;
-  bandPassFilter3.x *= widthRatio;
-  bandPassFilter3.y *= heightRatio;
   
   spinningCircle.x *= widthRatio;
   spinningCircle.y *= heightRatio;
@@ -297,13 +288,6 @@ window.addEventListener('resize', () => {
     wavelengthDetector.x *= widthRatio;
     wavelengthDetector.y *= heightRatio;
   }
-
-  notchFilter.x *= widthRatio;
-  notchFilter.y *= heightRatio;
-  notchFilter2.x *= widthRatio;
-  notchFilter2.y *= heightRatio;
-  notchFilter3.x *= widthRatio;
-  notchFilter3.y *= heightRatio;
 
   gravitationalField.x *= widthRatio;
   gravitationalField.y *= heightRatio;
@@ -411,7 +395,7 @@ const opticalMount = new OpticalMount(canvas.width / 2, canvas.height - 100);
 const opticalMount2 = new OpticalMount(canvas.width / 2, canvas.height - 200);
 const opticalMount3 = new OpticalMount(canvas.width / 2, canvas.height - 300);
 const wavelengthDetector = new WavelengthDetector(canvas.width / 2, canvas.height / 2 - 150);
-const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2 + 200);
+const lightCentrifuge = new LightCentrifuge(canvas.width / 2 + 150, canvas.height / 2);
 const lightCentrifuge2 = new LightCentrifuge(canvas.width / 2 + 250, canvas.height / 2);
 const lightCentrifuge3 = new LightCentrifuge(canvas.width / 2 + 350, canvas.height / 2);
 const gravitationalField = new GravitationalField(canvas.width / 2, 220);
@@ -420,12 +404,6 @@ const gravitationalField3 = new GravitationalField(canvas.width / 4, (canvas.hei
 const retroreflector = new Retroreflector(canvas.width / 2, canvas.height / 2 + 100);
 const retroreflector2 = new Retroreflector(canvas.width / 2 + 100, canvas.height / 2 + 100);
 const retroreflector3 = new Retroreflector(canvas.width / 2 - 100, canvas.height / 2 + 100);
-const notchFilter = new NotchFilter(canvas.width / 2 - 200, canvas.height / 2 + 100);
-const notchFilter2 = new NotchFilter(canvas.width / 2 - 250, canvas.height / 2 + 100);
-const notchFilter3 = new NotchFilter(canvas.width / 2 - 300, canvas.height / 2 + 100);
-const bandPassFilter = new BandPassFilter(canvas.width / 2 - 100, canvas.height / 2 + 150);
-const bandPassFilter2 = new BandPassFilter(canvas.width / 2 - 150, canvas.height / 2 + 150);
-const bandPassFilter3 = new BandPassFilter(canvas.width / 2 - 200, canvas.height / 2 + 150);
 let particles = [];
 
 // Helper function to check if a point is near a light source
@@ -498,12 +476,6 @@ let isDraggingGravitationalField3 = false;
 let isDraggingRetroreflector = false;
 let isDraggingRetroreflector2 = false;
 let isDraggingRetroreflector3 = false;
-let isDraggingNotchFilter = false;
-let isDraggingNotchFilter2 = false;
-let isDraggingNotchFilter3 = false;
-let isDraggingBandPassFilter = false;
-let isDraggingBandPassFilter2 = false;
-let isDraggingBandPassFilter3 = false;
 let dragOffset = { x: 0, y: 0 };
 let activeControls = null;
 let selectedElement = null;
@@ -575,12 +547,6 @@ const elementVisibility = {
   retroreflector: true,
   retroreflector2: false,
   retroreflector3: false,
-  notchFilter: true,
-  notchFilter2: false,
-  notchFilter3: false,
-  bandPassFilter: true,
-  bandPassFilter2: false,
-  bandPassFilter3: false,
 };
 
 const elementInstances = {
@@ -645,12 +611,6 @@ const elementInstances = {
   retroreflector,
   retroreflector2,
   retroreflector3,
-  notchFilter,
-  notchFilter2,
-  notchFilter3,
-  bandPassFilter,
-  bandPassFilter2,
-  bandPassFilter3,
 };
 
 function ensureElementInView(element) {
@@ -731,12 +691,6 @@ const elementControls = {
   retroreflector: document.querySelector('#retroreflectorControls'),
   retroreflector2: document.querySelector('#retroreflector2Controls'),
   retroreflector3: document.querySelector('#retroreflector3Controls'),
-  notchFilter: document.querySelector('#notchFilterControls'),
-  notchFilter2: document.querySelector('#notchFilter2Controls'),
-  notchFilter3: document.querySelector('#notchFilter3Controls'),
-  bandPassFilter: document.querySelector('#bandPassFilterControls'),
-  bandPassFilter2: document.querySelector('#bandPassFilter2Controls'),
-  bandPassFilter3: document.querySelector('#bandPassFilter3Controls'),
 };
 
 // Initialize sliders
@@ -1500,52 +1454,6 @@ function initializeControls() {
       }
     }
 
-    // For Notch / Band-Pass filters
-    if (key.startsWith('notchFilter') || key.startsWith('bandPassFilter')) {
-      const element = elementInstances[key];
-      const rotationSlider = control.querySelector('.rotation-slider');
-      const widthSlider = control.querySelector('.width-slider');
-      const heightSlider = control.querySelector('.height-slider');
-      const fromWlSlider = control.querySelector('.from-wl-slider');
-      const toWlSlider = control.querySelector('.to-wl-slider');
-
-      if (rotationSlider) {
-        rotationSlider.addEventListener('input', (e) => {
-          element.angle = parseInt(e.target.value);
-          const label = control.querySelector('label .value');
-          if (label) label.textContent = e.target.value;
-        });
-      }
-      if (widthSlider) {
-        widthSlider.addEventListener('input', (e) => {
-          element.width = parseInt(e.target.value);
-          const label = control.querySelector('.size-value');
-          if (label) label.textContent = e.target.value;
-        });
-      }
-      if (heightSlider) {
-        heightSlider.addEventListener('input', (e) => {
-          element.height = parseInt(e.target.value);
-          const label = control.querySelector('.height-value');
-          if (label) label.textContent = e.target.value;
-        });
-      }
-      if (fromWlSlider) {
-        fromWlSlider.addEventListener('input', (e) => {
-          element.fromWl = parseInt(e.target.value);
-          const label = control.querySelector('.from-wl-value');
-          if (label) label.textContent = e.target.value;
-        });
-      }
-      if (toWlSlider) {
-        toWlSlider.addEventListener('input', (e) => {
-          element.toWl = parseInt(e.target.value);
-          const label = control.querySelector('.to-wl-value');
-          if (label) label.textContent = e.target.value;
-        });
-      }
-    }
-
     // For gravitational fields
     if (key.startsWith('gravitationalField')) {
       const element = elementInstances[key];
@@ -1574,31 +1482,24 @@ function initializeControls() {
 
 function popupIdToElementKey(popupId) {
   if (!popupId) return null;
-
-  // Normalize: remove trailing "Controls"
   let base = popupId.replace('Controls', '');
 
-  // Handle numbered clones (e.g. lightCentrifuge2Controls -> lightCentrifuge2)
-  // base already preserves numeric suffix if present.
-
-  // Special-case simple "light" popups that map to lightSource keys:
-  // - light -> lightSource
-  // - light2 -> lightSource2, etc.
-  if (/^light\d*$/.test(base)) {
-    return base.replace(/^light/, 'lightSource');
+  // Lights: lightControls -> lightSource, light2Controls -> lightSource2, etc.
+  if (base.startsWith('light')) {
+    return base.replace('light', 'lightSource');
   }
 
-  // Rectangular mirror shortcut: rectMirror -> rectangularMirror
+  // Rectangular mirrors: rectMirrorControls -> rectangularMirror, etc.
   if (base.startsWith('rectMirror')) {
     return base.replace('rectMirror', 'rectangularMirror');
   }
 
-  // Wavelength detector keeps the same base name
+  // Wavelength detector uses the same id/key name (minus "Controls")
   if (base === 'wavelengthDetector') {
     return 'wavelengthDetector';
   }
 
-  // Default: return the normalized base (covers numbered variants like lightCentrifuge2)
+  // All other elements use the same base name as their visibility key
   return base;
 }
 
@@ -2035,12 +1936,6 @@ const toggleVisibility = {
   opticalMount2: document.getElementById('opticalMount2Toggle'),
   opticalMount3: document.getElementById('opticalMount3Toggle'),
   wavelengthDetector: document.getElementById('wavelengthDetectorToggle'),
-  notchFilter: document.getElementById('notchFilterToggle'),
-  notchFilter2: document.getElementById('notchFilter2Toggle'),
-  notchFilter3: document.getElementById('notchFilter3Toggle'),
-  bandPassFilter: document.getElementById('bandPassFilterToggle'),
-  bandPassFilter2: document.getElementById('bandPassFilter2Toggle'),
-  bandPassFilter3: document.getElementById('bandPassFilter3Toggle'),
   // Gravitational fields toggles (ensure gear buttons sync and controls open)
   gravitationalField: document.getElementById('gravitationalFieldToggle'),
   gravitationalField2: document.getElementById('gravitationalField2Toggle'),
@@ -2291,12 +2186,6 @@ function update(currentTime) {
   updateAttachedElement(gravitationalField);
   updateAttachedElement(gravitationalField2);
   updateAttachedElement(gravitationalField3);
-  updateAttachedElement(notchFilter);
-  updateAttachedElement(notchFilter2);
-  updateAttachedElement(notchFilter3);
-  updateAttachedElement(bandPassFilter);
-  updateAttachedElement(bandPassFilter2);
-  updateAttachedElement(bandPassFilter3);
   updateAttachedElement(retroreflector);
   updateAttachedElement(retroreflector2);
   updateAttachedElement(retroreflector3);
@@ -2641,30 +2530,6 @@ function update(currentTime) {
     retroreflector3.draw(ctx);
   }
 
-  if (elementVisibility.notchFilter) {
-    notchFilter.draw(ctx);
-  }
-
-  if (elementVisibility.notchFilter2) {
-    notchFilter2.draw(ctx);
-  }
-
-  if (elementVisibility.notchFilter3) {
-    notchFilter3.draw(ctx);
-  }
-
-  if (elementVisibility.bandPassFilter) {
-    bandPassFilter.draw(ctx);
-  }
-
-  if (elementVisibility.bandPassFilter2) {
-    bandPassFilter2.draw(ctx);
-  }
-
-  if (elementVisibility.bandPassFilter3) {
-    bandPassFilter3.draw(ctx);
-  }
-
   // Update active thermal vision regions for particle rendering
   window.activeThermalVisionRects = [];
   if (elementVisibility.thermalVision) window.activeThermalVisionRects.push(thermalVision);
@@ -2733,77 +2598,6 @@ function update(currentTime) {
         particle.touchedOtherElement = true;
         rr.element.reflect(particle);
         break;
-      }
-    }
-
-    // Check notch and band-pass filters
-    const filterList = [
-      { element: notchFilter, visible: elementVisibility.notchFilter },
-      { element: notchFilter2, visible: elementVisibility.notchFilter2 },
-      { element: notchFilter3, visible: elementVisibility.notchFilter3 },
-      { element: bandPassFilter, visible: elementVisibility.bandPassFilter },
-      { element: bandPassFilter2, visible: elementVisibility.bandPassFilter2 },
-      { element: bandPassFilter3, visible: elementVisibility.bandPassFilter3 }
-    ];
-
-    for (const fl of filterList) {
-      if (fl.visible && fl.element.checkCollision(particle)) {
-        particle.touchedOtherElement = true;
-        const action = fl.element.handleParticle(particle);
-        
-        if (action === 'decompose') {
-          // Decompose white light like prism but without redirection (bending)
-          // Uses the standard decomposition spread angles
-          const referenceAngle = -0.032;
-          const multiplier = (typeof window !== 'undefined' && window.angleDifferentiation) || 1.0;
-
-          const colors = [
-            { hex: '#FF0000', wavelength: 700, baseAngle: -0.0580, gravity: 0.001 },
-            { hex: '#FF7F00', wavelength: 620, baseAngle: -0.0514, gravity: 0.0010002 },
-            { hex: '#FFFF00', wavelength: 580, baseAngle: -0.0449, gravity: 0.001004 },
-            { hex: '#00FF00', wavelength: 530, baseAngle: -0.0383, gravity: 0.001006 },
-            { hex: '#00FFFF', wavelength: 490, baseAngle: -0.0317, gravity: 0.001007 },
-            { hex: '#0000FF', wavelength: 470, baseAngle: -0.0251, gravity: 0.001008 },
-            { hex: '#4B0082', wavelength: 420, baseAngle: -0.0186, gravity: 0.001010 },
-            { hex: '#8B00FF', wavelength: 400, baseAngle: -0.0120, gravity: 0.001012 }
-          ];
-
-          if (typeof window !== 'undefined' && window.enableInfrared) {
-            colors.push({ hex: '#000000', wavelength: 800, baseAngle: -0.066, gravity: 0.001 });
-          }
-          if (typeof window !== 'undefined' && window.enableUltraviolet) {
-            colors.push({ hex: '#000000', wavelength: 300, baseAngle: 0.0240, gravity: 0.001 });
-          }
-
-          const incidentAngle = Math.atan2(particle.velocity.y, particle.velocity.x);
-          const offset = ColorParticle.decompositionOffset % colors.length;
-          const rotatedColors = [...colors.slice(offset), ...colors.slice(0, offset)];
-          ColorParticle.decompositionOffset++;
-
-          rotatedColors.forEach((colorInfo) => {
-            const spread = (colorInfo.baseAngle - referenceAngle) * multiplier;
-            const finalAngle = incidentAngle + spread;
-            
-            const cloned = new ColorParticle(particle.x, particle.y, colorInfo.hex, particle.speed);
-            cloned.wavelength = colorInfo.wavelength;
-            cloned.isRefracted = true;
-            cloned.gravity = colorInfo.gravity;
-            cloned.lastCentrifugeMultiplier = particle.lastCentrifugeMultiplier || 1.0;
-            cloned.lastMagnifierMultiplier = particle.lastMagnifierMultiplier || 1.0;
-            cloned.velocity.x = particle.speed * Math.cos(finalAngle);
-            cloned.velocity.y = particle.speed * Math.sin(finalAngle);
-            newParticles.push(cloned);
-          });
-          return false; // Remove original white particle
-        } else if (action === 'absorb') {
-          particle.velocity.x = 0;
-          particle.velocity.y = 0;
-          particle.speed = 0;
-          if (!particle.isFading) {
-            particle.isFading = true;
-            particle.fadeStartTime = performance.now();
-          }
-        }
       }
     }
 
@@ -3659,12 +3453,6 @@ function getElementKeyAtPoint(point) {
     'retroreflector3',
     'retroreflector2',
     'retroreflector',
-    'bandPassFilter3',
-    'bandPassFilter2',
-    'bandPassFilter',
-    'notchFilter3',
-    'notchFilter2',
-    'notchFilter',
     'gravitationalField3',
     'gravitationalField2',
     'gravitationalField',
@@ -4138,42 +3926,6 @@ canvas.addEventListener('mousedown', (e) => {
       dragOffset.y = point.y - retroreflector3.y;
       retroreflector3.attachedTo = null;
       break;
-    case 'notchFilter':
-      isDraggingNotchFilter = true;
-      dragOffset.x = point.x - notchFilter.x;
-      dragOffset.y = point.y - notchFilter.y;
-      notchFilter.attachedTo = null;
-      break;
-    case 'notchFilter2':
-      isDraggingNotchFilter2 = true;
-      dragOffset.x = point.x - notchFilter2.x;
-      dragOffset.y = point.y - notchFilter2.y;
-      notchFilter2.attachedTo = null;
-      break;
-    case 'notchFilter3':
-      isDraggingNotchFilter3 = true;
-      dragOffset.x = point.x - notchFilter3.x;
-      dragOffset.y = point.y - notchFilter3.y;
-      notchFilter3.attachedTo = null;
-      break;
-    case 'bandPassFilter':
-      isDraggingBandPassFilter = true;
-      dragOffset.x = point.x - bandPassFilter.x;
-      dragOffset.y = point.y - bandPassFilter.y;
-      bandPassFilter.attachedTo = null;
-      break;
-    case 'bandPassFilter2':
-      isDraggingBandPassFilter2 = true;
-      dragOffset.x = point.x - bandPassFilter2.x;
-      dragOffset.y = point.y - bandPassFilter2.y;
-      bandPassFilter2.attachedTo = null;
-      break;
-    case 'bandPassFilter3':
-      isDraggingBandPassFilter3 = true;
-      dragOffset.x = point.x - bandPassFilter3.x;
-      dragOffset.y = point.y - dragOffset.y;
-      bandPassFilter3.attachedTo = null;
-      break;
     default:
       break;
   }
@@ -4505,36 +4257,6 @@ canvas.addEventListener('mousemove', (e) => {
     retroreflector3.x = point.x - dragOffset.x;
     retroreflector3.y = point.y - dragOffset.y;
   }
-
-  if (isDraggingNotchFilter) {
-    notchFilter.x = point.x - dragOffset.x;
-    notchFilter.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingNotchFilter2) {
-    notchFilter2.x = point.x - dragOffset.x;
-    notchFilter2.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingNotchFilter3) {
-    notchFilter3.x = point.x - dragOffset.x;
-    notchFilter3.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingBandPassFilter) {
-    bandPassFilter.x = point.x - dragOffset.x;
-    bandPassFilter.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingBandPassFilter2) {
-    bandPassFilter2.x = point.x - dragOffset.x;
-    bandPassFilter2.y = point.y - dragOffset.y;
-  }
-
-  if (isDraggingBandPassFilter3) {
-    bandPassFilter3.x = point.x - dragOffset.x;
-    bandPassFilter3.y = point.y - dragOffset.y;
-  }
   
   // If mouse has moved while button is down, it's a drag
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
@@ -4551,8 +4273,7 @@ canvas.addEventListener('mousemove', (e) => {
       isDraggingSpinningCircle || isDraggingSpinningCircle2 || isDraggingSpinningCircle3 ||
       isDraggingTintedGlass || isDraggingTintedGlass2 || isDraggingTintedGlass3 ||
       isDraggingPhotoSensor || isDraggingPhotoSensor2 || isDraggingPhotoSensor3 ||
-      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3 ||
-      isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3) {
+      isDraggingInfraredFilter || isDraggingInfraredFilter2 || isDraggingInfraredFilter3) {
     isDragging = true;
   }
   
@@ -4693,18 +4414,6 @@ canvas.addEventListener('mouseup', (e) => {
       showControls(retroreflector2, elementControls.retroreflector2, e);
     } else if (elementVisibility.retroreflector3 && retroreflector3.containsPoint(point.x, point.y)) {
       showControls(retroreflector3, elementControls.retroreflector3, e);
-    } else if (elementVisibility.notchFilter && notchFilter.containsPoint(point.x, point.y)) {
-      showControls(notchFilter, elementControls.notchFilter, e);
-    } else if (elementVisibility.notchFilter2 && notchFilter2.containsPoint(point.x, point.y)) {
-      showControls(notchFilter2, elementControls.notchFilter2, e);
-    } else if (elementVisibility.notchFilter3 && notchFilter3.containsPoint(point.x, point.y)) {
-      showControls(notchFilter3, elementControls.notchFilter3, e);
-    } else if (elementVisibility.bandPassFilter && bandPassFilter.containsPoint(point.x, point.y)) {
-      showControls(bandPassFilter, elementControls.bandPassFilter, e);
-    } else if (elementVisibility.bandPassFilter2 && bandPassFilter2.containsPoint(point.x, point.y)) {
-      showControls(bandPassFilter2, elementControls.bandPassFilter2, e);
-    } else if (elementVisibility.bandPassFilter3 && bandPassFilter3.containsPoint(point.x, point.y)) {
-      showControls(bandPassFilter3, elementControls.bandPassFilter3, e);
     } else {
       hideAllControls();
     }
@@ -4952,36 +4661,6 @@ canvas.addEventListener('mouseup', (e) => {
     isDraggingRetroreflector3 = false;
   }
 
-  if (isDraggingNotchFilter) {
-    checkAttachment(notchFilter);
-    isDraggingNotchFilter = false;
-  }
-
-  if (isDraggingNotchFilter2) {
-    checkAttachment(notchFilter2);
-    isDraggingNotchFilter2 = false;
-  }
-
-  if (isDraggingNotchFilter3) {
-    checkAttachment(notchFilter3);
-    isDraggingNotchFilter3 = false;
-  }
-
-  if (isDraggingBandPassFilter) {
-    checkAttachment(bandPassFilter);
-    isDraggingBandPassFilter = false;
-  }
-
-  if (isDraggingBandPassFilter2) {
-    checkAttachment(bandPassFilter2);
-    isDraggingBandPassFilter2 = false;
-  }
-
-  if (isDraggingBandPassFilter3) {
-    checkAttachment(bandPassFilter3);
-    isDraggingBandPassFilter3 = false;
-  }
-
   // Reset all dragging states
   isDraggingPrism = false;
   isDraggingPrism2 = false;
@@ -5063,9 +4742,7 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingOpticalMount || isDraggingOpticalMount2 || isDraggingOpticalMount3 ||
     isDraggingWavelengthDetector ||
     isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
-    isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
-    isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3 ||
-    isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3;
+    isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
@@ -5294,26 +4971,6 @@ canvas.addEventListener('wheel', (e) => {
     adjustSlider('#retroreflector3Controls .size-slider', stepDeg);
   }
 
-  if (isDraggingNotchFilter) {
-    adjustSlider('#notchFilterControls .rotation-slider', stepDeg);
-  }
-  if (isDraggingNotchFilter2) {
-    adjustSlider('#notchFilter2Controls .rotation-slider', stepDeg);
-  }
-  if (isDraggingNotchFilter3) {
-    adjustSlider('#notchFilter3Controls .rotation-slider', stepDeg);
-  }
-
-  if (isDraggingBandPassFilter) {
-    adjustSlider('#bandPassFilterControls .rotation-slider', stepDeg);
-  }
-  if (isDraggingBandPassFilter2) {
-    adjustSlider('#bandPassFilter2Controls .rotation-slider', stepDeg);
-  }
-  if (isDraggingBandPassFilter3) {
-    adjustSlider('#bandPassFilter3Controls .rotation-slider', stepDeg);
-  }
-
   // Spinning circles: rotate their angle directly (no rotation slider)
   if (isDraggingSpinningCircle) {
     spinningCircle.angle += stepRad;
@@ -5493,12 +5150,6 @@ function updateCursor(x, y) {
   const isRetroreflectorHovered = elementVisibility.retroreflector && retroreflector.containsPoint(x, y);
   const isRetroreflector2Hovered = elementVisibility.retroreflector2 && retroreflector2.containsPoint(x, y);
   const isRetroreflector3Hovered = elementVisibility.retroreflector3 && retroreflector3.containsPoint(x, y);
-  const isNotchFilterHovered = elementVisibility.notchFilter && notchFilter.containsPoint(x, y);
-  const isNotchFilter2Hovered = elementVisibility.notchFilter2 && notchFilter2.containsPoint(x, y);
-  const isNotchFilter3Hovered = elementVisibility.notchFilter3 && notchFilter3.containsPoint(x, y);
-  const isBandPassFilterHovered = elementVisibility.bandPassFilter && bandPassFilter.containsPoint(x, y);
-  const isBandPassFilter2Hovered = elementVisibility.bandPassFilter2 && bandPassFilter2.containsPoint(x, y);
-  const isBandPassFilter3Hovered = elementVisibility.bandPassFilter3 && bandPassFilter3.containsPoint(x, y);
 
   if (isDraggingPrism || isDraggingPrism2 || isDraggingPrism3 || 
       isDraggingLight || isDraggingLight2 || isDraggingLight3 || 
@@ -5520,11 +5171,9 @@ function updateCursor(x, y) {
       isDraggingWavelengthDetector ||
       isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
       isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
-      isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3 ||
-      isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3 ||
-      isDraggingBandPassFilter || isDraggingBandPassFilter2 || isDraggingBandPassFilter3) {
+      isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3) {
     canvas.style.cursor = 'grabbing';
-  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered || isNotchFilterHovered || isNotchFilter2Hovered || isNotchFilter3Hovered || isBandPassFilterHovered || isBandPassFilter2Hovered || isBandPassFilter3Hovered) {
+  } else if (isPrismHovered || isLightHovered || isWallHovered || isMirrorHovered || isRectangularMirrorHovered || isSegmentedWallHovered || isTriangularMirrorHovered || isPrism2Hovered || isLight2Hovered || isWall2Hovered || isMirror2Hovered || isRectangularMirror2Hovered || isSegmentedWall2Hovered || isTriangularMirror2Hovered || isColoredWallHovered || isColoredWall2Hovered || isMagnifyingGlassHovered || isMagnifyingGlass2Hovered || isPrism3Hovered || isLight3Hovered || isWall3Hovered || isMirror3Hovered || isRectangularMirror3Hovered || isSegmentedWall3Hovered || isTriangularMirror3Hovered || isColoredWall3Hovered || isMagnifyingGlass3Hovered || isWaterTubeHovered || isWaterTube2Hovered || isWaterTube3Hovered || isSpinningCircleHovered || isSpinningCircle2Hovered || isSpinningCircle3Hovered || isTintedGlassHovered || isTintedGlass2Hovered || isTintedGlass3Hovered || isPhotoSensorHovered || isPhotoSensor2Hovered || isPhotoSensor3Hovered || isThermalVisionHovered || isThermalVision2Hovered || isThermalVision3Hovered || isInfraredFilterHovered || isInfraredFilter2Hovered || isInfraredFilter3Hovered || isOpticalMountHovered || isOpticalMount2Hovered || isOpticalMount3Hovered || isWavelengthDetectorHovered || isLightCentrifugeHovered || isLightCentrifuge2Hovered || isLightCentrifuge3Hovered || isGravitationalFieldHovered || isGravitationalField2Hovered || isGravitationalField3Hovered || isRetroreflectorHovered || isRetroreflector2Hovered || isRetroreflector3Hovered) {
     canvas.style.cursor = 'grab';
   } else {
     canvas.style.cursor = 'default';
