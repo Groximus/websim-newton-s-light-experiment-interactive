@@ -1581,6 +1581,7 @@ function initializeControls() {
       const element = sphereProjector;
       const sizeSlider = control.querySelector('.size-slider');
       const spiralSlider = control.querySelector('.spiral-step-slider');
+      const cooldownSlider = control.querySelector('.cooldown-slider');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -1595,6 +1596,20 @@ function initializeControls() {
           element.spiralStepDeg = parseInt(e.target.value, 10);
           const stepLabel = control.querySelector('.spiral-step-value');
           if (stepLabel) stepLabel.textContent = e.target.value;
+        });
+      }
+
+      if (cooldownSlider) {
+        // Initialize from slider default
+        element.redirectionCooldownMs = parseInt(cooldownSlider.value, 10) || 1000;
+        const cooldownLabel = control.querySelector('.cooldown-value');
+        if (cooldownLabel) cooldownLabel.textContent = cooldownSlider.value;
+
+        cooldownSlider.addEventListener('input', (e) => {
+          const raw = parseInt(e.target.value, 10) || 1000;
+          const clamped = Math.max(10, Math.min(5000, raw));
+          element.redirectionCooldownMs = clamped;
+          if (cooldownLabel) cooldownLabel.textContent = clamped;
         });
       }
     }
@@ -2772,7 +2787,7 @@ function update(currentTime) {
 
     // Sphere Projector
     if (elementVisibility.sphereProjector && sphereProjector.checkCollision(particle)) {
-      const result = sphereProjector.handleCollision(particle, newParticles, ColorParticle);
+      const result = sphereProjector.handleCollision(particle, newParticles, ColorParticle, currentTime);
       if (result === 'remove') {
         return false;
       }

@@ -10,6 +10,9 @@ export class SphereProjector {
     // Spiral behavior: angle in radians and step per emitted particle
     this.currentAngle = 0;
     this.spiralStepDeg = 4; // degrees per particle (default)
+
+    // Cooldown before the same particle can be redirected again (ms)
+    this.redirectionCooldownMs = 1000;
   }
 
   draw(ctx) {
@@ -80,13 +83,27 @@ export class SphereProjector {
    * - Other particles: simply redirect radially outward from center (gentle push).
    * newParticles: array to push newly created particles into.
    * ColorParticleClass: constructor to create new particles (ColorParticle).
+   * currentTime: timestamp in ms used for cooldown checks.
    */
-  handleCollision(particle, newParticles, ColorParticleClass) {
+  handleCollision(particle, newParticles, ColorParticleClass, currentTime) {
+    const now = typeof currentTime === 'number' ? currentTime : performance.now();
+    const cooldown = Math.max(10, Math.min(5000, this.redirectionCooldownMs || 0));
+
+    if (
+      particle.lastSphereProjectorRedirectTime &&
+      now - particle.lastSphereProjectorRedirectTime < cooldown
+    ) {
+      // Too soon since last redirection by any sphere projector; ignore this hit
+      return 'keep';
+    }
+
     const isWhiteSource =
       (particle.color === 'white' && !particle.isRefracted) ||
       (particle.color === '#FFFFFF' && particle.touchedMagnifyingGlass && !particle.isRefracted);
 
     if (isWhiteSource && ColorParticleClass) {
+      // Record redirection time for cooldown
+      particle.lastSphereProjectorRedirectTime = now;
       // Spectrum set (no angle differentiation; spiral handles direction)
       const colors = [
         { hex: '#FF0000', wavelength: 700 },
@@ -129,6 +146,8 @@ export class SphereProjector {
     }
 
     // Non-white: redirect in a spiral fashion (no further decomposition)
+    particle.lastSphereProjectorRedirectTime = now;
+
     const stepRad = (this.spiralStepDeg * Math.PI) / 180;
     const angle = this.currentAngle;
     this.currentAngle += stepRad;

@@ -27,6 +27,8 @@ export class ColorParticle {
     // Tracking for magnifying glass color feedback
     this.wasTransformedByMagnifier = false;
     this.lastMagnifierTransformTime = 0;
+    // Cooldown tracking for sphere projectors (ms timestamp)
+    this.lastSphereProjectorRedirectTime = 0;
   }
 
   setZIndex(color) {
