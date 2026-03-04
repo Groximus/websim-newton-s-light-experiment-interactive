@@ -5142,7 +5142,8 @@ canvas.addEventListener('wheel', (e) => {
     isDraggingLightCentrifuge || isDraggingLightCentrifuge2 || isDraggingLightCentrifuge3 ||
     isDraggingGravitationalField || isDraggingGravitationalField2 || isDraggingGravitationalField3 ||
     isDraggingNotchFilter || isDraggingNotchFilter2 || isDraggingNotchFilter3 ||
-    isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3;
+    isDraggingRetroreflector || isDraggingRetroreflector2 || isDraggingRetroreflector3 ||
+    isDraggingSphereProjector;
 
   // When dragging, keep existing rotate/resize behavior and disable zoom
   if (isAnyDragging) {
