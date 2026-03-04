@@ -1582,6 +1582,7 @@ function initializeControls() {
       const sizeSlider = control.querySelector('.size-slider');
       const spiralSlider = control.querySelector('.spiral-step-slider');
       const cooldownSlider = control.querySelector('.cooldown-slider');
+      const decomposeToggle = control.querySelector('.decompose-toggle');
 
       if (sizeSlider) {
         sizeSlider.addEventListener('input', (e) => {
@@ -1613,9 +1614,9 @@ function initializeControls() {
         });
       }
 
-      const decomposeToggle = control.querySelector('.decompose-toggle');
       if (decomposeToggle) {
-        decomposeToggle.checked = element.decomposesWhite;
+        element.decomposesWhite = true;
+        decomposeToggle.checked = true;
         decomposeToggle.addEventListener('change', (e) => {
           element.decomposesWhite = e.target.checked;
         });
